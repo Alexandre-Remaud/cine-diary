@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, ref, watch } from 'vue'
+import { computed, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { storeToRefs } from 'pinia'
 import BaseButton from '@/components/BaseButton.vue'
@@ -8,7 +8,6 @@ import MediaCard from '@/components/MediaCard.vue'
 import OriginPicker from '@/components/OriginPicker.vue'
 import { useGenreStore, type GenreSort } from '@/stores/genreStore'
 import { useOriginStore } from '@/stores/originStore'
-import { useTmdbStore } from '@/stores/tmdbStore'
 import { GENRES } from '@/utils/genres'
 import { getMediaKey } from '@/utils/media'
 
@@ -16,8 +15,6 @@ const SORTS: { value: GenreSort; label: string; query?: string }[] = [
   { value: 'popular', label: 'Populaires' },
   { value: 'top', label: 'Les mieux notés', query: 'notes' },
 ]
-
-const ORIGIN_PAUSE_MS = 600
 
 const props = defineProps<{
   title: string
@@ -29,21 +26,13 @@ const props = defineProps<{
 const route = useRoute()
 const genreStore = useGenreStore()
 const originStore = useOriginStore()
-const tmdbStore = useTmdbStore()
 const { results, page, loading, error, hasMore } = storeToRefs(genreStore)
 
 // The URL holds the choice, so that it survives a reload and the back button
 const genre = computed(() => GENRES[props.type].find(({ id }) => String(id) === route.query.genre))
 const sort = computed(() => SORTS.find(({ query }) => query === route.query.tri) ?? SORTS[0]!)
 
-let originTimer: ReturnType<typeof setTimeout> | undefined
-// From the choice of an origin to the load that follows the pause
-const waiting = ref(false)
-const updating = computed(() => waiting.value || (genre.value ? loading.value : tmdbStore.loading))
-
 const load = () => {
-  clearTimeout(originTimer)
-  waiting.value = false
   if (!genre.value) return props.loadRails()
   genreStore.open({
     type: props.type,
@@ -53,17 +42,7 @@ const load = () => {
   })
 }
 
-watch([genre, sort], load, { immediate: true })
-// Several origins can be ticked in a row: a single load for all of them
-watch(
-  () => originStore.param,
-  () => {
-    clearTimeout(originTimer)
-    waiting.value = true
-    originTimer = setTimeout(load, ORIGIN_PAUSE_MS)
-  },
-)
-onBeforeUnmount(() => clearTimeout(originTimer))
+watch([genre, sort, () => originStore.param], load, { immediate: true })
 </script>
 
 <template>
@@ -78,7 +57,7 @@ onBeforeUnmount(() => clearTimeout(originTimer))
         :current="genre"
         :sort-query="sort.query ? { tri: sort.query } : {}"
       />
-      <OriginPicker class="max-md:grow" :updating="updating" />
+      <OriginPicker class="max-md:grow" />
       <!-- Before the filters on a wide screen, so that these stay at the same place -->
       <ul
         v-if="genre"
@@ -99,13 +78,8 @@ onBeforeUnmount(() => clearTimeout(originTimer))
     </div>
   </header>
 
-  <div v-if="!genre" class="transition-opacity" :class="{ 'opacity-40': waiting }"><slot /></div>
-  <section
-    v-else
-    class="gutter flex flex-1 flex-col pt-6 pb-8 transition-opacity md:pt-8"
-    :class="{ 'opacity-40': waiting }"
-    :aria-label="genre.name"
-  >
+  <slot v-if="!genre" />
+  <section v-else class="gutter flex flex-1 flex-col pt-6 pb-8 md:pt-8" :aria-label="genre.name">
     <h2 class="sr-only">{{ genre.name }}</h2>
     <p class="sr-only" role="status">{{ loading ? 'Chargement en cours' : '' }}</p>
 

@@ -18,7 +18,7 @@ The movies and shows pages can list every title of a genre, the most popular or 
 
 ## Origin
 
-These two pages can also be limited to the titles of some parts of the world, or of any country, with or without a genre. The choice is kept on the device, not in the URL. Choosing a country replaces the parts it belongs to, and the other way round. The countries of each part are in `frontend/src/utils/origins.ts`, and their names come from the browser. The page follows each choice, after a short pause so that several can be made in a row. A title made by several countries is kept if one of them fits. The ready-made lists of TMDB cannot be filtered, so the API replaces them with the equivalent search, still in a single request.
+These two pages can also be limited to the titles of some parts of the world, or of any country, with or without a genre. The choice is kept on the device, not in the URL. Choosing a country replaces the parts it belongs to, and the other way round. The countries of each part are in `frontend/src/utils/origins.ts`, and their names come from the browser. The page follows when the menu closes, so that several changes only cost one load. A title made by several countries is kept if one of them fits. The ready-made lists of TMDB cannot be filtered, so the API replaces them with the equivalent search, still in a single request.
 
 ## Trailer and platforms
 

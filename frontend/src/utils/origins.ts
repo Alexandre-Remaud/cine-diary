@@ -83,11 +83,25 @@ const findCountry = (code: string) => COUNTRIES.find((country) => country.code =
 
 export const COMMON_COUNTRIES = COMMON_CODES.map((code) => findCountry(code)!)
 
-export const isOrigin = (value: string): boolean =>
-  ORIGIN_GROUPS.some((group) => group.value === value) || !!findCountry(value)
+const findGroup = (value: string) => ORIGIN_GROUPS.find((group) => group.value === value)
+
+export const isOrigin = (value: string): boolean => !!(findGroup(value) ?? findCountry(value))
 
 export const getOriginName = (value: string): string =>
-  (ORIGIN_GROUPS.find((group) => group.value === value) ?? findCountry(value))?.name ?? value
+  (findGroup(value) ?? findCountry(value))?.name ?? value
+
+// The countries of a choice of groups and countries, sorted, each of them once
+export const getCountryCodes = (origins: string[]): string[] =>
+  [...new Set(origins.flatMap((origin) => findGroup(origin)?.countries ?? origin))].sort()
+
+// The last choice wins: a country narrows the groups it is in, a group takes its countries in
+export function toggleOrigin(origins: string[], origin: string): string[] {
+  if (origins.includes(origin)) return origins.filter((other) => other !== origin)
+  const overlaps =
+    findGroup(origin)?.countries ??
+    ORIGIN_GROUPS.filter(({ countries }) => countries.includes(origin)).map(({ value }) => value)
+  return [...origins.filter((other) => !overlaps.includes(other)), origin]
+}
 
 // Without accents nor punctuation: "etats unis" finds « États-Unis »
 const simplify = (text: string): string =>

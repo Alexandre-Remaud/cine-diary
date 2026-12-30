@@ -1,26 +1,29 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import { Check, LoaderCircle, Search } from '@lucide/vue'
+import { Check, Search } from '@lucide/vue'
+import BaseButton from '@/components/BaseButton.vue'
 import FilterMenu from '@/components/FilterMenu.vue'
 import { useOriginStore } from '@/stores/originStore'
 import {
   COMMON_COUNTRIES,
   COUNTRIES,
+  getCountryCodes,
   getOriginName,
   ORIGIN_GROUPS,
   searchCountries,
+  toggleOrigin,
   type Country,
 } from '@/utils/origins'
-
-defineProps<{
-  // The page is loading the titles of the choice
-  updating: boolean
-}>()
 
 const MAX_NAMES = 2
 
 const originStore = useOriginStore()
 const search = ref('')
+
+// What is ticked. The page only follows when the menu closes: one load for all the changes.
+const ticked = ref<string[]>([])
+const changed = computed(() => getCountryCodes(ticked.value).join(',') !== originStore.param)
+const toggle = (origin: string) => (ticked.value = toggleOrigin(ticked.value, origin))
 
 const text = computed(() => {
   const names = originStore.origins.map(getOriginName)
@@ -33,10 +36,11 @@ const text = computed(() => {
 // under the pointer would lead to wrong clicks
 const suggestions = ref<Country[]>([])
 const refreshSuggestions = () => {
-  const chosen = COUNTRIES.filter(({ code }) => originStore.origins.includes(code))
+  const chosen = COUNTRIES.filter(({ code }) => ticked.value.includes(code))
   suggestions.value = [...new Set([...chosen, ...COMMON_COUNTRIES])]
 }
 const onOpen = () => {
+  ticked.value = originStore.origins
   search.value = ''
   refreshSuggestions()
 }
@@ -60,24 +64,17 @@ const boxClass = 'accent-accent size-5 shrink-0 cursor-pointer outline-none'
     :active="!!originStore.origins.length"
     panel-class="md:w-100"
     @open="onOpen"
+    @close="originStore.choose(ticked)"
+    v-slot="{ close }"
   >
-    <!-- At the top: on a phone, the bottom of the menu can be off the screen -->
-    <p
-      role="status"
-      class="text-muted flex items-center gap-2 px-3 pt-1 pb-2 text-[0.9375rem] leading-tight"
-    >
-      <LoaderCircle v-if="updating" class="text-accent size-4 shrink-0 animate-spin" />
-      {{ updating ? 'Mise à jour de la page…' : 'La page se met à jour à chaque case cochée.' }}
-    </p>
-
     <button
       type="button"
       class="hover:bg-raised flex min-h-11 w-full items-center gap-2 rounded-md px-3 text-lg transition-colors"
-      :class="originStore.origins.length ? 'font-medium' : 'text-accent font-bold'"
-      :aria-pressed="!originStore.origins.length"
-      @click="originStore.choose([])"
+      :class="ticked.length ? 'font-medium' : 'text-accent font-bold'"
+      :aria-pressed="!ticked.length"
+      @click="ticked = []"
     >
-      Tous les pays<Check v-if="!originStore.origins.length" class="size-5 shrink-0" />
+      Tous les pays<Check v-if="!ticked.length" class="size-5 shrink-0" />
     </button>
 
     <fieldset class="border-line mt-2 border-t pt-2">
@@ -90,8 +87,8 @@ const boxClass = 'accent-accent size-5 shrink-0 cursor-pointer outline-none'
         <input
           type="checkbox"
           :class="[boxClass, 'mt-0.5']"
-          :checked="originStore.origins.includes(value)"
-          @change="originStore.toggle(value)"
+          :checked="ticked.includes(value)"
+          @change="toggle(value)"
         />
         <span class="leading-tight">
           <span class="block text-lg leading-tight font-medium">{{ name }}</span>
@@ -124,8 +121,8 @@ const boxClass = 'accent-accent size-5 shrink-0 cursor-pointer outline-none'
               <input
                 type="checkbox"
                 :class="boxClass"
-                :checked="originStore.origins.includes(code)"
-                @change="originStore.toggle(code)"
+                :checked="ticked.includes(code)"
+                @change="toggle(code)"
               />
               <span class="min-w-0 text-lg leading-tight font-medium break-words">{{ name }}</span>
             </label>
@@ -136,5 +133,13 @@ const boxClass = 'accent-accent size-5 shrink-0 cursor-pointer outline-none'
         </p>
       </div>
     </fieldset>
+
+    <!-- On a phone, above the tab bar when the bottom of the menu is off the screen -->
+    <div
+      v-if="changed"
+      class="bg-surface sticky bottom-[calc(4rem+env(safe-area-inset-bottom))] mt-2 rounded-b-xl pt-2 max-md:pb-2 md:bottom-0"
+    >
+      <BaseButton class="w-full" @click="close">Appliquer</BaseButton>
+    </div>
   </FilterMenu>
 </template>
