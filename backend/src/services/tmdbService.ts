@@ -8,6 +8,8 @@ import type {
   TmdbCastMember,
   TmdbMediaDetail,
   TmdbPerson,
+  TmdbProvider,
+  TmdbWatchProviders,
 } from '@shared/types/tmdb.d.ts'
 import { TMDB_MAX_PAGE, type MediaParams, type SearchQuery } from '@shared-types/TmdbSchemas'
 import AppError from '@utils/AppError'
@@ -53,7 +55,37 @@ interface RawCredits {
   cast: RawCastMember[]
 }
 
-type RawDetail = TmdbMedia & { credits?: RawCredits; aggregate_credits?: RawCredits }
+interface RawVideo {
+  key: string
+  site: string
+  type: string
+  official: boolean
+  iso_639_1: string
+  published_at: string
+}
+
+interface RawProvider {
+  provider_id: number
+  provider_name: string
+  logo_path: string
+  display_priority: number
+}
+
+interface RawOffers {
+  link: string
+  flatrate?: RawProvider[]
+  free?: RawProvider[]
+  ads?: RawProvider[]
+  rent?: RawProvider[]
+  buy?: RawProvider[]
+}
+
+type RawDetail = TmdbMedia & {
+  credits?: RawCredits
+  aggregate_credits?: RawCredits
+  videos?: { results: RawVideo[] }
+  'watch/providers'?: { results: Record<string, RawOffers | undefined> }
+}
 
 type RawFilmCredit = TmdbMedia & { media_type: 'movie' | 'tv'; adult?: boolean }
 
@@ -81,6 +113,40 @@ const toCast = (cast: RawCastMember[]): TmdbCastMember[] =>
       '',
     profilePath: profile_path,
   }))
+
+// A French trailer if there is one, the official and latest one first. Else a teaser.
+function toTrailerUrl(videos: RawVideo[]): string | null {
+  const rank = ({ type, iso_639_1, official }: RawVideo) =>
+    [type === 'Trailer', iso_639_1 === 'fr', official].map(Number).join('')
+  const [best] = videos
+    .filter(({ site, type }) => site === 'YouTube' && (type === 'Trailer' || type === 'Teaser'))
+    .sort((a, b) => rank(b).localeCompare(rank(a)) || b.published_at.localeCompare(a.published_at))
+  return best ? `https://www.youtube.com/watch?v=${encodeURIComponent(best.key)}` : null
+}
+
+// Without the doubles, nor the variants of a platform already listed, such as its offer with ads
+function toProviders(offers: RawProvider[]): TmdbProvider[] {
+  const unique = [...new Map(offers.map((offer) => [offer.provider_id, offer])).values()]
+  return unique
+    .filter(
+      ({ provider_name }) =>
+        !unique.some((other) => provider_name.startsWith(`${other.provider_name} `)),
+    )
+    .sort((a, b) => a.display_priority - b.display_priority)
+    .map((offer) => ({
+      id: offer.provider_id,
+      name: offer.provider_name,
+      logoPath: offer.logo_path,
+    }))
+}
+
+function toWatchProviders(offers: RawOffers | undefined): TmdbWatchProviders | null {
+  if (!offers) return null
+  const { link, flatrate = [], free = [], ads = [], rent = [], buy = [] } = offers
+  const stream = toProviders([...flatrate, ...free, ...ads])
+  const paid = toProviders([...rent, ...buy])
+  return stream.length || paid.length ? { link, stream, paid } : null
+}
 
 const releaseDate = (media: TmdbMedia): string =>
   ('title' in media ? media.release_date : media.first_air_date) || ''
@@ -200,14 +266,21 @@ export const searchMedia = async ({ query, type, page }: SearchQuery): Promise<T
 }
 
 export const getDetails = ({ type, id }: MediaParams): Promise<TmdbMediaDetail> => {
-  // The credits come with the record, in the same request. For a show, those of all its seasons.
+  // All of this comes with the record, in the same request. The credits of a show are those of
+  // all its seasons.
   const credits = type === 'movie' ? 'credits' : 'aggregate_credits'
   return fetchTmdb<RawDetail, TmdbMediaDetail>(
     `/${type}/${id}`,
-    { append_to_response: credits },
-    ({ credits, aggregate_credits, ...media }) => ({
+    {
+      append_to_response: `${credits},videos,watch/providers`,
+      // Else only the French videos, which many titles lack
+      include_video_language: 'fr,en,null',
+    },
+    ({ credits, aggregate_credits, videos, 'watch/providers': providers, ...media }) => ({
       ...(media as TmdbMedia),
       cast: toCast((credits ?? aggregate_credits)?.cast ?? []),
+      trailerUrl: toTrailerUrl(videos?.results ?? []),
+      watchProviders: toWatchProviders(providers?.results.FR),
     }),
   )
 }

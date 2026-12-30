@@ -111,12 +111,18 @@ describe('tmdb routes', async () => {
     expect(get).not.toHaveBeenCalled()
   })
 
+  const nothing = { cast: [], trailerUrl: null, watchProviders: null }
+  const appended = (credits: string) => ({
+    append_to_response: `${credits},videos,watch/providers`,
+    include_video_language: 'fr,en,null',
+  })
+
   it('asks TMDB once for simultaneous and repeated calls', async () => {
     get.mockResolvedValue({ data: { id: 1396 } })
     await Promise.all([client.get('/tmdb/tv/1396'), client.get('/tmdb/tv/1396')])
     const res = await client.get('/tmdb/tv/1396')
 
-    expect(res.body).toEqual({ id: 1396, cast: [] })
+    expect(res.body).toEqual({ id: 1396, ...nothing })
     expect(get).toHaveBeenCalledTimes(1)
   })
 
@@ -125,7 +131,7 @@ describe('tmdb routes', async () => {
     await client.get('/tmdb/movie/7')
     get.mockResolvedValue({ data: { id: 7 } })
 
-    expect((await client.get('/tmdb/movie/7')).body).toEqual({ id: 7, cast: [] })
+    expect((await client.get('/tmdb/movie/7')).body).toEqual({ id: 7, ...nothing })
   })
 
   it('gets the cast of a movie in the same request as its record', async () => {
@@ -135,9 +141,10 @@ describe('tmdb routes', async () => {
     const res = await client.get('/tmdb/movie/550')
 
     expect(get).toHaveBeenCalledTimes(1)
-    expect(get).toHaveBeenCalledWith('/movie/550', { params: { append_to_response: 'credits' } })
+    expect(get).toHaveBeenCalledWith('/movie/550', { params: appended('credits') })
     expect(res.body).toEqual({
       id: 550,
+      ...nothing,
       cast: [{ id: 287, name: 'Brad Pitt', character: 'Tyler', profilePath: '/b.jpg' }],
     })
   })
@@ -153,12 +160,64 @@ describe('tmdb routes', async () => {
 
     const res = await client.get('/tmdb/tv/60')
 
-    expect(get).toHaveBeenCalledWith('/tv/60', {
-      params: { append_to_response: 'aggregate_credits' },
-    })
+    expect(get).toHaveBeenCalledWith('/tv/60', { params: appended('aggregate_credits') })
     expect(res.body.cast).toHaveLength(20)
     expect(res.body.cast[0].character).toBe('Walter, Heisenberg')
     expect(res.body).not.toHaveProperty('aggregate_credits')
+  })
+
+  it('picks the official French trailer over any other video', async () => {
+    const video = (key: string, type: string, iso_639_1: string, official = true) => ({
+      key,
+      type,
+      iso_639_1,
+      official,
+      site: 'YouTube',
+      published_at: '2020-01-01T00:00:00.000Z',
+    })
+    const results = [
+      video('teaser', 'Teaser', 'fr'),
+      video('english', 'Trailer', 'en'),
+      video('fan', 'Trailer', 'fr', false),
+      video('french', 'Trailer', 'fr'),
+      video('clip', 'Clip', 'fr'),
+    ]
+    get.mockResolvedValue({ data: { id: 551, videos: { results } } })
+
+    const res = await client.get('/tmdb/movie/551')
+
+    expect(res.body.trailerUrl).toBe('https://www.youtube.com/watch?v=french')
+    expect(res.body).not.toHaveProperty('videos')
+  })
+
+  it('lists the French platforms, without the variants of a same one', async () => {
+    const provider = (provider_id: number, provider_name: string) => ({
+      provider_id,
+      provider_name,
+      logo_path: `/${provider_id}.jpg`,
+      display_priority: provider_id,
+    })
+    const FR = {
+      link: 'https://www.themoviedb.org/movie/552/watch?locale=FR',
+      flatrate: [provider(8, 'Netflix'), provider(1796, 'Netflix Standard with Ads')],
+      free: [provider(234, 'Arte')],
+      rent: [provider(2, 'Apple TV')],
+      buy: [provider(2, 'Apple TV')],
+    }
+    const US = { link: 'https://example.com', flatrate: [provider(9, 'Prime Video')] }
+    get.mockResolvedValue({ data: { id: 552, 'watch/providers': { results: { FR, US } } } })
+
+    const res = await client.get('/tmdb/movie/552')
+
+    expect(res.body.watchProviders).toEqual({
+      link: FR.link,
+      stream: [
+        { id: 8, name: 'Netflix', logoPath: '/8.jpg' },
+        { id: 234, name: 'Arte', logoPath: '/234.jpg' },
+      ],
+      paid: [{ id: 2, name: 'Apple TV', logoPath: '/2.jpg' }],
+    })
+    expect(res.body).not.toHaveProperty('watch/providers')
   })
 
   it('splits a filmography into movies and shows, without doubles nor talk shows', async () => {

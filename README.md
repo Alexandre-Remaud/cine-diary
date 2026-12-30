@@ -12,6 +12,10 @@ The `/profile` page sums up the diary, and changes the account: a nickname, show
 
 The `/recherche` page searches every movie and TV show of TMDB, by French or original title. The search is kept in the URL (`?q=` and `?type=movie` or `tv`).
 
+## Trailer and platforms
+
+The page of a title links to its trailer on YouTube, in French if there is one, else in English, and lists the platforms that offer it in France: with a subscription or for free, then to rent or buy. These data come from [JustWatch](https://www.justwatch.com) through TMDB, which requires them to be credited. They too are read by the same request as the rest of the page.
+
 ## Cast
 
 The page of a movie or a show lists its main actors, read by the same TMDB request as the rest of the page. `/personne/:id` shows one of them with their filmography, movies and shows apart, most recent first. News and talk shows are left out of it.
