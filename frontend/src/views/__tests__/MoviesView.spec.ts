@@ -79,7 +79,7 @@ describe('MoviesView', () => {
     const { wrapper } = await mountView('/movies?genre=1')
 
     expect(wrapper.find('h2').text()).not.toBe('Romance')
-    expect(wrapper.find('[aria-expanded]').text()).toBe('Tous les genres')
+    expect(wrapper.find('[aria-expanded]').text()).toContain('Tous les genres')
     expect(get).toHaveBeenCalledWith('/tmdb/movie/trending')
   })
 

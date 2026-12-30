@@ -45,35 +45,28 @@ const linkClass = (selected: boolean) => [
 </script>
 
 <template>
-  <!-- Not positioned: the panel is as wide as the header around it, and right under the button -->
+  <!-- Not positioned: the panel follows the edges of the header around it, right under the button -->
   <div ref="root" @keydown.esc="onEscape">
-    <component :is="current ? 'h2' : 'div'" class="title text-4xl md:text-6xl">
-      <button
-        ref="button"
-        type="button"
-        class="group flex items-center gap-3 rounded-md text-left md:gap-4"
-        :class="current ? 'text-accent' : 'text-muted hover:text-ink'"
-        :aria-expanded="open"
-        aria-controls="genres"
-        @click="open = !open"
+    <button
+      ref="button"
+      type="button"
+      class="bg-surface hover:bg-raised flex min-h-11 w-full items-center justify-between gap-3 rounded-full pr-4 pl-5 text-lg font-semibold ring-1 transition-colors ring-inset"
+      :class="current ? 'text-accent ring-accent' : 'ring-line'"
+      :aria-expanded="open"
+      aria-controls="genres"
+      @click="open = !open"
+    >
+      <span
+        ><span class="sr-only">Genre&nbsp;: </span>{{ current?.name ?? 'Tous les genres' }}</span
       >
-        {{ current?.name ?? 'Tous les genres' }}
-        <span
-          class="bg-raised group-hover:bg-line text-ink flex size-9 shrink-0 items-center justify-center rounded-full transition-colors md:size-11"
-        >
-          <ChevronDown
-            class="size-5 transition-transform md:size-6"
-            :class="{ 'rotate-180': open }"
-          />
-        </span>
-      </button>
-    </component>
+      <ChevronDown class="size-5 shrink-0 transition-transform" :class="{ 'rotate-180': open }" />
+    </button>
 
     <nav
       v-show="open"
       id="genres"
       aria-label="Genres"
-      class="bg-surface ring-line absolute inset-x-(--gutter) z-30 mt-4 rounded-xl p-2 shadow-2xl ring-1 md:p-4 lg:top-full"
+      class="bg-surface ring-line absolute right-(--gutter) z-30 mt-3 max-md:left-(--gutter) rounded-xl p-2 shadow-2xl ring-1 md:w-176 md:p-4"
     >
       <RouterLink
         :to="{ query: {} }"
@@ -82,7 +75,7 @@ const linkClass = (selected: boolean) => [
       >
         Tous les genres<Check v-if="!current" class="size-5 shrink-0 max-md:hidden" />
       </RouterLink>
-      <ul class="border-line mt-2 columns-2 gap-2 border-t pt-2 md:columns-4 md:gap-4">
+      <ul class="border-line mt-2 columns-2 gap-2 border-t pt-2 md:columns-3 md:gap-4">
         <li v-for="genre in genres" :key="genre.id" class="break-inside-avoid">
           <RouterLink
             :to="{ query: { genre: genre.id, ...sortQuery } }"

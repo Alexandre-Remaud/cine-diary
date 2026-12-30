@@ -44,28 +44,34 @@ watch(
     class="gutter relative flex flex-wrap items-end gap-x-6 gap-y-5 pt-10 md:items-baseline md:gap-x-10 md:pt-14"
   >
     <h1 class="title text-7xl md:text-9xl">{{ title }}</h1>
-    <GenrePicker
-      class="max-md:w-full"
-      :genres="GENRES[type]"
-      :current="genre"
-      :sort-query="sort.query ? { tri: sort.query } : {}"
-    />
-    <ul v-if="genre" class="flex gap-6 font-medium lg:ml-auto" aria-label="Tri">
-      <li v-for="{ value, label, query } in SORTS" :key="value">
-        <RouterLink
-          :to="{ query: { genre: genre.id, ...(query && { tri: query }) } }"
-          replace
-          class="text-muted hover:text-ink aria-[current=true]:border-accent aria-[current=true]:text-ink flex min-h-11 items-center border-b-2 border-transparent transition-colors"
-          :aria-current="sort.value === value ? 'true' : undefined"
-        >
-          {{ label }}
-        </RouterLink>
-      </li>
-    </ul>
+    <div
+      class="flex w-full flex-wrap items-baseline gap-x-8 gap-y-3 md:ml-auto md:w-auto md:justify-end"
+    >
+      <GenrePicker
+        class="max-md:w-full"
+        :genres="GENRES[type]"
+        :current="genre"
+        :sort-query="sort.query ? { tri: sort.query } : {}"
+      />
+      <!-- Before the genre on a wide screen, so that the genre stays at the same place -->
+      <ul v-if="genre" class="flex gap-6 font-medium md:order-first" aria-label="Tri">
+        <li v-for="{ value, label, query } in SORTS" :key="value">
+          <RouterLink
+            :to="{ query: { genre: genre.id, ...(query && { tri: query }) } }"
+            replace
+            class="text-muted hover:text-ink aria-[current=true]:border-accent aria-[current=true]:text-ink flex min-h-11 items-center border-b-2 border-transparent transition-colors"
+            :aria-current="sort.value === value ? 'true' : undefined"
+          >
+            {{ label }}
+          </RouterLink>
+        </li>
+      </ul>
+    </div>
   </header>
 
   <slot v-if="!genre" />
   <section v-else class="gutter flex flex-1 flex-col pt-6 pb-8 md:pt-8" :aria-label="genre.name">
+    <h2 class="sr-only">{{ genre.name }}</h2>
     <p class="sr-only" role="status">{{ loading ? 'Chargement en cours' : '' }}</p>
 
     <ul
