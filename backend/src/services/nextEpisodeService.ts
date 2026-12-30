@@ -6,6 +6,8 @@ import type { TmdbTvShow } from '@shared/types/tmdb.d.ts'
 export const withNextEpisode = async (progress: ShowProgress): Promise<ProgressEntry> => {
   const { tmdbId, title, posterPath, seasonNumber, episodeNumber } = progress
   const entry = { tmdbId, title, posterPath, seasonNumber, episodeNumber }
+  // Nothing to look for on TMDB while nobody watches it
+  if (progress.abandonedAt) return { ...entry, backdropPath: null, status: 'abandoned', next: null }
   try {
     const show = (await getDetails({ type: 'tv', id: tmdbId })) as TmdbTvShow
     const next = await findNextEpisode(show, progress)

@@ -16,6 +16,7 @@ export interface ProgressEntry {
   episodeNumber: number | null
   // available: `next` can be watched. waiting: `next` is not out yet.
   // finished: nothing announced after the last episode watched. unknown: TMDB did not answer.
-  status: 'available' | 'waiting' | 'finished' | 'unknown'
+  // abandoned: the user stopped there, and `next` is not looked for.
+  status: 'available' | 'waiting' | 'finished' | 'unknown' | 'abandoned'
   next: NextEpisode | null
 }

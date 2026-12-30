@@ -7,6 +7,9 @@ export const TYPES = [
   { value: 'tv', label: 'Séries' },
 ] as const
 
+// The abandoned shows are not in the diary itself, but this is where the user looks for them
+export const DIARY_TYPES = [...TYPES, { value: 'abandoned', label: 'Séries abandonnées' }] as const
+
 export const RATINGS = [
   { value: 'all', label: 'Toutes les notes' },
   { value: '8', label: '8 et plus' },

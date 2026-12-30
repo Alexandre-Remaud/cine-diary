@@ -11,25 +11,55 @@ import ListSearch from '@/components/ListSearch.vue'
 import LoadState from '@/components/LoadState.vue'
 import { useListFilters } from '@/composables/useListFilters'
 import { useDiaryStore } from '@/stores/diaryStore'
-import { filterEntries, groupEntries, RATINGS, SORTS, TYPES } from '@/utils/diaryFilters'
-import { getEntryKind } from '@/utils/media'
+import { useProgressStore } from '@/stores/progressStore'
+import {
+  DIARY_TYPES,
+  filterByTitle,
+  filterEntries,
+  groupEntries,
+  RATINGS,
+  SORTS,
+  TYPES,
+} from '@/utils/diaryFilters'
+import { getEntryKind, getStopLabel } from '@/utils/media'
 import { ChartColumn, LayoutGrid, List, Search, Star } from '@lucide/vue'
 
 const VIEW_KEY = 'diary-view'
 
 const diaryStore = useDiaryStore()
+const progressStore = useProgressStore()
 const { entries } = storeToRefs(diaryStore)
+// A show can be abandoned before anything is in the diary
+const list = computed(() => ({
+  entries: [...entries.value, ...progressStore.abandoned],
+  loaded: diaryStore.loaded,
+  error: diaryStore.error,
+  load: diaryStore.load,
+}))
 
 const { text, useFilter, reset } = useListFilters()
-const type = useFilter('type', TYPES)
+const type = useFilter('type', DIARY_TYPES)
 const rating = useFilter('note', RATINGS)
 const sort = useFilter('tri', SORTS)
 
 const isCompact = ref(window.localStorage?.getItem(VIEW_KEY) === 'compact')
 watch(isCompact, (value) => window.localStorage?.setItem(VIEW_KEY, value ? 'compact' : 'list'))
 
+const isAbandoned = computed(() => type.value === 'abandoned')
+const types = computed(() =>
+  progressStore.abandoned.length || isAbandoned.value ? DIARY_TYPES : TYPES,
+)
+const abandoned = computed(() =>
+  filterByTitle(
+    progressStore.abandoned.map((show) => ({ ...show, mediaType: 'tv' as const })),
+    { type: 'all', text: text.value },
+  ),
+)
+
 const filtered = computed(() =>
-  filterEntries(entries.value, { type: type.value, rating: rating.value, text: text.value }),
+  type.value === 'abandoned'
+    ? []
+    : filterEntries(entries.value, { type: type.value, rating: rating.value, text: text.value }),
 )
 const groups = computed(() => groupEntries(filtered.value, sort.value))
 const isFiltered = computed(
@@ -57,7 +87,7 @@ onMounted(() => diaryStore.load())
       </BaseButton>
     </div>
 
-    <LoadState :store="diaryStore">
+    <LoadState :store="list">
       <template #empty>
         <p class="text-muted mt-8 max-w-prose text-lg">
           Rien pour l’instant. Ouvrez la fiche d’un film ou d’une série et marquez-le comme vu.
@@ -69,10 +99,13 @@ onMounted(() => diaryStore.load())
 
       <form role="search" class="mt-8 flex flex-wrap gap-2" @submit.prevent>
         <ListSearch v-model="text" label="Chercher un titre dans le journal" />
-        <BaseSelect v-model="type" :options="TYPES" aria-label="Type" />
-        <BaseSelect v-model="rating" :options="RATINGS" aria-label="Note" />
-        <BaseSelect v-model="sort" :options="SORTS" aria-label="Tri" />
+        <BaseSelect v-model="type" :options="types" aria-label="Type" />
+        <template v-if="!isAbandoned">
+          <BaseSelect v-model="rating" :options="RATINGS" aria-label="Note" />
+          <BaseSelect v-model="sort" :options="SORTS" aria-label="Tri" />
+        </template>
         <button
+          v-if="!isAbandoned"
           type="button"
           class="bg-raised hover:bg-line flex size-11 items-center justify-center rounded-full transition-colors sm:ml-auto"
           :aria-pressed="isCompact"
@@ -86,10 +119,16 @@ onMounted(() => diaryStore.load())
 
       <FilterCount
         v-if="isFiltered"
-        :count="filtered.length"
-        :total="entries.length"
+        :count="isAbandoned ? abandoned.length : filtered.length"
+        :total="isAbandoned ? progressStore.abandoned.length : entries.length"
         @reset="reset"
       />
+
+      <ul v-if="isAbandoned" class="poster-grid mt-6">
+        <li v-for="show in abandoned" :key="show.tmdbId" class="min-w-0">
+          <EntryCard :entry="show" :subtitle="getStopLabel(show)" />
+        </li>
+      </ul>
 
       <section v-for="group in groups" :key="group.heading ?? ''" class="mt-10">
         <h2 v-if="group.heading" class="title text-muted text-3xl first-letter:uppercase">

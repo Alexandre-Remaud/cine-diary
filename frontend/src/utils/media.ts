@@ -28,6 +28,20 @@ export const getEntryRoute = (
   ...(season != null && { query: { saison: season } }),
 })
 
+// Where an abandoned show was left
+export const getStopLabel = ({
+  seasonNumber,
+  episodeNumber,
+}: {
+  seasonNumber: number
+  episodeNumber: number | null
+}) => {
+  if (episodeNumber === null) return `Arrêtée après la saison ${seasonNumber}`
+  return episodeNumber
+    ? `Arrêtée après S${seasonNumber} É${episodeNumber}`
+    : `Arrêtée avant la saison ${seasonNumber}`
+}
+
 // Where a title is rated in its page, to bring the user there
 export const getDiaryPanelId = (season?: number | null) =>
   season == null ? 'journal' : `journal-saison-${season}`
