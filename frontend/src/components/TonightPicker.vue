@@ -2,12 +2,13 @@
 import { computed, reactive, ref, watch } from 'vue'
 import type { WatchlistPick } from '@shared/types/watchlist.d.ts'
 import BaseButton from '@/components/BaseButton.vue'
+import BaseSelect from '@/components/BaseSelect.vue'
 import MediaPoster from '@/components/MediaPoster.vue'
 import RetryError from '@/components/RetryError.vue'
 import api from '@/plugins/axios'
 import { useWatchlistStore } from '@/stores/watchlistStore'
 import { formatDuration } from '@/utils/date'
-import { DURATIONS, getCandidates, type DrawFilters } from '@/utils/draw'
+import { DRAW_TYPES, DURATIONS, getCandidates, type DrawFilters } from '@/utils/draw'
 import { getEntryRoute } from '@/utils/media'
 import { Dices } from '@lucide/vue'
 
@@ -43,11 +44,12 @@ const toggle = () => {
 const listed = computed(() =>
   (picks.value ?? []).filter((pick) => watchlistStore.includes(pick.mediaType, pick.tmdbId)),
 )
-const genres = computed(() =>
-  [...new Set(listed.value.flatMap((pick) => pick.genres))].sort((a, b) =>
-    a.localeCompare(b, 'fr'),
-  ),
-)
+const genres = computed(() => [
+  { value: '', label: 'Tous les genres' },
+  ...[...new Set(listed.value.flatMap((pick) => pick.genres))]
+    .sort((a, b) => a.localeCompare(b, 'fr'))
+    .map((genre) => ({ value: genre, label: genre })),
+])
 const candidates = computed(() => getCandidates(listed.value, filters))
 const result = computed(() =>
   drawn.value && candidates.value.includes(drawn.value) ? drawn.value : null,
@@ -61,9 +63,6 @@ const draw = () => {
   const choices = others.length ? others : candidates.value
   drawn.value = choices[Math.floor(Math.random() * choices.length)] ?? null
 }
-
-const selectClasses =
-  'bg-raised hover:bg-line min-h-11 cursor-pointer rounded-full border-r-12 border-transparent pl-4 font-semibold transition-colors'
 </script>
 
 <template>
@@ -77,20 +76,9 @@ const selectClasses =
       <RetryError v-else-if="failed" message="La liste n’a pas pu être lue." @retry="load" />
       <template v-else>
         <div class="flex flex-wrap gap-2">
-          <select v-model="filters.type" aria-label="Type" :class="selectClasses">
-            <option value="all">Films et séries</option>
-            <option value="movie">Films</option>
-            <option value="tv">Séries</option>
-          </select>
-          <select v-model="filters.duration" aria-label="Durée" :class="selectClasses">
-            <option v-for="{ value, label } in DURATIONS" :key="value" :value="value">
-              {{ value ? label : 'Toutes les durées' }}
-            </option>
-          </select>
-          <select v-model="filters.genre" aria-label="Genre" :class="selectClasses">
-            <option value="">Tous les genres</option>
-            <option v-for="genre in genres" :key="genre" :value="genre">{{ genre }}</option>
-          </select>
+          <BaseSelect v-model="filters.type" :options="DRAW_TYPES" aria-label="Type" />
+          <BaseSelect v-model="filters.duration" :options="DURATIONS" aria-label="Durée" />
+          <BaseSelect v-model="filters.genre" :options="genres" aria-label="Genre" />
         </div>
         <p v-if="filters.duration" class="text-muted mt-2 text-sm">
           Pour une série, c’est la durée d’un épisode.

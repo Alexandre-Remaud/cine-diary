@@ -1,58 +1,29 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
-import { useRoute, useRouter } from 'vue-router'
+import { computed, onMounted, ref, watch } from 'vue'
 import { storeToRefs } from 'pinia'
 import type { DiaryEntry } from '@shared/types/diary.d.ts'
 import BaseButton from '@/components/BaseButton.vue'
+import BaseSelect from '@/components/BaseSelect.vue'
 import DiaryRow from '@/components/DiaryRow.vue'
 import EntryCard from '@/components/EntryCard.vue'
+import FilterCount from '@/components/FilterCount.vue'
+import ListSearch from '@/components/ListSearch.vue'
 import LoadState from '@/components/LoadState.vue'
+import { useListFilters } from '@/composables/useListFilters'
 import { useDiaryStore } from '@/stores/diaryStore'
 import { filterEntries, groupEntries, RATINGS, SORTS, TYPES } from '@/utils/diaryFilters'
 import { getEntryKind } from '@/utils/media'
 import { ChartColumn, LayoutGrid, List, Search, Star } from '@lucide/vue'
 
 const VIEW_KEY = 'diary-view'
-const TYPING_PAUSE_MS = 300
 
-const route = useRoute()
-const router = useRouter()
 const diaryStore = useDiaryStore()
 const { entries } = storeToRefs(diaryStore)
 
-// The URL holds the filters, so that they survive a reload and the back button
-const setQuery = (name: string, value: string, defaultValue: string) =>
-  router.replace({
-    query: { ...route.query, [name]: value === defaultValue ? undefined : value },
-  })
-const useFilter = <T extends string>(name: string, options: readonly { value: T }[]) => {
-  const defaultValue = options[0]!.value
-  return computed<T>({
-    get: () => options.find(({ value }) => value === route.query[name])?.value ?? defaultValue,
-    set: (value) => setQuery(name, value, defaultValue),
-  })
-}
+const { text, useFilter, reset } = useListFilters()
 const type = useFilter('type', TYPES)
 const rating = useFilter('note', RATINGS)
 const sort = useFilter('tri', SORTS)
-
-const query = computed(() => String(route.query.q ?? ''))
-const text = ref(query.value)
-let sentText = text.value
-let typingTimer: ReturnType<typeof setTimeout> | undefined
-watch(text, (value) => {
-  clearTimeout(typingTimer)
-  if (value === sentText) return
-  typingTimer = setTimeout(() => {
-    sentText = value
-    setQuery('q', value, '')
-  }, TYPING_PAUSE_MS)
-})
-watch(query, (value) => {
-  // Changed by a link and not by the field, whose text may already be ahead of the URL
-  if (value !== sentText) text.value = sentText = value
-})
-onBeforeUnmount(() => clearTimeout(typingTimer))
 
 const isCompact = ref(window.localStorage?.getItem(VIEW_KEY) === 'compact')
 watch(isCompact, (value) => window.localStorage?.setItem(VIEW_KEY, value ? 'compact' : 'list'))
@@ -65,17 +36,8 @@ const isFiltered = computed(
   () => type.value !== 'all' || rating.value !== 'all' || !!text.value.trim(),
 )
 
-const resetFilters = () => {
-  clearTimeout(typingTimer)
-  text.value = sentText = ''
-  router.replace({ query: { tri: route.query.tri } })
-}
-
 const getKey = ({ mediaType, tmdbId, seasonNumber }: DiaryEntry) =>
   `${mediaType}-${tmdbId}-${seasonNumber}`
-
-const selectClasses =
-  'bg-raised hover:bg-line min-h-11 cursor-pointer rounded-full border-r-12 border-transparent pl-4 font-semibold transition-colors'
 
 onMounted(() => diaryStore.load())
 </script>
@@ -106,31 +68,10 @@ onMounted(() => diaryStore.load())
       </template>
 
       <form role="search" class="mt-8 flex flex-wrap gap-2" @submit.prevent>
-        <div class="relative w-full sm:w-64">
-          <Search
-            class="text-muted pointer-events-none absolute top-1/2 left-4 size-5 -translate-y-1/2"
-          />
-          <input
-            v-model="text"
-            type="search"
-            autocomplete="off"
-            maxlength="200"
-            placeholder="Chercher un titre"
-            aria-label="Chercher un titre dans le journal"
-            class="field bg-surface placeholder:text-muted/70 min-h-11 w-full rounded-full pr-4 pl-11"
-          />
-        </div>
-        <select v-model="type" aria-label="Type" :class="selectClasses">
-          <option v-for="{ value, label } in TYPES" :key="value" :value="value">{{ label }}</option>
-        </select>
-        <select v-model="rating" aria-label="Note" :class="selectClasses">
-          <option v-for="{ value, label } in RATINGS" :key="value" :value="value">
-            {{ label }}
-          </option>
-        </select>
-        <select v-model="sort" aria-label="Tri" :class="selectClasses">
-          <option v-for="{ value, label } in SORTS" :key="value" :value="value">{{ label }}</option>
-        </select>
+        <ListSearch v-model="text" label="Chercher un titre dans le journal" />
+        <BaseSelect v-model="type" :options="TYPES" aria-label="Type" />
+        <BaseSelect v-model="rating" :options="RATINGS" aria-label="Note" />
+        <BaseSelect v-model="sort" :options="SORTS" aria-label="Tri" />
         <button
           type="button"
           class="bg-raised hover:bg-line flex size-11 items-center justify-center rounded-full transition-colors sm:ml-auto"
@@ -143,13 +84,12 @@ onMounted(() => diaryStore.load())
         </button>
       </form>
 
-      <div v-if="isFiltered" class="mt-4 flex flex-wrap items-center gap-x-4" role="status">
-        <p class="text-muted">
-          {{ filtered.length }} {{ filtered.length > 1 ? 'titres' : 'titre' }} sur
-          {{ entries.length }}
-        </p>
-        <BaseButton variant="text" size="sm" @click="resetFilters">Effacer les filtres</BaseButton>
-      </div>
+      <FilterCount
+        v-if="isFiltered"
+        :count="filtered.length"
+        :total="entries.length"
+        @reset="reset"
+      />
 
       <section v-for="group in groups" :key="group.heading ?? ''" class="mt-10">
         <h2 v-if="group.heading" class="title text-muted text-3xl first-letter:uppercase">

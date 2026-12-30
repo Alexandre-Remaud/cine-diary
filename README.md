@@ -46,7 +46,7 @@ A title can be kept for later from its detail page, and `/a-voir` lists them. Bo
 
 ## What to watch
 
-The home page suggests titles close to the three that the user rated best (7 or more), without what they have seen or listed. The watchlist can draw a title for the evening, by type, duration and genre. For that, it keeps the duration, genres and release date of each listed title, read from TMDB at the first draw and again after a few months.
+The home page suggests titles close to the three that the user rated best (7 or more), without what they have seen or listed. The `/a-voir` page can be searched, limited to movies or shows, and sorted. It can also draw a title for the evening, by type, duration and genre. For that, it keeps the duration, genres and release date of each listed title, read from TMDB at the first draw and again after a few months.
 
 ## TMDB
 
