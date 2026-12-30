@@ -3,6 +3,7 @@ import { computed, ref, watch } from 'vue'
 import { useSaving } from '@/composables/useSaving'
 import { useUnsavedWarning } from '@/composables/useUnsavedWarning'
 import { useAuthStore } from '@/stores/authStore'
+import { useConfirmStore } from '@/stores/confirmStore'
 import { useDiaryStore } from '@/stores/diaryStore'
 import { getSeasonLabel, getTitle, isMovie } from '@/utils/media'
 import type { DiaryDates as Dates, DiaryTarget } from '@shared/types/diary.d.ts'
@@ -17,6 +18,7 @@ const props = defineProps<{
 }>()
 
 const authStore = useAuthStore()
+const confirmStore = useConfirmStore()
 const diaryStore = useDiaryStore()
 
 const target = computed<DiaryTarget>(() => ({
@@ -68,16 +70,25 @@ const save = (successMessage: string) =>
 const saveDates = (dates: Dates) =>
   run(() => diaryStore.setDates(target.value, dates), 'Date mise à jour')
 
-const rewatch = () => {
-  if (!window.confirm('Remplacer la date du dernier visionnage par celle d’aujourd’hui ?')) return
+const rewatch = async () => {
+  const confirmed = await confirmStore.ask({
+    title: 'Nouveau visionnage ?',
+    message: 'La date du dernier visionnage sera remplacée par celle d’aujourd’hui.',
+    confirmLabel: 'Remplacer la date',
+  })
+  if (!confirmed) return
   return run(() => diaryStore.rewatch(target.value), 'Dernier visionnage mis à jour')
 }
 
-const remove = () => {
-  const name = props.season ? 'cette saison' : 'ce titre'
-  if (!window.confirm(`Retirer ${name} du journal ? La note et le commentaire seront perdus.`)) {
-    return
-  }
+const remove = async () => {
+  const season = props.season ? ` (${getSeasonLabel(props.season.season_number)})` : ''
+  const confirmed = await confirmStore.ask({
+    title: 'Retirer du journal ?',
+    message: `Vous allez retirer « ${getTitle(props.media)} »${season} du journal. La note, le commentaire et les dates de visionnage seront effacés.`,
+    confirmLabel: 'Retirer du journal',
+    danger: true,
+  })
+  if (!confirmed) return
   return run(() => diaryStore.remove(target.value), 'Retiré du journal')
 }
 

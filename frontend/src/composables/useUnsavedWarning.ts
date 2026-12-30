@@ -1,5 +1,6 @@
 import { onBeforeUnmount, onMounted } from 'vue'
 import { useRouter, type Router } from 'vue-router'
+import { useConfirmStore } from '@/stores/confirmStore'
 
 interface Watcher {
   forms: Set<() => boolean>
@@ -10,6 +11,7 @@ interface Watcher {
 const watchers = new WeakMap<Router, Watcher>()
 
 const watchPage = (router: Router): Watcher => {
+  const confirmStore = useConfirmStore()
   const forms = new Set<() => boolean>()
   const hasUnsavedChanges = () => [...forms].some((isDirty) => isDirty())
   const warnBeforeUnload = (event: BeforeUnloadEvent) => {
@@ -19,7 +21,13 @@ const watchPage = (router: Router): Watcher => {
   // A router guard and not onBeforeRouteLeave, which is not called from one title to another
   const removeGuard = router.beforeEach((to, from) => {
     if (to.path === from.path || !hasUnsavedChanges()) return true
-    return window.confirm('Vos modifications ne sont pas enregistrées. Quitter la page ?')
+    return confirmStore.ask({
+      title: 'Quitter la page ?',
+      message: 'Vos modifications ne sont pas enregistrées, elles seront perdues.',
+      confirmLabel: 'Quitter la page',
+      cancelLabel: 'Rester',
+      danger: true,
+    })
   })
   const stop = () => {
     window.removeEventListener('beforeunload', warnBeforeUnload)

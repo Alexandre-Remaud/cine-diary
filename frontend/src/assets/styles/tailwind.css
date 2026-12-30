@@ -33,6 +33,11 @@
     overflow-x: clip;
   }
 
+  /* The page behind a modal dialog must not scroll */
+  html:has(dialog:modal) {
+    overflow: hidden;
+  }
+
   button:not(:disabled) {
     cursor: pointer;
   }

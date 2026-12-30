@@ -5,6 +5,7 @@ import DiaryPanel from '@/components/DiaryPanel.vue'
 import MediaPoster from '@/components/MediaPoster.vue'
 import { useSaving } from '@/composables/useSaving'
 import { useAuthStore } from '@/stores/authStore'
+import { useConfirmStore } from '@/stores/confirmStore'
 import { useDiaryStore } from '@/stores/diaryStore'
 import { useProgressStore } from '@/stores/progressStore'
 import { useTmdbStore } from '@/stores/tmdbStore'
@@ -18,6 +19,7 @@ const props = defineProps<{
 }>()
 
 const authStore = useAuthStore()
+const confirmStore = useConfirmStore()
 const diaryStore = useDiaryStore()
 const progressStore = useProgressStore()
 const tmdbStore = useTmdbStore()
@@ -100,7 +102,7 @@ const unwatch = async (index: number) => {
   return progressStore.remove(props.show.id)
 }
 
-const toggleEpisode = ({ episode_number: number }: TmdbEpisode, index: number) => {
+const toggleEpisode = async ({ episode_number: number }: TmdbEpisode, index: number) => {
   if (!isWatched(number)) {
     return run(
       async () => void (await saveProgress(props.season.season_number, number)),
@@ -108,11 +110,13 @@ const toggleEpisode = ({ episode_number: number }: TmdbEpisode, index: number) =
     )
   }
   const isOlderSeason = progress.value!.seasonNumber > props.season.season_number
-  if (
-    isOlderSeason &&
-    !window.confirm(`Reprendre la série à l’épisode ${number} de cette saison ?`)
-  ) {
-    return
+  if (isOlderSeason) {
+    const confirmed = await confirmStore.ask({
+      title: 'Revenir en arrière ?',
+      message: `La série reprendra à l’épisode ${number} (${label.value}) : cet épisode et tous les suivants repasseront à voir.`,
+      confirmLabel: 'Reprendre ici',
+    })
+    if (!confirmed) return
   }
   return run(async () => void (await unwatch(index)), `Épisode ${number} à voir`)
 }
