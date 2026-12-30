@@ -57,9 +57,7 @@ onMounted(() => watchlistStore.load())
         :total="entries.length"
         @reset="reset"
       />
-      <ul
-        class="mt-6 grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 lg:gap-x-5 xl:grid-cols-6"
-      >
+      <ul class="mt-6 poster-grid">
         <li v-for="entry in filtered" :key="`${entry.mediaType}-${entry.tmdbId}`" class="min-w-0">
           <EntryCard :entry="entry" :subtitle="entry.mediaType === 'movie' ? 'Film' : 'Série'">
             <PosterActions v-bind="entry" pinned />

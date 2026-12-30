@@ -115,7 +115,7 @@ onBeforeUnmount(() => clearTimeout(typingTimer))
 
     <ul
       v-if="results.length || loading"
-      class="mt-10 grid grid-cols-2 gap-x-4 gap-y-8 transition-opacity sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 lg:gap-x-5 xl:grid-cols-6"
+      class="mt-10 poster-grid transition-opacity"
       :class="{ 'opacity-50': loading && !page }"
       :aria-busy="loading"
     >

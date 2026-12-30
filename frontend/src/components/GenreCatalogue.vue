@@ -83,11 +83,7 @@ watch([genre, sort, () => originStore.param], load, { immediate: true })
     <h2 class="sr-only">{{ genre.name }}</h2>
     <p class="sr-only" role="status">{{ loading ? 'Chargement en cours' : '' }}</p>
 
-    <ul
-      v-if="results.length || loading"
-      class="grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 lg:gap-x-5 xl:grid-cols-6"
-      :aria-busy="loading"
-    >
+    <ul v-if="results.length || loading" class="poster-grid" :aria-busy="loading">
       <li v-for="media in results" :key="getMediaKey(media)" class="min-w-0">
         <MediaCard :media="media" />
       </li>

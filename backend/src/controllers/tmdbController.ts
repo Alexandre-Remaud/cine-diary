@@ -1,4 +1,4 @@
-import { Request, Response, NextFunction } from 'express'
+import { Request, Response } from 'express'
 import {
   getTrendingMovies,
   getTopRatedMovies,
@@ -26,161 +26,66 @@ import {
   seasonParamsSchema,
 } from '@shared-types/TmdbSchemas'
 
-export const getTrendingMoviesController = async (
-  req: Request,
-  res: Response,
-  next: NextFunction,
-) => {
-  try {
-    const movies = await getTrendingMovies(originQuerySchema.parse(req.query).origin)
-    return res.json(movies)
-  } catch (err) {
-    next(err)
-  }
+// Express passes on the errors, those of a rejected promise included
+
+export const getTrendingMoviesController = async (req: Request, res: Response) => {
+  res.json(await getTrendingMovies(originQuerySchema.parse(req.query).origin))
 }
 
-export const getTopRatedMoviesController = async (
-  req: Request,
-  res: Response,
-  next: NextFunction,
-) => {
-  try {
-    const topRated = await getTopRatedMovies(originQuerySchema.parse(req.query).origin)
-    return res.json(topRated)
-  } catch (err) {
-    next(err)
-  }
+export const getTopRatedMoviesController = async (req: Request, res: Response) => {
+  res.json(await getTopRatedMovies(originQuerySchema.parse(req.query).origin))
 }
 
-export const getUpcomingMoviesController = async (
-  req: Request,
-  res: Response,
-  next: NextFunction,
-) => {
-  try {
-    const upcoming = await getUpcomingMovies(originQuerySchema.parse(req.query).origin)
-    return res.json(upcoming)
-  } catch (err) {
-    next(err)
-  }
+export const getUpcomingMoviesController = async (req: Request, res: Response) => {
+  res.json(await getUpcomingMovies(originQuerySchema.parse(req.query).origin))
 }
 
-export const getNowPlayingMoviesController = async (
-  req: Request,
-  res: Response,
-  next: NextFunction,
-) => {
-  try {
-    const nowPlaying = await getNowPlayingMovies(originQuerySchema.parse(req.query).origin)
-    return res.json(nowPlaying)
-  } catch (err) {
-    next(err)
-  }
+export const getNowPlayingMoviesController = async (req: Request, res: Response) => {
+  res.json(await getNowPlayingMovies(originQuerySchema.parse(req.query).origin))
 }
 
-export const getTrendingTvController = async (req: Request, res: Response, next: NextFunction) => {
-  try {
-    const trendingTv = await getTrendingTv()
-    return res.json(trendingTv)
-  } catch (err) {
-    next(err)
-  }
+export const getTrendingTvController = async (_req: Request, res: Response) => {
+  res.json(await getTrendingTv())
 }
 
-export const getTopRatedTvController = async (req: Request, res: Response, next: NextFunction) => {
-  try {
-    const topRatedTv = await getTopRatedTv(originQuerySchema.parse(req.query).origin)
-    return res.json(topRatedTv)
-  } catch (err) {
-    next(err)
-  }
+export const getTopRatedTvController = async (req: Request, res: Response) => {
+  res.json(await getTopRatedTv(originQuerySchema.parse(req.query).origin))
 }
 
-export const getAiringTodayTvController = async (
-  req: Request,
-  res: Response,
-  next: NextFunction,
-) => {
-  try {
-    const airingTodayTv = await getAiringTodayTv(originQuerySchema.parse(req.query).origin)
-    return res.json(airingTodayTv)
-  } catch (err) {
-    next(err)
-  }
+export const getAiringTodayTvController = async (req: Request, res: Response) => {
+  res.json(await getAiringTodayTv(originQuerySchema.parse(req.query).origin))
 }
 
-export const getOnTheAirTvController = async (req: Request, res: Response, next: NextFunction) => {
-  try {
-    const onTheAirTv = await getOnTheAirTv(originQuerySchema.parse(req.query).origin)
-    return res.json(onTheAirTv)
-  } catch (err) {
-    next(err)
-  }
+export const getOnTheAirTvController = async (req: Request, res: Response) => {
+  res.json(await getOnTheAirTv(originQuerySchema.parse(req.query).origin))
 }
 
-export const getPopularTvController = async (req: Request, res: Response, next: NextFunction) => {
-  try {
-    const popularTv = await getPopularTv(originQuerySchema.parse(req.query).origin)
-    return res.json(popularTv)
-  } catch (err) {
-    next(err)
-  }
+export const getPopularTvController = async (req: Request, res: Response) => {
+  res.json(await getPopularTv(originQuerySchema.parse(req.query).origin))
 }
 
-export const searchController = async (req: Request, res: Response, next: NextFunction) => {
-  try {
-    return res.json(await searchMedia(searchQuerySchema.parse(req.query)))
-  } catch (err) {
-    next(err)
-  }
+export const searchController = async (req: Request, res: Response) => {
+  res.json(await searchMedia(searchQuerySchema.parse(req.query)))
 }
 
-export const discoverController = async (req: Request, res: Response, next: NextFunction) => {
-  try {
-    const params = discoverParamsSchema.parse(req.params)
-    return res.json(await discoverMedia({ ...params, ...discoverQuerySchema.parse(req.query) }))
-  } catch (err) {
-    next(err)
-  }
+export const discoverController = async (req: Request, res: Response) => {
+  const params = discoverParamsSchema.parse(req.params)
+  res.json(await discoverMedia({ ...params, ...discoverQuerySchema.parse(req.query) }))
 }
 
-export const getSeasonDetailsController = async (
-  req: Request,
-  res: Response,
-  next: NextFunction,
-) => {
-  try {
-    const { id, seasonNumber } = seasonParamsSchema.parse(req.params)
-    return res.json(await getSeasonDetails(id, seasonNumber))
-  } catch (err) {
-    next(err)
-  }
+export const getSeasonDetailsController = async (req: Request, res: Response) => {
+  const { id, seasonNumber } = seasonParamsSchema.parse(req.params)
+  res.json(await getSeasonDetails(id, seasonNumber))
 }
 
-export const getPersonController = async (req: Request, res: Response, next: NextFunction) => {
-  try {
-    return res.json(await getPerson(personParamsSchema.parse(req.params).id))
-  } catch (err) {
-    next(err)
-  }
+export const getPersonController = async (req: Request, res: Response) => {
+  res.json(await getPerson(personParamsSchema.parse(req.params).id))
 }
 
-export const getDetailsController = async (req: Request, res: Response, next: NextFunction) => {
-  try {
-    return res.json(await getDetails(mediaParamsSchema.parse(req.params)))
-  } catch (err) {
-    next(err)
-  }
+export const getDetailsController = async (req: Request, res: Response) => {
+  res.json(await getDetails(mediaParamsSchema.parse(req.params)))
 }
 
-export const getRecommendationsController = async (
-  req: Request,
-  res: Response,
-  next: NextFunction,
-) => {
-  try {
-    return res.json(await getRecommendations(mediaParamsSchema.parse(req.params)))
-  } catch (err) {
-    next(err)
-  }
+export const getRecommendationsController = async (req: Request, res: Response) => {
+  res.json(await getRecommendations(mediaParamsSchema.parse(req.params)))
 }
