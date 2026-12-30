@@ -16,6 +16,7 @@ import {
   getSeasonDetailsController,
   searchController,
   getPersonController,
+  discoverController,
 } from '@controllers/tmdbController'
 
 const router = express.Router()
@@ -39,6 +40,8 @@ router.get('/tv/:id/season/:seasonNumber', getSeasonDetailsController)
 // shared
 router.get('/search', searchController)
 router.get('/person/:id', getPersonController)
+// Before '/:type/:id', which would take it for a title
+router.get('/discover/:type', discoverController)
 router.get('/:type/:id', getDetailsController)
 router.get('/:type/:id/recommendations', getRecommendationsController)
 

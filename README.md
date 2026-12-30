@@ -12,6 +12,10 @@ The `/profile` page sums up the diary, and changes the account: a nickname, show
 
 The `/recherche` page searches every movie and TV show of TMDB, by French or original title. The search is kept in the URL (`?q=` and `?type=movie` or `tv`).
 
+## Genres
+
+The movies and shows pages can list every title of a genre, the most popular or the best rated first (with 200 votes or more). The genres of a detail page lead there. The choice is kept in the URL (`?genre=` and `?tri=notes`). The genres are written in the frontend, so that listing them costs no TMDB request. TMDB has no romance genre for shows: its keyword « romance » is used instead.
+
 ## Trailer and platforms
 
 The page of a title links to its trailer on YouTube, in French if there is one, else in English, and lists the platforms that offer it in France: with a subscription or for free, then to rent or buy. These data come from [JustWatch](https://www.justwatch.com) through TMDB, which requires them to be credited. They too are read by the same request as the rest of the page.

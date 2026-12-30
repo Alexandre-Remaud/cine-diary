@@ -11,7 +11,12 @@ import type {
   TmdbProvider,
   TmdbWatchProviders,
 } from '@shared/types/tmdb.d.ts'
-import { TMDB_MAX_PAGE, type MediaParams, type SearchQuery } from '@shared-types/TmdbSchemas'
+import {
+  TMDB_MAX_PAGE,
+  type DiscoverQuery,
+  type MediaParams,
+  type SearchQuery,
+} from '@shared-types/TmdbSchemas'
 import AppError from '@utils/AppError'
 
 const TMDB_BASE = 'https://api.themoviedb.org/3'
@@ -164,6 +169,11 @@ function toFilmography(credits: RawFilmCredit[], type: 'movie' | 'tv'): TmdbMedi
   return unique.sort((a, b) => releaseDate(b).localeCompare(releaseDate(a)))
 }
 
+// TMDB has no romance genre for shows, only a keyword
+const TV_KEYWORD_GENRES: Record<number, number> = { 10749: 9840 }
+// Without a floor, a handful of votes is enough to top a ranking by rating
+const TOP_MIN_VOTES = 200
+
 const cache = new Map<string, { data: Promise<unknown>; expiresAt: number }>()
 
 // Keeps the promise rather than its result, so that simultaneous calls share one request.
@@ -263,6 +273,20 @@ export const searchMedia = async ({ query, type, page }: SearchQuery): Promise<T
   // The multi search also returns people, which have no page here
   const results = data.results.filter((result) => result.media_type !== 'person')
   return { results, page: data.page, totalPages: Math.min(data.total_pages, TMDB_MAX_PAGE) }
+}
+
+export const discoverMedia = async (query: DiscoverQuery): Promise<TmdbSearchPage> => {
+  const { type, genre, sort, page } = query
+  const keyword = type === 'tv' ? TV_KEYWORD_GENRES[genre] : undefined
+  const data = await fetchTmdb<TmdbPage<TmdbMedia>>(`/discover/${type}`, {
+    ...(keyword ? { with_keywords: keyword } : { with_genres: genre }),
+    ...(sort === 'top'
+      ? { sort_by: 'vote_average.desc', 'vote_count.gte': TOP_MIN_VOTES }
+      : { sort_by: 'popularity.desc' }),
+    page,
+  })
+  const totalPages = Math.min(data.total_pages, TMDB_MAX_PAGE)
+  return { results: data.results, page: data.page, totalPages }
 }
 
 export const getDetails = ({ type, id }: MediaParams): Promise<TmdbMediaDetail> => {

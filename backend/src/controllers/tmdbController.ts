@@ -14,8 +14,11 @@ import {
   getRecommendations,
   searchMedia,
   getPerson,
+  discoverMedia,
 } from '@services/tmdbService'
 import {
+  discoverParamsSchema,
+  discoverQuerySchema,
   mediaParamsSchema,
   personParamsSchema,
   searchQuerySchema,
@@ -126,6 +129,15 @@ export const getPopularTvController = async (req: Request, res: Response, next: 
 export const searchController = async (req: Request, res: Response, next: NextFunction) => {
   try {
     return res.json(await searchMedia(searchQuerySchema.parse(req.query)))
+  } catch (err) {
+    next(err)
+  }
+}
+
+export const discoverController = async (req: Request, res: Response, next: NextFunction) => {
+  try {
+    const params = discoverParamsSchema.parse(req.params)
+    return res.json(await discoverMedia({ ...params, ...discoverQuerySchema.parse(req.query) }))
   } catch (err) {
     next(err)
   }
