@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { computed, onMounted } from 'vue'
-import { storeToRefs } from 'pinia'
 import BaseButton from '@/components/BaseButton.vue'
 import BaseSelect from '@/components/BaseSelect.vue'
 import EntryCard from '@/components/EntryCard.vue'
@@ -10,13 +9,25 @@ import LoadState from '@/components/LoadState.vue'
 import PosterActions from '@/components/PosterActions.vue'
 import TonightPicker from '@/components/TonightPicker.vue'
 import { useListFilters } from '@/composables/useListFilters'
+import { useProgressStore } from '@/stores/progressStore'
 import { useWatchlistStore } from '@/stores/watchlistStore'
 import { filterByTitle, TYPES } from '@/utils/diaryFilters'
 import { sortWatchlist, WATCHLIST_SORTS } from '@/utils/watchlistFilters'
 import { Search } from '@lucide/vue'
 
 const watchlistStore = useWatchlistStore()
-const { entries } = storeToRefs(watchlistStore)
+const progressStore = useProgressStore()
+
+// Not before the progress is known: the shows already started would show up, then go away
+const entries = computed(() =>
+  progressStore.loaded || progressStore.error ? watchlistStore.toWatch : [],
+)
+const list = computed(() => ({
+  entries: entries.value,
+  loaded: watchlistStore.loaded && (progressStore.loaded || !!progressStore.error),
+  error: watchlistStore.error,
+  load: watchlistStore.load,
+}))
 
 const { text, useFilter, reset } = useListFilters()
 const type = useFilter('type', TYPES)
@@ -34,7 +45,7 @@ onMounted(() => watchlistStore.load())
   <div class="gutter flex flex-1 flex-col pt-10 pb-8 md:pt-14">
     <h1 class="title text-7xl md:text-9xl">À voir</h1>
 
-    <LoadState :store="watchlistStore">
+    <LoadState :store="list">
       <template #empty>
         <p class="text-muted mt-8 max-w-prose text-lg">
           Rien pour l’instant. Ouvrez la fiche d’un film ou d’une série et choisissez «&nbsp;À voir

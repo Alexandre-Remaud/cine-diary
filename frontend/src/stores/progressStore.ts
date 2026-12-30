@@ -24,6 +24,10 @@ export const useProgressStore = defineStore('progress', {
   getters: {
     findEntry: (state) => (tmdbId: number) =>
       state.entries.find((entry) => entry.tmdbId === tmdbId),
+    // In the middle of a season. Whole seasons do not count: marking one as watched keeps the show
+    // in the watchlist.
+    isStarted: (state) => (tmdbId: number) =>
+      state.entries.some((entry) => entry.tmdbId === tmdbId && !!entry.episodeNumber),
   },
 
   actions: {

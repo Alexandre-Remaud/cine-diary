@@ -42,7 +42,7 @@ The home page starts with these shows, the watchlist and the last viewings. Abov
 
 ## Watchlist
 
-A title can be kept for later from its detail page, and `/a-voir` lists them. Both can also be done straight from a poster, which shows what is watched, with the rating of the user, or listed. Marking it as watched takes it out of the list, but marking a single season keeps the show in it.
+A title can be kept for later from its detail page, and `/a-voir` lists them. Both can also be done straight from a poster, which shows what is watched, with the rating of the user, or listed. Marking it as watched takes it out of the list, but marking a single season keeps the show in it. A show in the middle of a season is hidden from the list, without being taken out of it: it comes back if its first episode is unticked.
 
 ## What to watch
 

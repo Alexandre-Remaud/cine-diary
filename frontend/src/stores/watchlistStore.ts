@@ -1,6 +1,7 @@
 import { defineStore } from 'pinia'
 import api from '@/plugins/axios'
 import { useAuthStore } from '@/stores/authStore'
+import { useProgressStore } from '@/stores/progressStore'
 import type { DiaryMediaType } from '@shared/types/diary.d.ts'
 import type { WatchlistEntry } from '@shared/types/watchlist.d.ts'
 
@@ -18,6 +19,14 @@ export const useWatchlistStore = defineStore('watchlist', {
   }),
 
   getters: {
+    // Without the shows already started, which stay in the list: they show up again if their first
+    // episode is unticked
+    toWatch: (state) => {
+      const progressStore = useProgressStore()
+      return state.entries.filter(
+        ({ mediaType, tmdbId }) => mediaType === 'movie' || !progressStore.isStarted(tmdbId),
+      )
+    },
     includes: (state) => (mediaType: DiaryMediaType, tmdbId: number) =>
       state.entries.some((entry) => entry.mediaType === mediaType && entry.tmdbId === tmdbId),
   },
