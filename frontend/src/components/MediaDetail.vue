@@ -51,12 +51,13 @@ const emit = defineEmits<{
           </template>
         </p>
         <ul v-if="media.genres?.length" class="mt-4 flex flex-wrap gap-2">
-          <li
-            v-for="genre in media.genres"
-            :key="genre.id"
-            class="bg-raised rounded-full px-3 py-1 text-[0.9375rem]"
-          >
-            {{ genre.name }}
+          <li v-for="genre in media.genres" :key="genre.id">
+            <RouterLink
+              :to="{ name: isMovie(media) ? 'Movies' : 'TvShow', query: { genre: genre.id } }"
+              class="bg-raised hover:bg-line inline-block rounded-full px-3 py-1 text-[0.9375rem] transition-colors"
+            >
+              {{ genre.name }}
+            </RouterLink>
           </li>
         </ul>
         <p v-if="media.tagline" class="mt-8 text-xl font-semibold">{{ media.tagline }}</p>

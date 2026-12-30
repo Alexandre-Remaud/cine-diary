@@ -33,6 +33,7 @@ describe('tmdb routes', async () => {
     '/tv/1396',
     '/tv/1396/season/1',
     '/person/287',
+    '/discover/movie?genre=10749',
   ])('refuses guests, without calling TMDB: %s', async (path) => {
     expect((await request(app).get(`/tmdb${path}`)).status).toBe(401)
     expect(get).not.toHaveBeenCalled()
@@ -64,6 +65,51 @@ describe('tmdb routes', async () => {
     { query: 'alien', page: 501 },
   ])('refuses invalid input: %o', async (params) => {
     expect((await search(params)).status).toBe(400)
+    expect(get).not.toHaveBeenCalled()
+  })
+
+  const discover = (type: string, params: object) =>
+    client.get(`/tmdb/discover/${type}`).query(params)
+
+  it('lists the titles of a genre, the most popular first', async () => {
+    const movie = { id: 1, title: 'Titanic' }
+    get.mockResolvedValue({ data: { results: [movie], page: 2, total_pages: 900 } })
+
+    const res = await discover('movie', { genre: 10749, page: 2 })
+
+    expect(get).toHaveBeenCalledWith('/discover/movie', {
+      params: { with_genres: 10749, sort_by: 'popularity.desc', page: 2 },
+    })
+    expect(res.body).toEqual({ results: [movie], page: 2, totalPages: 500 })
+  })
+
+  it('ranks by rating only the titles with enough votes', async () => {
+    await discover('movie', { genre: 878, sort: 'top' })
+    expect(get).toHaveBeenCalledWith('/discover/movie', {
+      params: {
+        with_genres: 878,
+        sort_by: 'vote_average.desc',
+        'vote_count.gte': 200,
+        page: 1,
+      },
+    })
+  })
+
+  it('finds the romantic shows by their keyword, as TMDB has no such genre for them', async () => {
+    await discover('tv', { genre: 10749 })
+    expect(get).toHaveBeenCalledWith('/discover/tv', {
+      params: { with_keywords: 9840, sort_by: 'popularity.desc', page: 1 },
+    })
+  })
+
+  it.each([
+    ['person', { genre: 18 }],
+    ['movie', {}],
+    ['movie', { genre: 'drama' }],
+    ['movie', { genre: 18, sort: 'date' }],
+    ['movie', { genre: 18, page: 501 }],
+  ])('refuses an invalid genre list: %s %o', async (type, params) => {
+    expect((await discover(type, params)).status).toBe(400)
     expect(get).not.toHaveBeenCalled()
   })
 
