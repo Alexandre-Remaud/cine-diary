@@ -4,12 +4,13 @@ import { storeToRefs } from 'pinia'
 import BarChart from '@/components/BarChart.vue'
 import BaseButton from '@/components/BaseButton.vue'
 import DiaryFigures from '@/components/DiaryFigures.vue'
+import LoadState from '@/components/LoadState.vue'
 import { useDiaryStore } from '@/stores/diaryStore'
 import { countByMonth, countByRating, getYears } from '@/utils/diaryStats'
 import { ArrowLeft } from '@lucide/vue'
 
 const diaryStore = useDiaryStore()
-const { entries, loading, error } = storeToRefs(diaryStore)
+const { entries } = storeToRefs(diaryStore)
 
 const year = ref(new Date().getFullYear())
 const years = computed(() => getYears(entries.value))
@@ -47,12 +48,13 @@ onMounted(() => diaryStore.load())
       Mon journal
     </BaseButton>
 
-    <p v-if="loading && !entries.length" class="text-muted mt-8 animate-pulse">Chargement...</p>
-    <p v-else-if="error" class="text-danger mt-8">{{ error }}</p>
-    <p v-else-if="!entries.length" class="text-muted mt-8 max-w-prose text-lg">
-      Rien pour l’instant. Le bilan se remplira avec votre journal.
-    </p>
-    <template v-else>
+    <LoadState :store="diaryStore">
+      <template #empty>
+        <p class="text-muted mt-8 max-w-prose text-lg">
+          Rien pour l’instant. Le bilan se remplira avec votre journal.
+        </p>
+      </template>
+
       <DiaryFigures :entries="entries" class="mt-10" />
       <div class="mt-12 grid gap-6 lg:grid-cols-2">
         <section class="bg-surface rounded-xl p-5 md:p-7">
@@ -79,6 +81,6 @@ onMounted(() => diaryStore.load())
           <BarChart v-if="hasRatings" :bars="ratings" />
         </section>
       </div>
-    </template>
+    </LoadState>
   </div>
 </template>
