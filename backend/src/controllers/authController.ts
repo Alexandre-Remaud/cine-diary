@@ -12,7 +12,7 @@ import User from '@models/User'
 import AuthenticatedRequest from '@shared-types/AuthMiddleware'
 
 export const register = async (
-  req: Request<{}, {}, RegisterInput>,
+  req: Request<Record<string, string>, unknown, RegisterInput>,
   res: Response,
   next: NextFunction,
 ) => {
@@ -32,7 +32,7 @@ export const register = async (
 }
 
 export const login = async (
-  req: Request<{}, {}, LoginInput>,
+  req: Request<Record<string, string>, unknown, LoginInput>,
   res: Response,
   next: NextFunction,
 ) => {

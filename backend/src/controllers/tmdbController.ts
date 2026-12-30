@@ -137,7 +137,7 @@ export const getPopularTvController = async (
 }
 
 export const getSeasonDetailsController = async (
-  req: Request,
+  req: Request<{ id: string; seasonNumber: string }>,
   res: Response,
   next: NextFunction,
 ) => {
