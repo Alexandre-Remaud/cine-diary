@@ -1,17 +1,15 @@
 import { z } from 'zod'
-import type { TmdbOrigin } from '@shared/types/tmdb.d.ts'
 
 // TMDB refuses to go further, even when it announces more pages
 export const TMDB_MAX_PAGE = 500
 
-const ORIGINS = ['anglophone', 'europe', 'asia'] as const satisfies TmdbOrigin[]
-
 export const originQuerySchema = z.object({
-  // Several of them are separated by commas
+  // Country codes separated by commas. Sorted, so that the same choice is in the cache only once.
   origin: z
     .string()
-    .transform((origins) => origins.split(','))
-    .pipe(z.array(z.enum(ORIGINS)))
+    .max(1000)
+    .regex(/^[A-Z]{2}(,[A-Z]{2})*$/)
+    .transform((codes) => [...new Set(codes.split(','))].sort())
     .default([]),
 })
 

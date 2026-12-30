@@ -124,16 +124,23 @@ describe('MoviesView', () => {
     vi.useRealTimers()
     await flushPromises()
     expect(get).toHaveBeenCalledExactlyOnceWith('/tmdb/discover/movie', {
-      params: { genre: 878, sort: 'popular', page: 1, origin: 'anglophone,europe' },
+      params: {
+        genre: 878,
+        sort: 'popular',
+        page: 1,
+        origin: expect.stringMatching(/^AL,AT,AU,.*,US$/),
+      },
     })
 
     get.mockReset()
     get.mockResolvedValue({ data: [] })
     setActivePinia(createPinia())
     const next = await mountView('/movies')
-    expect(next.wrapper.text()).toContain('Anglophone, Europe')
+    expect(next.wrapper.text()).toContain('Europe, Anglophone')
     expect(get).toHaveBeenCalledTimes(4)
-    expect(get).toHaveBeenCalledWith('/tmdb/movie/trending?origin=anglophone,europe')
+    expect(get).toHaveBeenCalledWith(
+      expect.stringMatching('/tmdb/movie/trending\\?origin=AL,AT,AU'),
+    )
 
     await next.wrapper
       .findAll('button')
