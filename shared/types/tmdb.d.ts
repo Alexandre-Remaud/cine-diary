@@ -61,6 +61,28 @@ export interface TmdbEpisode {
 
 export type TmdbMedia = TmdbMovie | TmdbTvShow
 
+export interface TmdbCastMember {
+  id: number
+  name: string
+  character: string
+  profilePath: string | null
+}
+
+// The page of a title: its TMDB record, and who plays in it
+export type TmdbMediaDetail = TmdbMedia & { cast: TmdbCastMember[] }
+
+export interface TmdbPerson {
+  id: number
+  name: string
+  biography: string
+  birthday: string | null
+  deathday: string | null
+  placeOfBirth: string | null
+  profilePath: string | null
+  movies: TmdbMovie[]
+  shows: TmdbTvShow[]
+}
+
 export type TmdbSearchType = 'all' | 'movie' | 'tv'
 
 export interface TmdbSearchPage {

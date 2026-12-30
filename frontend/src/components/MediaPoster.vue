@@ -5,7 +5,7 @@ withDefaults(
   defineProps<{
     path: string | null
     title: string
-    size?: 'w154' | 'w342' | 'w500'
+    size?: 'w154' | 'w185' | 'w342' | 'w500'
     alt?: string
   }>(),
   { size: 'w342', alt: '' },

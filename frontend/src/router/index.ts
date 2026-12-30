@@ -66,6 +66,13 @@ const routes = [
     }),
   },
   {
+    path: '/personne/:id(\\d+)',
+    name: 'Person',
+    component: () => import('@/views/PersonView.vue'),
+    meta: { requiresAuth: true },
+    props: (route) => ({ id: Number(route.params.id) }),
+  },
+  {
     path: '/movies',
     name: 'Movies',
     component: () => import('@/views/MoviesView.vue'),

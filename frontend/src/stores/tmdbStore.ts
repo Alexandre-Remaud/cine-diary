@@ -7,6 +7,7 @@ import type {
   TmdbTvSeason,
   TmdbTvShow,
   TmdbMedia,
+  TmdbMediaDetail,
 } from '@shared/types/tmdb.d.ts'
 import type { TmdbRails, RailConfig } from '@/types/Tmdb.ts'
 import {
@@ -39,7 +40,7 @@ export const useTmdbStore = defineStore('tmdb', {
     } as TmdbRails,
     loading: false,
     error: null as string | null,
-    currentMedia: null as TmdbMedia | null,
+    currentMedia: null as TmdbMediaDetail | null,
     loadingDetail: false,
   }),
 
@@ -143,7 +144,7 @@ export const useTmdbStore = defineStore('tmdb', {
       this.error = null
       try {
         const [detailRes, recommendationsRes] = await Promise.all([
-          api.get<TmdbMedia>(`/tmdb/${type}/${id}`),
+          api.get<TmdbMediaDetail>(`/tmdb/${type}/${id}`),
           api.get<TmdbMedia[]>(`/tmdb/${type}/${id}/recommendations`),
         ])
         if (request !== latestDetailRequest) return

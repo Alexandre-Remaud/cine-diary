@@ -5,6 +5,7 @@ import { useAuthStore } from '@/stores/authStore'
 import { useDiaryStore } from '@/stores/diaryStore'
 import { useProgressStore } from '@/stores/progressStore'
 import { useTmdbStore } from '@/stores/tmdbStore'
+import CastRail from '@/components/CastRail.vue'
 import DiaryPanel from '@/components/DiaryPanel.vue'
 import MediaDetail from '@/components/MediaDetail.vue'
 import SeasonList from '@/components/SeasonList.vue'
@@ -45,6 +46,11 @@ onMounted(async () => {
     </div>
   </MediaDetail>
   <SeasonList v-if="show?.seasons?.length" :show="show" :seasons="show.seasons" />
+  <CastRail
+    v-if="tmdbStore.currentMedia?.cast?.length"
+    class="pt-8"
+    :cast="tmdbStore.currentMedia.cast"
+  />
   <div v-if="recommendationsRail.length" class="py-8">
     <Rail
       v-for="rail in recommendationsRail"

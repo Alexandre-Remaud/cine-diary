@@ -27,7 +27,7 @@ describe('tmdb routes', async () => {
     vi.restoreAllMocks()
   })
 
-  it.each(['/movie/trending', '/search?query=alien', '/tv/1396', '/tv/1396/season/1'])(
+  it.each(['/movie/trending', '/search?query=alien', '/tv/1396', '/tv/1396/season/1', '/person/287'])(
     'refuses guests, without calling TMDB: %s',
     async (path) => {
       expect((await request(app).get(`/tmdb${path}`)).status).toBe(401)
@@ -98,7 +98,7 @@ describe('tmdb routes', async () => {
   })
 
   it.each([
-    '/tmdb/person/287',
+    '/tmdb/person/abc',
     '/tmdb/movie/abc',
     '/tmdb/person/287/recommendations',
     '/tmdb/tv/1/season/..%2F..%2F..%2Fconfiguration',
@@ -113,7 +113,7 @@ describe('tmdb routes', async () => {
     await Promise.all([client.get('/tmdb/tv/1396'), client.get('/tmdb/tv/1396')])
     const res = await client.get('/tmdb/tv/1396')
 
-    expect(res.body).toEqual({ id: 1396 })
+    expect(res.body).toEqual({ id: 1396, cast: [] })
     expect(get).toHaveBeenCalledTimes(1)
   })
 
@@ -122,6 +122,81 @@ describe('tmdb routes', async () => {
     await client.get('/tmdb/movie/7')
     get.mockResolvedValue({ data: { id: 7 } })
 
-    expect((await client.get('/tmdb/movie/7')).body).toEqual({ id: 7 })
+    expect((await client.get('/tmdb/movie/7')).body).toEqual({ id: 7, cast: [] })
+  })
+
+  it('gets the cast of a movie in the same request as its record', async () => {
+    const actor = { id: 287, name: 'Brad Pitt', character: 'Tyler', profile_path: '/b.jpg' }
+    get.mockResolvedValue({ data: { id: 550, credits: { cast: [actor], crew: [] } } })
+
+    const res = await client.get('/tmdb/movie/550')
+
+    expect(get).toHaveBeenCalledTimes(1)
+    expect(get).toHaveBeenCalledWith('/movie/550', { params: { append_to_response: 'credits' } })
+    expect(res.body).toEqual({
+      id: 550,
+      cast: [{ id: 287, name: 'Brad Pitt', character: 'Tyler', profilePath: '/b.jpg' }],
+    })
+  })
+
+  it('gets the cast of all the seasons of a show, limited to the first roles', async () => {
+    const cast = Array.from({ length: 30 }, (_, id) => ({
+      id,
+      name: `Actor ${id}`,
+      profile_path: null,
+      roles: [{ character: 'Walter' }, { character: 'Heisenberg' }],
+    }))
+    get.mockResolvedValue({ data: { id: 60, aggregate_credits: { cast } } })
+
+    const res = await client.get('/tmdb/tv/60')
+
+    expect(get).toHaveBeenCalledWith('/tv/60', {
+      params: { append_to_response: 'aggregate_credits' },
+    })
+    expect(res.body.cast).toHaveLength(20)
+    expect(res.body.cast[0].character).toBe('Walter, Heisenberg')
+    expect(res.body).not.toHaveProperty('aggregate_credits')
+  })
+
+  it('splits a filmography into movies and shows, without doubles nor talk shows', async () => {
+    const movie = (id: number, release_date: string) => ({
+      id,
+      media_type: 'movie',
+      title: `Movie ${id}`,
+      release_date,
+      genre_ids: [18],
+    })
+    const show = (id: number, genre: number) => ({
+      id,
+      media_type: 'tv',
+      name: `Show ${id}`,
+      first_air_date: '2000-01-01',
+      genre_ids: [genre],
+    })
+    const credits = [
+      movie(1, '1999-10-15'),
+      movie(2, ''),
+      movie(3, '2019-07-24'),
+      movie(1, '1999-10-15'),
+      show(4, 18),
+      show(5, 10767),
+    ]
+    get.mockResolvedValue({ data: { id: 287, combined_credits: { cast: credits } } })
+
+    const res = await client.get('/tmdb/person/287')
+
+    expect(get).toHaveBeenCalledTimes(1)
+    expect(get).toHaveBeenCalledWith('/person/287', {
+      params: { append_to_response: 'combined_credits' },
+    })
+    expect(res.body.movies.map(({ id }: { id: number }) => id)).toEqual([3, 1, 2])
+    expect(res.body.shows.map(({ id }: { id: number }) => id)).toEqual([4])
+  })
+
+  it('answers 404 for a person unknown to TMDB', async () => {
+    refuse(404)
+    const res = await client.get('/tmdb/person/999')
+    expect(res.status).toBe(404)
+    expect(res.body.message).toBe('Personne introuvable')
   })
 })
