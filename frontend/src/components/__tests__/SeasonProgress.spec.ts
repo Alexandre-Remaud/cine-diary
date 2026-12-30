@@ -4,6 +4,7 @@ import { createPinia, setActivePinia } from 'pinia'
 import SeasonItem from '../SeasonItem.vue'
 import api from '@/plugins/axios'
 import { useAuthStore } from '@/stores/authStore'
+import { useConfirmStore } from '@/stores/confirmStore'
 import { useProgressStore } from '@/stores/progressStore'
 import type { ProgressEntry } from '@shared/types/progress.d.ts'
 import type { TmdbTvSeason, TmdbTvShow } from '@shared/types/tmdb.d.ts'
@@ -89,7 +90,7 @@ describe('progress in a season', () => {
   })
 
   it('asks before going back to an older season', async () => {
-    const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false)
+    const confirm = vi.spyOn(useConfirmStore(), 'ask').mockResolvedValue(false)
     const { wrapper, toggle } = await mountSeason(1, { seasonNumber: 2, episodeNumber: 1 })
     expect(wrapper.text()).toContain('Tous vus')
     await toggle(2)

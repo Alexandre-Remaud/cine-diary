@@ -3,6 +3,7 @@ import { computed } from 'vue'
 import type { ProgressEntry } from '@shared/types/progress.d.ts'
 import EntryCard from '@/components/EntryCard.vue'
 import { useNextEpisode } from '@/composables/useNextEpisode'
+import { useConfirmStore } from '@/stores/confirmStore'
 import { useProgressStore } from '@/stores/progressStore'
 import { formatAirDate } from '@/utils/date'
 import { Check, X } from '@lucide/vue'
@@ -11,6 +12,7 @@ const props = defineProps<{
   entry: ProgressEntry
 }>()
 
+const confirmStore = useConfirmStore()
 const progressStore = useProgressStore()
 const { saving, run, watchNext } = useNextEpisode()
 
@@ -27,11 +29,15 @@ const subtitle = computed(() => {
   return next.airDate ? `${code} le ${formatAirDate(next.airDate)}` : `${code} à venir`
 })
 
-const remove = () => {
+const remove = async () => {
   const { title, tmdbId } = props.entry
-  if (!window.confirm(`Retirer « ${title} » des séries en cours ? Votre avancée sera perdue.`)) {
-    return
-  }
+  const confirmed = await confirmStore.ask({
+    title: 'Retirer des séries en cours ?',
+    message: `« ${title} » ne sera plus suivie et votre avancée dans la série sera effacée.`,
+    confirmLabel: 'Retirer la série',
+    danger: true,
+  })
+  if (!confirmed) return
   return run(() => progressStore.remove(tmdbId), `« ${title} » retiré des séries en cours`)
 }
 

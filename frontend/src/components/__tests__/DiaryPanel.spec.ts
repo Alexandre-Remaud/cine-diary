@@ -5,6 +5,7 @@ import { createMemoryHistory, createRouter } from 'vue-router'
 import DiaryPanel from '../DiaryPanel.vue'
 import api from '@/plugins/axios'
 import { useAuthStore } from '@/stores/authStore'
+import { useConfirmStore } from '@/stores/confirmStore'
 import { useDiaryStore } from '@/stores/diaryStore'
 import type { DiaryEntry } from '@shared/types/diary.d.ts'
 import type { TmdbTvSeason, TmdbTvShow } from '@shared/types/tmdb.d.ts'
@@ -93,7 +94,7 @@ describe('DiaryPanel', () => {
     const post = vi
       .spyOn(api, 'post')
       .mockResolvedValue({ data: { ...entry, lastWatchedAt: '2027-02-03T12:00:00.000Z' } })
-    vi.spyOn(window, 'confirm').mockReturnValue(true)
+    vi.spyOn(useConfirmStore(), 'ask').mockResolvedValue(true)
     const wrapper = mountPanel()
 
     await wrapper.get('textarea').setValue('Encore mieux')
@@ -113,16 +114,18 @@ describe('DiaryPanel', () => {
     useAuthStore().user = { id: 1, email: 'test@example.com', nickname: null }
     vi.spyOn(api, 'put').mockResolvedValue({ data: entry })
     const del = vi.spyOn(api, 'delete').mockResolvedValue({})
-    const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false)
+    const confirm = vi.spyOn(useConfirmStore(), 'ask').mockResolvedValue(false)
     const wrapper = mountPanel()
     await wrapper.get('button').trigger('click')
     await flushPromises()
 
     const removeButton = wrapper.findAll('button').find((b) => b.text() === 'Retirer du journal')!
     await removeButton.trigger('click')
+    await flushPromises()
+    expect(confirm.mock.lastCall?.[0].message).toContain('« Breaking Bad »')
     expect(del).not.toHaveBeenCalled()
 
-    confirm.mockReturnValue(true)
+    confirm.mockResolvedValue(true)
     await removeButton.trigger('click')
     await flushPromises()
     expect(del).toHaveBeenCalledWith('/diary/tv/1396')
@@ -132,7 +135,7 @@ describe('DiaryPanel', () => {
   it('warns before leaving only while a rating is not saved', async () => {
     useAuthStore().user = { id: 1, email: 'test@example.com', nickname: null }
     useDiaryStore().entries = [entry]
-    const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false)
+    const confirm = vi.spyOn(useConfirmStore(), 'ask').mockResolvedValue(false)
     const router = createRouter({
       history: createMemoryHistory(),
       routes: [{ path: '/:path(.*)*', component: { template: '<p />' } }],
@@ -145,7 +148,7 @@ describe('DiaryPanel', () => {
     await router.push('/journal')
     expect(router.currentRoute.value.path).toBe('/tv/1396')
 
-    confirm.mockReturnValue(true)
+    confirm.mockResolvedValue(true)
     await router.push('/journal')
     expect(router.currentRoute.value.path).toBe('/journal')
     wrapper.unmount()

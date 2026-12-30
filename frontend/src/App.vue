@@ -2,6 +2,7 @@
 import { RouterView, useRouter } from 'vue-router'
 import AppNavbar from './components/AppNavbar.vue'
 import AppTabBar from './components/AppTabBar.vue'
+import ConfirmDialog from './components/ConfirmDialog.vue'
 import { onMounted, ref, watch } from 'vue'
 import ToastContainer from './components/ToastContainer.vue'
 import AppFooter from './components/AppFooter.vue'
@@ -50,5 +51,6 @@ onMounted(async () => {
     </main>
     <AppFooter />
     <AppTabBar />
+    <ConfirmDialog />
   </div>
 </template>
