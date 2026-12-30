@@ -52,3 +52,12 @@ export const imageUrl = (
   path: string,
   size: 'w92' | 'w154' | 'w185' | 'w300' | 'w342' | 'w500' | 'w1280',
 ): string => `https://image.tmdb.org/t/p/${size}${path}`
+
+// The wide picture of a title, or its poster when it has none
+export const backdropUrl = ({
+  backdrop_path: backdrop,
+  poster_path: poster,
+}: Pick<TmdbMedia, 'backdrop_path' | 'poster_path'>): string | null => {
+  if (backdrop) return imageUrl(backdrop, 'w1280')
+  return poster ? imageUrl(poster, 'w500') : null
+}

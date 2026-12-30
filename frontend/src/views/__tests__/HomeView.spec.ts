@@ -83,4 +83,47 @@ describe('HomeView', () => {
     )
     expect(wrapper.get('h1').text()).toBe('Dune')
   })
+
+  it('slides between the shows to watch, and stays on the one just watched', async () => {
+    const wrapper = await mountHome([
+      progress({}),
+      progress({ tmdbId: 7, title: 'Severance' }),
+      progress({ tmdbId: 8, title: 'Chernobyl' }),
+    ])
+    const click = async (label: string) => {
+      const button = wrapper
+        .findAll('button')
+        .find((button) => (button.attributes('aria-label') ?? button.text()) === label)!
+      await button.trigger('click')
+      await flushPromises()
+    }
+    expect(wrapper.get('h1').text()).toBe('Breaking Bad')
+
+    await click('Série précédente')
+    expect(wrapper.get('h1').text()).toBe('Chernobyl')
+    window.document.body.dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }),
+    )
+    await flushPromises()
+    expect(wrapper.get('h1').text()).toBe('Breaking Bad')
+    await click('Severance')
+
+    const put = vi
+      .spyOn(api, 'put')
+      .mockResolvedValue({ data: progress({ tmdbId: 7, title: 'Severance' }) })
+    await click('Épisode vu')
+    expect(put).toHaveBeenCalledWith('/progress/7', expect.anything())
+    expect(wrapper.get('h1').text()).toBe('Severance')
+
+    put.mockResolvedValue({
+      data: progress({ tmdbId: 7, title: 'Severance', status: 'finished', next: null }),
+    })
+    await click('Épisode vu')
+    expect(wrapper.get('h1').text()).toBe('Chernobyl')
+  })
+
+  it('has nothing to slide with a single show', async () => {
+    const wrapper = await mountHome([progress({})])
+    expect(wrapper.find('[aria-label="Série suivante"]').exists()).toBe(false)
+  })
 })

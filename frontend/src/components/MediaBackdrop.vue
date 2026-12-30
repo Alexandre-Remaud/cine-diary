@@ -1,17 +1,13 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import type { TmdbMedia } from '@shared/types/tmdb.d.ts'
-import { imageUrl } from '@/utils/media'
+import { backdropUrl } from '@/utils/media'
 
 const props = defineProps<{
   media: Pick<TmdbMedia, 'backdrop_path' | 'poster_path'>
 }>()
 
-const image = computed(() => {
-  const { backdrop_path: backdrop, poster_path: poster } = props.media
-  if (backdrop) return imageUrl(backdrop, 'w1280')
-  return poster ? imageUrl(poster, 'w500') : null
-})
+const image = computed(() => backdropUrl(props.media))
 </script>
 
 <template>
