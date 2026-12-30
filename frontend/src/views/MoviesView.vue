@@ -15,7 +15,7 @@ onMounted(async () => {
 <template>
   <div class="w-full space-y-8 py-8">
     <Rail
-      v-for="(rail) in movieRails"
+      v-for="rail in movieRails"
       :key="rail.title"
       :title="rail.title"
       :items="rail.items"
@@ -25,4 +25,3 @@ onMounted(async () => {
     />
   </div>
 </template>
-

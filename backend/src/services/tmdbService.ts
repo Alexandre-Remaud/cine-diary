@@ -10,7 +10,7 @@ if (!API_KEY) {
 
 const tmdbApi = axios.create({
   baseURL: TMDB_BASE,
-  params: { 
+  params: {
     api_key: API_KEY,
     language: 'fr-FR',
   },
@@ -75,7 +75,6 @@ export const getRecommendations = async (id: number, type: string): Promise<Tmdb
   const { data } = await tmdbApi.get(`/${type}/${id}/recommendations`)
   return data.results
 }
-
 
 export const getSeasonDetails = async (id: string, seasonNumber: string): Promise<TmdbTvSeason> => {
   const { data } = await tmdbApi.get(`/tv/${id}/season/${seasonNumber}`)

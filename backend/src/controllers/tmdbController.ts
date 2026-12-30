@@ -1,5 +1,5 @@
 import { Request, Response, NextFunction } from 'express'
-import { 
+import {
   getTrendingMovies,
   getTopRatedMovies,
   getUpcomingMovies,
@@ -12,11 +12,11 @@ import {
   getDetails,
   getSimilar,
   getSeasonDetails,
-  getRecommendations
+  getRecommendations,
 } from '@services/tmdbService'
 
 interface DetailParams extends Request {
-  params: {id: string, type: string}
+  params: { id: string; type: string }
 }
 
 export const getTrendingMoviesController = async (
@@ -71,11 +71,7 @@ export const getNowPlayingMoviesController = async (
   }
 }
 
-export const getTrendingTvController = async (
-  req: Request,
-  res: Response,
-  next: NextFunction,
-) => {
+export const getTrendingTvController = async (req: Request, res: Response, next: NextFunction) => {
   try {
     const trendingTv = await getTrendingTv()
     return res.json(trendingTv)
@@ -84,11 +80,7 @@ export const getTrendingTvController = async (
   }
 }
 
-export const getTopRatedTvController = async (
-  req: Request,
-  res: Response,
-  next: NextFunction,
-) => {
+export const getTopRatedTvController = async (req: Request, res: Response, next: NextFunction) => {
   try {
     const topRatedTv = await getTopRatedTv()
     return res.json(topRatedTv)
@@ -110,11 +102,7 @@ export const getAiringTodayTvController = async (
   }
 }
 
-export const getOnTheAirTvController = async (
-  req: Request,
-  res: Response,
-  next: NextFunction,
-) => {
+export const getOnTheAirTvController = async (req: Request, res: Response, next: NextFunction) => {
   try {
     const onTheAirTv = await getOnTheAirTv()
     return res.json(onTheAirTv)
@@ -123,11 +111,7 @@ export const getOnTheAirTvController = async (
   }
 }
 
-export const getPopularTvController = async (
-  req: Request,
-  res: Response,
-  next: NextFunction,
-) => {
+export const getPopularTvController = async (req: Request, res: Response, next: NextFunction) => {
   try {
     const popularTv = await getPopularTv()
     return res.json(popularTv)

@@ -29,22 +29,8 @@ onBeforeUnmount(() => {
       <div class="flex h-16 items-center justify-between">
         <RouterLink to="/" class="text-xl font-bold">CineDiary</RouterLink>
         <div class="hidden items-center gap-6 md:flex">
-          <BaseButton
-            to="/movies"
-            type="button"
-            variant="text"
-            :icon="Film"
-          >
-            Films
-          </BaseButton>
-          <BaseButton
-            to="/tvshow"
-            type="button"
-            variant="text"
-            :icon="Tv"
-          >
-            Séries
-          </BaseButton>
+          <BaseButton to="/movies" type="button" variant="text" :icon="Film"> Films </BaseButton>
+          <BaseButton to="/tvshow" type="button" variant="text" :icon="Tv"> Séries </BaseButton>
         </div>
         <div class="flex items-center gap-4 py-2">
           <NavbarLinks />

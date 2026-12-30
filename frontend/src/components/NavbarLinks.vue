@@ -36,25 +36,13 @@ const handleLinkClick = () => {
 <template>
   <div :class="isMobile ? 'flex flex-col space-y-2' : 'flex space-x-6 items-center'">
     <template v-if="!authStore.isAuthenticated">
-      <BaseButton
-        to="/login"
-        type="button"
-        variant="text"
-        :icon="LogIn"
-        @click="handleLinkClick"
-      >
+      <BaseButton to="/login" type="button" variant="text" :icon="LogIn" @click="handleLinkClick">
         Se connecter
       </BaseButton>
     </template>
 
     <template v-else>
-      <BaseButton
-        to="/profile"
-        type="button"
-        variant="text"
-        :icon="User"
-        @click="handleLinkClick"
-      >
+      <BaseButton to="/profile" type="button" variant="text" :icon="User" @click="handleLinkClick">
         {{ authStore.user?.email }}
       </BaseButton>
 
