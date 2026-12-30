@@ -14,7 +14,7 @@ const { entries, loading, error } = storeToRefs(diaryStore)
 const months = computed(() => {
   const groups = new Map<string, DiaryEntry[]>()
   for (const entry of entries.value) {
-    const month = formatMonth(entry.lastWatchedAt)
+    const month = entry.lastWatchedAt ? formatMonth(entry.lastWatchedAt) : 'Date inconnue'
     groups.set(month, [...(groups.get(month) ?? []), entry])
   }
   return groups
@@ -56,13 +56,16 @@ onMounted(() => diaryStore.load())
             <div class="min-w-0 flex-1">
               <h3 class="title text-4xl md:text-5xl">{{ entry.title }}</h3>
               <p class="mt-2 font-semibold">{{ getKind(entry) }}</p>
-              <p class="text-muted">
+              <p v-if="entry.lastWatchedAt" class="text-muted">
                 <template v-if="entry.firstWatchedAt === entry.lastWatchedAt">
                   Visionnage le {{ formatDate(entry.lastWatchedAt) }}
                 </template>
                 <template v-else>
                   Dernier visionnage le {{ formatDate(entry.lastWatchedAt) }}<br />
-                  Premier visionnage le {{ formatDate(entry.firstWatchedAt) }}
+                  <template v-if="entry.firstWatchedAt">
+                    Premier visionnage le {{ formatDate(entry.firstWatchedAt) }}
+                  </template>
+                  <template v-else>Date du premier visionnage inconnue</template>
                 </template>
               </p>
               <p v-if="entry.rating" class="mt-2 flex items-center gap-1.5 text-lg font-bold">

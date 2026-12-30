@@ -34,8 +34,9 @@ export const diaryEntries = sqliteTable(
     seasonNumber: integer('season_number'),
     title: text().notNull(),
     posterPath: text('poster_path'),
-    firstWatchedAt: integer('first_watched_at', { mode: 'timestamp_ms' }).notNull(),
-    lastWatchedAt: integer('last_watched_at', { mode: 'timestamp_ms' }).notNull(),
+    // null when the user no longer knows the date
+    firstWatchedAt: integer('first_watched_at', { mode: 'timestamp_ms' }),
+    lastWatchedAt: integer('last_watched_at', { mode: 'timestamp_ms' }),
     rating: integer(),
     comment: text(),
   },

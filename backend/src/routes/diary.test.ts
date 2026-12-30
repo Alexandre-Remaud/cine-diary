@@ -58,7 +58,7 @@ describe('diary routes', () => {
     expect(await getDiary()).toEqual([res.body])
   })
 
-  it('never takes the dates from the client, and keeps them on update', async () => {
+  it('ignores the dates sent with a rating, and keeps them on update', async () => {
     await client.put('/diary/tv/1396').send({ title: 'Breaking Bad' })
     vi.setSystemTime(NEXT_DAY)
     await client.put('/diary/tv/1396').send({
@@ -122,6 +122,61 @@ describe('diary routes', () => {
     })
     const titles = (await getDiary()).map((entry: { title: string }) => entry.title)
     expect(titles).toEqual(['Breaking Bad', 'Fight Club'])
+  })
+
+  describe('PUT /dates', () => {
+    const DAY_BEFORE = '2025-12-31T12:00:00.000Z'
+
+    it('changes the dates, which moves the title in the diary', async () => {
+      await client.put('/diary/movie/550').send({ title: 'Fight Club', rating: 9 })
+      vi.setSystemTime(NEXT_DAY)
+      await client.put('/diary/tv/1396/season/2').send({ title: 'Breaking Bad' })
+      const dates = { firstWatchedAt: DAY_BEFORE, lastWatchedAt: DAY_BEFORE }
+      const res = await client.put('/diary/tv/1396/season/2/dates').send(dates)
+
+      expect(res.status).toBe(200)
+      expect(res.body).toMatchObject({ seasonNumber: 2, ...dates })
+      const titles = (await getDiary()).map((entry: { title: string }) => entry.title)
+      expect(titles).toEqual(['Fight Club', 'Breaking Bad'])
+    })
+
+    it('accepts unknown dates, listed last, which a rewatch only half fills', async () => {
+      await client.put('/diary/movie/550').send({ title: 'Fight Club' })
+      await client.put('/diary/movie/550/dates').send({ firstWatchedAt: null, lastWatchedAt: null })
+      await client.put('/diary/tv/1396').send({ title: 'Breaking Bad' })
+
+      expect(await getDiary()).toEqual([
+        expect.objectContaining({ title: 'Breaking Bad' }),
+        expect.objectContaining({ firstWatchedAt: null, lastWatchedAt: null }),
+      ])
+      expect((await client.post('/diary/movie/550/rewatch')).body).toMatchObject({
+        firstWatchedAt: null,
+        lastWatchedAt: FIRST_DAY.toISOString(),
+      })
+    })
+
+    it.each([
+      [{ firstWatchedAt: DAY_BEFORE, lastWatchedAt: null }],
+      [{ firstWatchedAt: FIRST_DAY.toISOString(), lastWatchedAt: DAY_BEFORE }],
+      [{ firstWatchedAt: null, lastWatchedAt: NEXT_DAY.toISOString() }],
+      [{ firstWatchedAt: null, lastWatchedAt: '0202-01-01T12:00:00.000Z' }],
+      [{ firstWatchedAt: null, lastWatchedAt: 'hier' }],
+      [{ lastWatchedAt: DAY_BEFORE }],
+    ])('refuses %o', async (dates) => {
+      await client.put('/diary/movie/550').send({ title: 'Fight Club' })
+      expect((await client.put('/diary/movie/550/dates').send(dates)).status).toBe(400)
+      expect(await getDiary()).toEqual([
+        expect.objectContaining({ lastWatchedAt: FIRST_DAY.toISOString() }),
+      ])
+    })
+
+    it('needs an entry of the same user', async () => {
+      await createClient(app, 'other@example.com')
+        .put('/diary/movie/550')
+        .send({ title: 'Fight Club' })
+      const dates = { firstWatchedAt: null, lastWatchedAt: null }
+      expect((await client.put('/diary/movie/550/dates').send(dates)).status).toBe(404)
+    })
   })
 
   it('cannot rewatch what is not in the diary', async () => {

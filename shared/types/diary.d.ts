@@ -7,11 +7,15 @@ export interface DiaryTarget {
   seasonNumber: number | null
 }
 
-export interface DiaryEntry extends DiaryTarget {
+// null when the date is unknown. The first viewing alone can be unknown, never the last one alone.
+export interface DiaryDates {
+  firstWatchedAt: string | null
+  lastWatchedAt: string | null
+}
+
+export interface DiaryEntry extends DiaryTarget, DiaryDates {
   title: string
   posterPath: string | null
-  firstWatchedAt: string
-  lastWatchedAt: string
   rating: number | null
   comment: string | null
 }

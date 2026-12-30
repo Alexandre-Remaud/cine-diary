@@ -2,7 +2,7 @@ import { and, desc, eq, isNull } from 'drizzle-orm'
 import { db } from '@db/client'
 import { diaryEntries } from '@db/schema'
 import { removeFromWatchlist } from '@services/watchlistService'
-import { DiaryEntryInput, DiaryParams } from '@shared-types/DiarySchemas'
+import { DiaryDatesInput, DiaryEntryInput, DiaryParams } from '@shared-types/DiarySchemas'
 import AppError from '@utils/AppError'
 import type { DiaryEntry } from '@shared/types/diary.d.ts'
 
@@ -23,7 +23,8 @@ export const getDiary = (userId: number): DiaryEntry[] =>
     .select()
     .from(diaryEntries)
     .where(eq(diaryEntries.userId, userId))
-    .orderBy(desc(diaryEntries.lastWatchedAt))
+    // SQLite puts the unknown dates last here
+    .orderBy(desc(diaryEntries.lastWatchedAt), desc(diaryEntries.id))
     .all()
     .map(toPublicEntry)
 
@@ -65,6 +66,16 @@ export const rewatchDiaryEntry = (userId: number, media: DiaryParams): DiaryEntr
   return toPublicEntry(entry)
 }
 
+export const setDiaryDates = (
+  userId: number,
+  media: DiaryParams,
+  dates: DiaryDatesInput,
+): DiaryEntry => {
+  const entry = db.update(diaryEntries).set(dates).where(isTarget(userId, media)).returning().get()
+  if (!entry) throw new AppError(NOT_IN_DIARY, 404)
+  return toPublicEntry(entry)
+}
+
 export const deleteDiaryEntry = (userId: number, media: DiaryParams): void => {
   const { changes } = db.delete(diaryEntries).where(isTarget(userId, media)).run()
   if (!changes) throw new AppError(NOT_IN_DIARY, 404)
@@ -77,8 +88,8 @@ function toPublicEntry(entry: typeof diaryEntries.$inferSelect): DiaryEntry {
     seasonNumber: entry.seasonNumber,
     title: entry.title,
     posterPath: entry.posterPath,
-    firstWatchedAt: entry.firstWatchedAt.toISOString(),
-    lastWatchedAt: entry.lastWatchedAt.toISOString(),
+    firstWatchedAt: entry.firstWatchedAt?.toISOString() ?? null,
+    lastWatchedAt: entry.lastWatchedAt?.toISOString() ?? null,
     rating: entry.rating,
     comment: entry.comment,
   }
