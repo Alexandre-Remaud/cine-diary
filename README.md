@@ -44,3 +44,16 @@ Port 5000, the API's fallback when `PORT` is not set, is taken by AirPlay Receiv
 | Format | `pnpm format` | `pnpm format` |
 | Unit tests | `pnpm test` | `pnpm test:unit` |
 | E2E tests | | `pnpm build && pnpm test:e2e` |
+
+## CI and automatic merge
+
+Every pull request runs formatting, lint, tests and build on `backend/` and `frontend/`, plus the Cypress tests.
+
+A pull request to `main` is squash-merged on its own once these checks pass, unless it:
+
+- is a draft or comes from a fork
+- touches authentication, secrets, API middlewares, route guards, `.github/` or the configuration of the checks
+- adds a dependency, or updates one to a new major version
+
+Those wait for a review. The exact rules are in `.github/scripts/needs-review.mjs`, and the reason is in the summary of the "Auto-merge" run.
+To hold back a safe pull request, open it as a draft.
