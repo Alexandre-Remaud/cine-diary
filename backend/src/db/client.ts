@@ -16,6 +16,6 @@ sqlite.pragma('foreign_keys = ON')
 export const db = drizzle(sqlite)
 
 // Before the migrations, so that the first copy can undo them
-if (onDisk) startBackups(sqlite, BACKUP_DIR)
+if (onDisk && BACKUP_DIR) startBackups(sqlite, BACKUP_DIR)
 
 migrate(db, { migrationsFolder: path.join(BACKEND_DIR, 'drizzle') })

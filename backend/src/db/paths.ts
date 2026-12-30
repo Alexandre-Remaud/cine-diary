@@ -5,4 +5,7 @@ export const IN_MEMORY = ':memory:'
 
 const file = process.env.DATABASE_FILE || 'data/cinediary.db'
 export const DATABASE_LOCATION = file === IN_MEMORY ? file : path.resolve(BACKEND_DIR, file)
-export const BACKUP_DIR = path.resolve(BACKEND_DIR, process.env.BACKUP_DIR || 'data/backups')
+// No backups without it
+export const BACKUP_DIR = process.env.BACKUP_DIR
+  ? path.resolve(BACKEND_DIR, process.env.BACKUP_DIR)
+  : null
