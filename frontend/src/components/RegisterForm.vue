@@ -1,6 +1,5 @@
 <script setup lang="ts">
-import { ref } from 'vue'
-import { AxiosError } from 'axios'
+import { ref, watch } from 'vue'
 import { storeToRefs } from 'pinia'
 import { useAuthStore } from '@/stores/authStore'
 import { useUiStore } from '@/stores/uiStore'
@@ -12,6 +11,9 @@ import {
 } from '@/utils/validation'
 import BaseButton from '@/components/BaseButton.vue'
 import BaseInput from '@/components/BaseInput.vue'
+import FormError from '@/components/FormError.vue'
+import { formErrorMessage } from '@/plugins/axios'
+import { focusInvalidField } from '@/utils/focusInvalidField'
 import NewPasswordInput from '@/components/NewPasswordInput.vue'
 import { Mail, Lock } from '@lucide/vue'
 
@@ -31,15 +33,19 @@ const errors = ref<{
   password: null,
   confirmPassword: null,
 })
-const handleRegister = async () => {
+const formError = ref<string | null>(null)
+// Stays until the user changes what was refused
+watch([email, password, confirmPassword], () => (formError.value = null))
+
+const handleRegister = async (event: Event) => {
+  formError.value = null
   errors.value = { email: null, password: null, confirmPassword: null }
   errors.value.email = validateEmail(email.value)
   errors.value.password = validateNewPassword(password.value)
   errors.value.confirmPassword = validatePasswordConfirmation(password.value, confirmPassword.value)
 
   if (errors.value.email || errors.value.password || errors.value.confirmPassword) {
-    uiStore.addToast('error', 'Veuillez corriger les erreurs dans le formulaire')
-    return
+    return focusInvalidField(event.target)
   }
 
   uiStore.startLoading()
@@ -48,8 +54,7 @@ const handleRegister = async () => {
     uiStore.addToast('success', 'Inscription réussie 🎉')
     router.push('/profile')
   } catch (e) {
-    // The axios plugin already shows a toast when the server answered
-    if (!(e as AxiosError).response) uiStore.addToast('error', 'Erreur lors de l’inscription')
+    formError.value = formErrorMessage(e)
   } finally {
     uiStore.stopLoading()
   }
@@ -85,6 +90,7 @@ const handleRegister = async () => {
       :error="errors.confirmPassword"
       @blur="errors.confirmPassword = validatePasswordConfirmation(password, confirmPassword)"
     />
+    <FormError :message="formError" />
     <BaseButton aria-label="Créer un compte" type="submit" size="lg" :loading="isLoading">
       S’inscrire
     </BaseButton>

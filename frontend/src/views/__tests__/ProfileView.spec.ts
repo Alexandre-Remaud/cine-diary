@@ -56,7 +56,7 @@ describe('ProfileView', () => {
     await wrapper.get('input[autocomplete="nickname"]').setValue('Alex')
     await wrapper.findAll('form')[0]!.trigger('submit')
     await flushPromises()
-    expect(patch).toHaveBeenCalledWith('/auth/me', { nickname: 'Alex' })
+    expect(patch).toHaveBeenCalledWith('/auth/me', { nickname: 'Alex' }, expect.anything())
     expect(wrapper.get('h1').text()).toBe('Alex')
     expect(useAuthStore().displayName).toBe('Alex')
   })
@@ -78,10 +78,14 @@ describe('ProfileView', () => {
     expect(put).not.toHaveBeenCalled()
 
     await submit(['current', 'abcdef1!', 'abcdef1!'])
-    expect(put).toHaveBeenCalledWith('/auth/password', {
-      currentPassword: 'current',
-      newPassword: 'abcdef1!',
-    })
+    expect(put).toHaveBeenCalledWith(
+      '/auth/password',
+      {
+        currentPassword: 'current',
+        newPassword: 'abcdef1!',
+      },
+      expect.anything(),
+    )
     expect(fields.map((field) => field.element.value)).toEqual(['', '', ''])
   })
 
@@ -97,7 +101,10 @@ describe('ProfileView', () => {
     await form.get('input').setValue('current')
     await form.trigger('submit')
     await flushPromises()
-    expect(del).toHaveBeenCalledWith('/auth/me', { data: { password: 'current' } })
+    expect(del).toHaveBeenCalledWith('/auth/me', {
+      data: { password: 'current' },
+      errorInForm: true,
+    })
     expect(useAuthStore().user).toBeNull()
     expect(useDiaryStore().entries).toEqual([])
     expect(router.currentRoute.value.path).toBe('/')

@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import { AxiosError, type InternalAxiosRequestConfig } from 'axios'
 import { createPinia, setActivePinia } from 'pinia'
-import api from '../axios'
+import api, { formErrorMessage } from '../axios'
 import { useAuthStore } from '@/stores/authStore'
 import { useUiStore } from '@/stores/uiStore'
 
@@ -30,12 +30,15 @@ describe('axios plugin', () => {
     setActivePinia(createPinia())
   })
 
-  it('shows why a login is refused', async () => {
+  it('leaves a refused login to the form, without a toast', async () => {
     mockServer(() => ({ status: 401, data: { message: 'Email ou mot de passe incorrect' } }))
 
-    await expect(useAuthStore().login('test@example.com', 'wrong')).rejects.toThrow()
+    const error = await useAuthStore()
+      .login('test@example.com', 'wrong')
+      .catch((e) => e)
 
-    expect(getToasts()).toEqual(['Email ou mot de passe incorrect'])
+    expect(formErrorMessage(error)).toBe('Email ou mot de passe incorrect')
+    expect(getToasts()).toEqual([])
   })
 
   it('clears an expired session and says it once, even with parallel requests', async () => {

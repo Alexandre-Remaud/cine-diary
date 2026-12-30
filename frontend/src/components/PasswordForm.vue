@@ -1,30 +1,34 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { ref, watch } from 'vue'
 import BaseButton from '@/components/BaseButton.vue'
 import BaseInput from '@/components/BaseInput.vue'
+import FormError from '@/components/FormError.vue'
 import NewPasswordInput from '@/components/NewPasswordInput.vue'
 import { useSaving } from '@/composables/useSaving'
 import { useAuthStore } from '@/stores/authStore'
+import { focusInvalidField } from '@/utils/focusInvalidField'
 import { validateNewPassword, validatePasswordConfirmation } from '@/utils/validation'
 import { Lock } from '@lucide/vue'
 
 type Errors = { current: string | null; next: string | null; confirmation: string | null }
 
 const authStore = useAuthStore()
-const { saving, run } = useSaving()
+const { saving, error, run } = useSaving()
 
 const current = ref('')
 const next = ref('')
 const confirmation = ref('')
 const errors = ref<Errors>({ current: null, next: null, confirmation: null })
 
-const save = async () => {
+watch([current, next, confirmation], () => (error.value = null))
+
+const save = async (event: Event) => {
   errors.value = {
     current: current.value ? null : 'Veuillez saisir votre mot de passe actuel',
     next: validateNewPassword(next.value),
     confirmation: validatePasswordConfirmation(next.value, confirmation.value),
   }
-  if (Object.values(errors.value).some(Boolean)) return
+  if (Object.values(errors.value).some(Boolean)) return focusInvalidField(event.target)
 
   const change = () => authStore.changePassword(current.value, next.value)
   if (await run(change, 'Mot de passe changé')) {
@@ -61,6 +65,7 @@ const save = async () => {
       :error="errors.confirmation"
       class="w-full"
     />
+    <FormError :message="error" />
     <BaseButton type="submit" :loading="saving">Changer le mot de passe</BaseButton>
   </form>
 </template>
