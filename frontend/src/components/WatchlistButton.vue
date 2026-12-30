@@ -5,6 +5,7 @@ import BaseButton from '@/components/BaseButton.vue'
 import { useSaving } from '@/composables/useSaving'
 import { useAuthStore } from '@/stores/authStore'
 import { useDiaryStore } from '@/stores/diaryStore'
+import { useProgressStore } from '@/stores/progressStore'
 import { useWatchlistStore } from '@/stores/watchlistStore'
 import { getTitle, isMovie } from '@/utils/media'
 import { BookmarkCheck, BookmarkPlus } from '@lucide/vue'
@@ -15,6 +16,7 @@ const props = defineProps<{
 
 const authStore = useAuthStore()
 const diaryStore = useDiaryStore()
+const progressStore = useProgressStore()
 const watchlistStore = useWatchlistStore()
 
 const mediaType = computed(() => (isMovie(props.media) ? 'movie' : 'tv'))
@@ -26,6 +28,9 @@ const isWatched = computed(
       tmdbId: props.media.id,
       seasonNumber: null,
     }),
+)
+const isStarted = computed(
+  () => mediaType.value === 'tv' && progressStore.isStarted(props.media.id),
 )
 const isReady = computed(
   () =>
@@ -56,7 +61,7 @@ onMounted(() => {
 
 <template>
   <BaseButton
-    v-if="isReady && !isWatched"
+    v-if="isReady && !isWatched && !isStarted"
     :variant="isListed ? 'secondary' : 'ghost'"
     size="lg"
     :icon="isListed ? BookmarkCheck : BookmarkPlus"

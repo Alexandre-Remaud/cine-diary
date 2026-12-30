@@ -46,6 +46,7 @@ const seasonCount = computed(
 const progress = computed(() =>
   props.mediaType === 'tv' ? progressStore.findEntry(props.tmdbId) : undefined,
 )
+const isStarted = computed(() => props.mediaType === 'tv' && progressStore.isStarted(props.tmdbId))
 const isListed = computed(() => watchlistStore.includes(props.mediaType, props.tmdbId))
 
 const badge = computed(() => {
@@ -151,6 +152,7 @@ const buttonClasses =
           <Eye class="size-5" />
         </button>
         <button
+          v-if="!isStarted"
           type="button"
           :class="buttonClasses"
           :disabled="saving"

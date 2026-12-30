@@ -40,7 +40,7 @@ const shows = computed(() => {
   ]
 })
 const resumable = computed(() => shows.value.filter(({ status }) => status === 'available'))
-const watchlist = computed(() => watchlistStore.entries.slice(0, RAIL_SIZE))
+const watchlist = computed(() => watchlistStore.toWatch.slice(0, RAIL_SIZE))
 const lastViewings = computed(() =>
   diaryStore.entries.filter(({ lastWatchedAt }) => lastWatchedAt).slice(0, RAIL_SIZE),
 )

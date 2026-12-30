@@ -42,9 +42,13 @@ const toggle = () => {
   if (open.value && !loading.value) load()
 }
 
-// Without the titles taken out of the list since they were read
+// Without the titles taken out of the list since they were read, nor the shows already started
 const listed = computed(() =>
-  (picks.value ?? []).filter((pick) => watchlistStore.includes(pick.mediaType, pick.tmdbId)),
+  (picks.value ?? []).filter((pick) =>
+    watchlistStore.toWatch.some(
+      ({ mediaType, tmdbId }) => mediaType === pick.mediaType && tmdbId === pick.tmdbId,
+    ),
+  ),
 )
 const genres = computed(() => [
   { value: '', label: 'Tous les genres' },
