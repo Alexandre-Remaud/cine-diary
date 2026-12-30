@@ -79,7 +79,7 @@ pnpm install
 pnpm dev
 ```
 
-The app runs on http://localhost:5173 and the API on http://localhost:5001. The browser only talks to the first one: Vite forwards `/api` to the API, at the address in `API_URL` if it is not the default one. In development, an open page reloads by itself when a `.ts` file changes, because the stores it already created would keep their old code. Once deployed, the app and the API must also share the same origin.
+The app runs on http://localhost:5173 and the API on http://localhost:5001. The browser only talks to the first one: Vite forwards `/api` to the API, at the address in `API_URL` if it is not the default one. `VUE_DEVTOOLS=1 pnpm dev` adds the Vue DevTools to the page. In development, an open page reloads by itself when a `.ts` file changes, because the stores it already created would keep their old code. Once deployed, the app and the API must also share the same origin.
 
 ## Database
 

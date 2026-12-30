@@ -58,7 +58,7 @@ onMounted(() => {
     @retry="tmdbStore.loadMediaDetail(id, type)"
   >
     <div v-if="tmdbStore.currentMedia" class="flex flex-wrap items-end gap-3">
-      <DiaryPanel :media="tmdbStore.currentMedia" class="only:w-full" />
+      <DiaryPanel :media="tmdbStore.currentMedia" />
       <WatchlistButton :media="tmdbStore.currentMedia" />
       <BaseButton
         v-if="tmdbStore.currentMedia.trailerUrl"

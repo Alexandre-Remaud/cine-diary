@@ -102,7 +102,8 @@ const ratingClasses = (n: number) => [
 <template>
   <section
     :id="getDiaryPanelId(season?.season_number)"
-    class="mt-8 max-w-2xl scroll-mt-24"
+    class="mt-8 scroll-mt-24"
+    :class="{ 'w-full': entry }"
     :aria-label="label"
   >
     <RetryError
@@ -120,7 +121,7 @@ const ratingClasses = (n: number) => [
     >
       Marquer comme {{ seen }}
     </BaseButton>
-    <div v-else class="bg-surface flex flex-col gap-6 rounded-xl p-5 md:p-7">
+    <div v-else class="bg-surface max-w-2xl flex flex-col gap-6 rounded-xl p-5 md:p-7">
       <DiaryDates :dates="entry" :seen="seen" :saving="saving" :save="saveDates" />
       <form class="flex flex-col gap-6" @submit.prevent="save('Journal mis à jour')">
         <fieldset>

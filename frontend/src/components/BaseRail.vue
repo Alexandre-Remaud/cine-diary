@@ -1,3 +1,8 @@
+<script lang="ts">
+// How far each rail was scrolled, by page of the history
+const railScrolls = new Map<string, number>()
+</script>
+
 <script setup lang="ts" generic="T">
 import { nextTick, onBeforeUnmount, onMounted, ref, watch, type Component } from 'vue'
 import RetryError from '@/components/RetryError.vue'
@@ -33,6 +38,18 @@ watch(
   () => [props.items, props.loading],
   () => nextTick(updateArrows),
 )
+
+// The router marks the pages of the history that were left: going back to one also puts its rails
+// where they were
+const { position, scroll: left } = window.history.state ?? {}
+const key = `${position}-${props.title}`
+let savedScroll = left ? railScrolls.get(key) : undefined
+watch(track, (el) => {
+  if (!el || !savedScroll) return
+  el.scrollLeft = savedScroll
+  savedScroll = undefined
+})
+onBeforeUnmount(() => railScrolls.set(key, track.value?.scrollLeft ?? 0))
 
 onMounted(() => {
   updateArrows()

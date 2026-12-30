@@ -7,7 +7,13 @@ import vueDevTools from 'vite-plugin-vue-devtools'
 import { reloadOnScriptChange } from './reloadOnScriptChange'
 
 export default defineConfig({
-  plugins: [vue(), tailwindcss(), vueDevTools(), reloadOnScriptChange()],
+  plugins: [
+    vue(),
+    tailwindcss(),
+    // Its button covers the tabs of the app on small screens: only when asked
+    !!process.env.VUE_DEVTOOLS && vueDevTools(),
+    reloadOnScriptChange(),
+  ],
   resolve: {
     alias: {
       '@': fileURLToPath(new URL('./src', import.meta.url)),
