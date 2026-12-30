@@ -1,7 +1,19 @@
 import { z } from 'zod'
+import type { TmdbOrigin } from '@shared/types/tmdb.d.ts'
 
 // TMDB refuses to go further, even when it announces more pages
 export const TMDB_MAX_PAGE = 500
+
+const ORIGINS = ['anglophone', 'europe', 'asia'] as const satisfies TmdbOrigin[]
+
+export const originQuerySchema = z.object({
+  // Several of them are separated by commas
+  origin: z
+    .string()
+    .transform((origins) => origins.split(','))
+    .pipe(z.array(z.enum(ORIGINS)))
+    .default([]),
+})
 
 export const searchQuerySchema = z.object({
   query: z.string().trim().min(1, 'La recherche est vide').max(200),
@@ -13,7 +25,7 @@ export const discoverParamsSchema = z.object({
   type: z.enum(['movie', 'tv']),
 })
 
-export const discoverQuerySchema = z.object({
+export const discoverQuerySchema = originQuerySchema.extend({
   genre: z.coerce.number().int().positive(),
   sort: z.enum(['popular', 'top']).default('popular'),
   page: z.coerce.number().int().min(1).max(TMDB_MAX_PAGE).default(1),

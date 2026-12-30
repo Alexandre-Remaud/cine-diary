@@ -1,11 +1,13 @@
 <script setup lang="ts">
-import { computed, watch } from 'vue'
+import { computed, onBeforeUnmount, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { storeToRefs } from 'pinia'
 import BaseButton from '@/components/BaseButton.vue'
 import GenrePicker from '@/components/GenrePicker.vue'
 import MediaCard from '@/components/MediaCard.vue'
+import OriginPicker from '@/components/OriginPicker.vue'
 import { useGenreStore, type GenreSort } from '@/stores/genreStore'
+import { useOriginStore } from '@/stores/originStore'
 import { GENRES } from '@/utils/genres'
 import { getMediaKey } from '@/utils/media'
 
@@ -13,6 +15,8 @@ const SORTS: { value: GenreSort; label: string; query?: string }[] = [
   { value: 'popular', label: 'Populaires' },
   { value: 'top', label: 'Les mieux notés', query: 'notes' },
 ]
+
+const ORIGIN_PAUSE_MS = 600
 
 const props = defineProps<{
   title: string
@@ -23,20 +27,36 @@ const props = defineProps<{
 
 const route = useRoute()
 const genreStore = useGenreStore()
+const originStore = useOriginStore()
 const { results, page, loading, error, hasMore } = storeToRefs(genreStore)
 
 // The URL holds the choice, so that it survives a reload and the back button
 const genre = computed(() => GENRES[props.type].find(({ id }) => String(id) === route.query.genre))
 const sort = computed(() => SORTS.find(({ query }) => query === route.query.tri) ?? SORTS[0]!)
 
+let originTimer: ReturnType<typeof setTimeout> | undefined
+
+const load = () => {
+  clearTimeout(originTimer)
+  if (!genre.value) return props.loadRails()
+  genreStore.open({
+    type: props.type,
+    genre: genre.value.id,
+    sort: sort.value.value,
+    origin: originStore.param,
+  })
+}
+
+watch([genre, sort], load, { immediate: true })
+// Several origins can be ticked in a row: a single load for all of them
 watch(
-  [genre, sort],
+  () => originStore.param,
   () => {
-    if (!genre.value) return props.loadRails()
-    genreStore.open({ type: props.type, genre: genre.value.id, sort: sort.value.value })
+    clearTimeout(originTimer)
+    originTimer = setTimeout(load, ORIGIN_PAUSE_MS)
   },
-  { immediate: true },
 )
+onBeforeUnmount(() => clearTimeout(originTimer))
 </script>
 
 <template>
@@ -44,17 +64,20 @@ watch(
     class="gutter relative flex flex-wrap items-end gap-x-6 gap-y-5 pt-10 md:items-baseline md:gap-x-10 md:pt-14"
   >
     <h1 class="title text-7xl md:text-9xl">{{ title }}</h1>
-    <div
-      class="flex w-full flex-wrap items-baseline gap-x-8 gap-y-3 md:ml-auto md:w-auto md:justify-end"
-    >
+    <div class="flex w-full flex-wrap items-baseline gap-3 md:ml-auto md:w-auto md:justify-end">
       <GenrePicker
-        class="max-md:w-full"
+        class="max-md:grow"
         :genres="GENRES[type]"
         :current="genre"
         :sort-query="sort.query ? { tri: sort.query } : {}"
       />
-      <!-- Before the genre on a wide screen, so that the genre stays at the same place -->
-      <ul v-if="genre" class="flex gap-6 font-medium md:order-first" aria-label="Tri">
+      <OriginPicker class="max-md:grow" />
+      <!-- Before the filters on a wide screen, so that these stay at the same place -->
+      <ul
+        v-if="genre"
+        class="flex gap-6 font-medium max-md:w-full md:order-first md:mr-5"
+        aria-label="Tri"
+      >
         <li v-for="{ value, label, query } in SORTS" :key="value">
           <RouterLink
             :to="{ query: { genre: genre.id, ...(query && { tri: query }) } }"
@@ -91,7 +114,7 @@ watch(
 
     <p v-if="error" role="alert" class="text-danger mt-8">{{ error }}</p>
     <p v-else-if="!loading && !results.length" role="status" class="text-muted mt-8 text-lg">
-      Aucun titre dans ce genre.
+      Aucun titre pour ce choix.
     </p>
 
     <BaseButton

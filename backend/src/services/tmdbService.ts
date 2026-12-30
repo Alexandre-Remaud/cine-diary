@@ -7,6 +7,7 @@ import type {
   TmdbSearchPage,
   TmdbCastMember,
   TmdbMediaDetail,
+  TmdbOrigin,
   TmdbPerson,
   TmdbProvider,
   TmdbWatchProviders,
@@ -215,55 +216,95 @@ async function requestTmdb<T>(path: string, params: object): Promise<T> {
   }
 }
 
-export const getTrendingMovies = async (): Promise<TmdbMovie[]> => {
-  const { results } = await fetchTmdb<TmdbPage<TmdbMovie>>('/trending/movie/day')
+// Turkey and Russia are left out of Europe on purpose
+const ORIGIN_COUNTRIES: Record<TmdbOrigin, string[]> = {
+  anglophone: ['US', 'GB', 'IE', 'CA', 'AU', 'NZ'],
+  europe: (
+    'FR BE CH LU DE AT NL ES PT IT GB IE DK SE NO FI IS PL CZ SK HU RO BG GR CY MT ' +
+    'HR SI RS BA ME MK AL EE LV LT UA'
+  ).split(' '),
+  asia: 'JP KR CN HK TW IN TH ID PH VN MY SG'.split(' '),
+}
+
+// A title made by several countries is kept if one of them fits
+const fromOrigins = (origins: TmdbOrigin[]) =>
+  origins.length
+    ? {
+        with_origin_country: [
+          ...new Set(origins.flatMap((origin) => ORIGIN_COUNTRIES[origin])),
+        ].join('|'),
+      }
+    : {}
+
+const POPULAR = { sort_by: 'popularity.desc' }
+const TOP_RATED = { sort_by: 'vote_average.desc', 'vote_count.gte': TOP_MIN_VOTES }
+
+const dayFromNow = (days: number): string =>
+  new Date(Date.now() + days * 24 * 60 * 60 * 1000).toISOString().slice(0, 10)
+
+// The ready-made lists of TMDB cannot be filtered: with an origin, the search that TMDB documents
+// as their equivalent replaces them. Either way, it is a single request.
+async function getList<T extends TmdbMedia>(
+  path: string,
+  origins: TmdbOrigin[],
+  equivalent: object,
+): Promise<T[]> {
+  const type = path.includes('/tv') ? 'tv' : 'movie'
+  const { results } = origins.length
+    ? await fetchTmdb<TmdbPage<T>>(`/discover/${type}`, { ...equivalent, ...fromOrigins(origins) })
+    : await fetchTmdb<TmdbPage<T>>(path)
   return results
 }
 
-export const getTopRatedMovies = async (): Promise<TmdbMovie[]> => {
-  const { results } = await fetchTmdb<TmdbPage<TmdbMovie>>('/movie/top_rated')
-  return results
-}
+// The trends have no such equivalent: the popular titles come closest
+export const getTrendingMovies = (origins: TmdbOrigin[]) =>
+  getList<TmdbMovie>('/trending/movie/day', origins, POPULAR)
 
-export const getUpcomingMovies = async (): Promise<TmdbMovie[]> => {
+export const getTopRatedMovies = (origins: TmdbOrigin[]) =>
+  getList<TmdbMovie>('/movie/top_rated', origins, { ...TOP_RATED, without_genres: '99,10755' })
+
+export const getUpcomingMovies = async (origins: TmdbOrigin[]): Promise<TmdbMovie[]> => {
   // Not /movie/upcoming, which also lists movies already released
-  const tomorrow = new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString().slice(0, 10)
   const { results } = await fetchTmdb<TmdbPage<TmdbMovie>>('/discover/movie', {
-    'primary_release_date.gte': tomorrow,
-    sort_by: 'popularity.desc',
+    'primary_release_date.gte': dayFromNow(1),
+    ...POPULAR,
+    ...fromOrigins(origins),
   })
   return results
 }
 
-export const getNowPlayingMovies = async (): Promise<TmdbMovie[]> => {
-  const { results } = await fetchTmdb<TmdbPage<TmdbMovie>>('/movie/now_playing')
-  return results
-}
+export const getNowPlayingMovies = (origins: TmdbOrigin[]) =>
+  getList<TmdbMovie>('/movie/now_playing', origins, {
+    ...POPULAR,
+    with_release_type: '2|3',
+    'release_date.gte': dayFromNow(-42),
+    'release_date.lte': dayFromNow(0),
+  })
 
 export const getTrendingTv = async (): Promise<TmdbTvShow[]> => {
   const { results } = await fetchTmdb<TmdbPage<TmdbTvShow>>('/trending/tv/week')
   return results
 }
 
-export const getAiringTodayTv = async (): Promise<TmdbTvShow[]> => {
-  const { results } = await fetchTmdb<TmdbPage<TmdbTvShow>>('/tv/airing_today')
-  return results
-}
+export const getAiringTodayTv = (origins: TmdbOrigin[]) =>
+  getList<TmdbTvShow>('/tv/airing_today', origins, {
+    ...POPULAR,
+    'air_date.gte': dayFromNow(0),
+    'air_date.lte': dayFromNow(0),
+  })
 
-export const getOnTheAirTv = async (): Promise<TmdbTvShow[]> => {
-  const { results } = await fetchTmdb<TmdbPage<TmdbTvShow>>('/tv/on_the_air')
-  return results
-}
+export const getOnTheAirTv = (origins: TmdbOrigin[]) =>
+  getList<TmdbTvShow>('/tv/on_the_air', origins, {
+    ...POPULAR,
+    'air_date.gte': dayFromNow(0),
+    'air_date.lte': dayFromNow(7),
+  })
 
-export const getPopularTv = async (): Promise<TmdbTvShow[]> => {
-  const { results } = await fetchTmdb<TmdbPage<TmdbTvShow>>('/tv/popular')
-  return results
-}
+export const getPopularTv = (origins: TmdbOrigin[]) =>
+  getList<TmdbTvShow>('/tv/popular', origins, POPULAR)
 
-export const getTopRatedTv = async (): Promise<TmdbTvShow[]> => {
-  const { results } = await fetchTmdb<TmdbPage<TmdbTvShow>>('/tv/top_rated')
-  return results
-}
+export const getTopRatedTv = (origins: TmdbOrigin[]) =>
+  getList<TmdbTvShow>('/tv/top_rated', origins, TOP_RATED)
 
 export const searchMedia = async ({ query, type, page }: SearchQuery): Promise<TmdbSearchPage> => {
   const data = await fetchTmdb<TmdbPage<TmdbMedia & { media_type?: string }>>(
@@ -276,13 +317,12 @@ export const searchMedia = async ({ query, type, page }: SearchQuery): Promise<T
 }
 
 export const discoverMedia = async (query: DiscoverQuery): Promise<TmdbSearchPage> => {
-  const { type, genre, sort, page } = query
+  const { type, genre, sort, origin, page } = query
   const keyword = type === 'tv' ? TV_KEYWORD_GENRES[genre] : undefined
   const data = await fetchTmdb<TmdbPage<TmdbMedia>>(`/discover/${type}`, {
     ...(keyword ? { with_keywords: keyword } : { with_genres: genre }),
-    ...(sort === 'top'
-      ? { sort_by: 'vote_average.desc', 'vote_count.gte': TOP_MIN_VOTES }
-      : { sort_by: 'popularity.desc' }),
+    ...(sort === 'top' ? TOP_RATED : POPULAR),
+    ...fromOrigins(origin),
     page,
   })
   const totalPages = Math.min(data.total_pages, TMDB_MAX_PAGE)

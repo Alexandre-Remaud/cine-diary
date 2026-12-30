@@ -9,6 +9,8 @@ export interface GenreList {
   type: 'movie' | 'tv'
   genre: number
   sort: GenreSort
+  // Those of the origin store, empty for everywhere
+  origin: string
 }
 
 // Only the answer to the latest request counts: a slower, older one must not replace it
@@ -31,8 +33,7 @@ export const useGenreStore = defineStore('genre', {
   actions: {
     async open(list: GenreList) {
       // Coming back from a detail page: the titles are still there
-      const { type, genre, sort } = this.list ?? {}
-      if (type === list.type && genre === list.genre && sort === list.sort && !this.error) return
+      if (JSON.stringify(list) === JSON.stringify(this.list) && !this.error) return
       this.list = list
       this.results = []
       this.page = 0
@@ -43,13 +44,13 @@ export const useGenreStore = defineStore('genre', {
     async loadNextPage() {
       if (!this.list) return
       const request = ++latestRequest
-      const { type, genre, sort } = this.list
+      const { type, genre, sort, origin } = this.list
       const page = this.page + 1
       this.loading = true
       this.error = null
       try {
         const { data } = await api.get<TmdbSearchPage>(`/tmdb/discover/${type}`, {
-          params: { genre, sort, page },
+          params: { genre, sort, page, ...(origin && { origin }) },
         })
         if (request !== latestRequest) return
         // TMDB can return the same title on two pages
