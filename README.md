@@ -2,6 +2,10 @@
 
 A small side project to track movies and tv show I watched
 
+## Search
+
+The `/recherche` page searches every movie and TV show of TMDB, by French or original title. The search is kept in the URL (`?q=` and `?type=movie` or `tv`).
+
 ## Diary
 
 Once logged in, a movie or a whole TV show can be marked as watched from its detail page. The date is set by the API at that moment, then a rating (1 to 10) and a comment can be added, both optional. The `/journal` page lists everything watched, most recent first.

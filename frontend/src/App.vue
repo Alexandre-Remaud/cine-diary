@@ -28,7 +28,8 @@ onMounted(async () => {
       <p class="text-muted animate-pulse">Chargement...</p>
     </main>
     <main v-else class="flex flex-1 flex-col">
-      <RouterView :key="$route.fullPath" />
+      <!-- Not fullPath: the search page updates its query as the user types -->
+      <RouterView :key="$route.path" />
     </main>
     <AppFooter />
     <AppTabBar />

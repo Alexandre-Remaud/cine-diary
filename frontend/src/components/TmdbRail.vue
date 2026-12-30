@@ -1,9 +1,8 @@
 <script setup lang="ts">
 import { nextTick, onBeforeUnmount, onMounted, ref, watch, type Component } from 'vue'
 import type { TmdbMedia } from '@shared/types/tmdb.d.ts'
-import MediaPoster from '@/components/MediaPoster.vue'
-import { getRoute, getTitle, getVote, getYear } from '@/utils/media'
-import { ChevronLeft, ChevronRight, Star } from 'lucide-vue-next'
+import MediaCard from '@/components/MediaCard.vue'
+import { ChevronLeft, ChevronRight } from 'lucide-vue-next'
 
 const props = defineProps<{
   title: string
@@ -89,20 +88,7 @@ const arrowClasses =
       @scroll.passive="updateArrows"
     >
       <li v-for="item in items" :key="item.id" :class="itemClasses">
-        <RouterLink :to="getRoute(item)" class="group block rounded-md">
-          <MediaPoster
-            :path="item.poster_path"
-            :title="getTitle(item)"
-            class="group-hover:ring-ink ring-2 ring-transparent transition-shadow"
-          />
-          <p class="mt-3 truncate leading-snug font-semibold">{{ getTitle(item) }}</p>
-          <p class="text-muted flex items-center gap-2 text-[0.9375rem]">
-            {{ getYear(item) }}
-            <span class="flex items-center gap-1">
-              <Star class="fill-accent text-accent size-3.5" />{{ getVote(item) }}
-            </span>
-          </p>
-        </RouterLink>
+        <MediaCard :media="item" />
       </li>
     </ul>
 

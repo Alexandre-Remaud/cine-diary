@@ -59,3 +59,11 @@ export interface TmdbEpisode {
 }
 
 export type TmdbMedia = TmdbMovie | TmdbTvShow
+
+export type TmdbSearchType = 'all' | 'movie' | 'tv'
+
+export interface TmdbSearchPage {
+  results: TmdbMedia[]
+  page: number
+  totalPages: number
+}
