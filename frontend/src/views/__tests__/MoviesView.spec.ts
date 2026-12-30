@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { flushPromises, mount } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
 import { createMemoryHistory, createRouter } from 'vue-router'
@@ -32,8 +32,16 @@ const mountView = async (path: string) => {
 describe('MoviesView', () => {
   const get = vi.spyOn(api, 'get')
 
+  afterAll(() => void vi.unstubAllGlobals())
+
   beforeEach(() => {
     get.mockReset()
+    // Not provided by every version of Node
+    const stored = new Map<string, string>()
+    vi.stubGlobal('localStorage', {
+      getItem: (key: string) => stored.get(key) ?? null,
+      setItem: (key: string, value: string) => stored.set(key, value),
+    })
     setActivePinia(createPinia())
   })
 
@@ -90,10 +98,10 @@ describe('MoviesView', () => {
 
     await button.trigger('click')
     expect(button.attributes('aria-expanded')).toBe('true')
-    expect(wrapper.find('#genres [aria-current]').text()).toBe('Romance')
+    expect(wrapper.find('nav [aria-current]').text()).toBe('Romance')
 
     await wrapper
-      .findAll('#genres a')
+      .findAll('nav a')
       .find((link) => link.text() === 'Western')!
       .trigger('click')
     await flushPromises()
@@ -101,5 +109,36 @@ describe('MoviesView', () => {
     expect(router.currentRoute.value.query).toEqual({ genre: '37', tri: 'notes' })
     expect(wrapper.find('h2').text()).toBe('Western')
     expect(button.attributes('aria-expanded')).toBe('false')
+  })
+
+  it('filters by origin with or without a genre, and keeps the choice for the next visit', async () => {
+    get.mockResolvedValue(answer([movie(597, 'Titanic')]))
+    const { wrapper } = await mountView('/movies?genre=878')
+    get.mockClear()
+    vi.useFakeTimers()
+    const [anglophone, europe] = wrapper.findAll('input[type=checkbox]')
+
+    await europe!.trigger('change')
+    await anglophone!.trigger('change')
+    vi.runAllTimers()
+    vi.useRealTimers()
+    await flushPromises()
+    expect(get).toHaveBeenCalledExactlyOnceWith('/tmdb/discover/movie', {
+      params: { genre: 878, sort: 'popular', page: 1, origin: 'anglophone,europe' },
+    })
+
+    get.mockReset()
+    get.mockResolvedValue({ data: [] })
+    setActivePinia(createPinia())
+    const next = await mountView('/movies')
+    expect(next.wrapper.text()).toContain('Anglophone, Europe')
+    expect(get).toHaveBeenCalledTimes(4)
+    expect(get).toHaveBeenCalledWith('/tmdb/movie/trending?origin=anglophone,europe')
+
+    await next.wrapper
+      .findAll('button')
+      .find((button) => button.text() === 'Tous les pays')!
+      .trigger('click')
+    await vi.waitFor(() => expect(get).toHaveBeenLastCalledWith('/tmdb/movie/now-playing'))
   })
 })

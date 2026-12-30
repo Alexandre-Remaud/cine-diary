@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { createPinia, setActivePinia } from 'pinia'
 import api from '@/plugins/axios'
+import { useOriginStore } from '../originStore'
 import { useTmdbStore } from '../tmdbStore'
 
 describe('loadMediaDetail', () => {
@@ -60,5 +61,30 @@ describe('loadMediaDetail', () => {
     get.mockClear()
     await store.loadMediaDetail(4, 'movie')
     expect(get).toHaveBeenCalledWith('/tmdb/movie/4/recommendations')
+  })
+})
+
+describe('the rails', () => {
+  beforeEach(() => setActivePinia(createPinia()))
+
+  it('never mixes the titles of an origin into the home page', async () => {
+    const answers: (() => void)[] = []
+    vi.spyOn(api, 'get').mockImplementation(
+      (url) =>
+        new Promise((resolve) => {
+          answers.push(() => resolve({ data: [{ id: url.includes('origin') ? 1 : 2 }] }))
+        }),
+    )
+    useOriginStore().choose(['asia'])
+    const store = useTmdbStore()
+
+    const movies = store.loadMovieRails()
+    const home = store.loadHomeRails()
+    answers.reverse().forEach((answer) => answer())
+    await Promise.all([movies, home])
+
+    expect(store.rails.trendingMovies).toEqual([{ id: 2 }])
+    expect(store.rails.nowPlayingMovies).toEqual([])
+    expect(store.loading).toBe(false)
   })
 })

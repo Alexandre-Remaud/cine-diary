@@ -16,6 +16,10 @@ The `/recherche` page searches every movie and TV show of TMDB, by French or ori
 
 The movies and shows pages can list every title of a genre, the most popular or the best rated first (with 200 votes or more). The genres of a detail page lead there. The choice is kept in the URL (`?genre=` and `?tri=notes`). The genres are written in the frontend, so that listing them costs no TMDB request. TMDB has no romance genre for shows: its keyword « romance » is used instead.
 
+## Origin
+
+These two pages can also be limited to the titles of some parts of the world, with or without a genre. The choice is kept on the device, not in the URL. The countries of each part are in `backend/src/services/tmdbService.ts`. A title made by several countries is kept if one of them fits. The ready-made lists of TMDB cannot be filtered, so the API replaces them with the equivalent search, still in a single request.
+
 ## Trailer and platforms
 
 The page of a title links to its trailer on YouTube, in French if there is one, else in English, and lists the platforms that offer it in France: with a subscription or for free, then to rent or buy. These data come from [JustWatch](https://www.justwatch.com) through TMDB, which requires them to be credited. They too are read by the same request as the rest of the page.

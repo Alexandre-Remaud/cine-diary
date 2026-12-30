@@ -20,6 +20,7 @@ import {
   discoverParamsSchema,
   discoverQuerySchema,
   mediaParamsSchema,
+  originQuerySchema,
   personParamsSchema,
   searchQuerySchema,
   seasonParamsSchema,
@@ -31,7 +32,7 @@ export const getTrendingMoviesController = async (
   next: NextFunction,
 ) => {
   try {
-    const movies = await getTrendingMovies()
+    const movies = await getTrendingMovies(originQuerySchema.parse(req.query).origin)
     return res.json(movies)
   } catch (err) {
     next(err)
@@ -44,7 +45,7 @@ export const getTopRatedMoviesController = async (
   next: NextFunction,
 ) => {
   try {
-    const topRated = await getTopRatedMovies()
+    const topRated = await getTopRatedMovies(originQuerySchema.parse(req.query).origin)
     return res.json(topRated)
   } catch (err) {
     next(err)
@@ -57,7 +58,7 @@ export const getUpcomingMoviesController = async (
   next: NextFunction,
 ) => {
   try {
-    const upcoming = await getUpcomingMovies()
+    const upcoming = await getUpcomingMovies(originQuerySchema.parse(req.query).origin)
     return res.json(upcoming)
   } catch (err) {
     next(err)
@@ -70,7 +71,7 @@ export const getNowPlayingMoviesController = async (
   next: NextFunction,
 ) => {
   try {
-    const nowPlaying = await getNowPlayingMovies()
+    const nowPlaying = await getNowPlayingMovies(originQuerySchema.parse(req.query).origin)
     return res.json(nowPlaying)
   } catch (err) {
     next(err)
@@ -88,7 +89,7 @@ export const getTrendingTvController = async (req: Request, res: Response, next:
 
 export const getTopRatedTvController = async (req: Request, res: Response, next: NextFunction) => {
   try {
-    const topRatedTv = await getTopRatedTv()
+    const topRatedTv = await getTopRatedTv(originQuerySchema.parse(req.query).origin)
     return res.json(topRatedTv)
   } catch (err) {
     next(err)
@@ -101,7 +102,7 @@ export const getAiringTodayTvController = async (
   next: NextFunction,
 ) => {
   try {
-    const airingTodayTv = await getAiringTodayTv()
+    const airingTodayTv = await getAiringTodayTv(originQuerySchema.parse(req.query).origin)
     return res.json(airingTodayTv)
   } catch (err) {
     next(err)
@@ -110,7 +111,7 @@ export const getAiringTodayTvController = async (
 
 export const getOnTheAirTvController = async (req: Request, res: Response, next: NextFunction) => {
   try {
-    const onTheAirTv = await getOnTheAirTv()
+    const onTheAirTv = await getOnTheAirTv(originQuerySchema.parse(req.query).origin)
     return res.json(onTheAirTv)
   } catch (err) {
     next(err)
@@ -119,7 +120,7 @@ export const getOnTheAirTvController = async (req: Request, res: Response, next:
 
 export const getPopularTvController = async (req: Request, res: Response, next: NextFunction) => {
   try {
-    const popularTv = await getPopularTv()
+    const popularTv = await getPopularTv(originQuerySchema.parse(req.query).origin)
     return res.json(popularTv)
   } catch (err) {
     next(err)
