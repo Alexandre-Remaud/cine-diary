@@ -34,5 +34,5 @@ export const getEntryKind = ({
 
 export const imageUrl = (
   path: string,
-  size: 'w154' | 'w185' | 'w300' | 'w342' | 'w500' | 'w1280',
+  size: 'w92' | 'w154' | 'w185' | 'w300' | 'w342' | 'w500' | 'w1280',
 ): string => `https://image.tmdb.org/t/p/${size}${path}`

@@ -68,8 +68,28 @@ export interface TmdbCastMember {
   profilePath: string | null
 }
 
-// The page of a title: its TMDB record, and who plays in it
-export type TmdbMediaDetail = TmdbMedia & { cast: TmdbCastMember[] }
+export interface TmdbProvider {
+  id: number
+  name: string
+  logoPath: string
+}
+
+// Where a title can be watched in France, according to JustWatch
+export interface TmdbWatchProviders {
+  // The TMDB page that leads to the offers
+  link: string
+  // With a subscription, for free or with ads
+  stream: TmdbProvider[]
+  // To rent or to buy
+  paid: TmdbProvider[]
+}
+
+// The page of a title: its TMDB record, who plays in it, its trailer and where to watch it
+export type TmdbMediaDetail = TmdbMedia & {
+  cast: TmdbCastMember[]
+  trailerUrl: string | null
+  watchProviders: TmdbWatchProviders | null
+}
 
 export interface TmdbPerson {
   id: number

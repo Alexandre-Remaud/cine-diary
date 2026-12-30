@@ -4,6 +4,8 @@ import { RouterLink, type RouteLocationRaw } from 'vue-router'
 
 const props = defineProps<{
   to?: RouteLocationRaw
+  // A page outside of the app, opened in a new tab
+  href?: string
   'aria-label'?: string
   'aria-expanded'?: boolean
   type?: 'button' | 'submit' | 'reset'
@@ -36,6 +38,13 @@ const sizeClasses: Record<string, string> = {
   lg: 'min-h-13 px-8 text-lg',
 }
 
+// Only those of its kind: an empty `href` would erase the one of a RouterLink
+const linkAttributes = computed(() => {
+  if (props.to) return { to: props.to }
+  if (props.href) return { href: props.href, target: '_blank', rel: 'noopener noreferrer' }
+  return {}
+})
+
 const classes = computed(() => [
   baseClasses,
   variantClasses[props.variant || 'primary'],
@@ -45,11 +54,11 @@ const classes = computed(() => [
 
 <template>
   <component
-    :is="to ? RouterLink : 'button'"
-    :to="to"
+    :is="to ? RouterLink : href ? 'a' : 'button'"
+    v-bind="linkAttributes"
     :aria-label="props['aria-label']"
     :aria-expanded="props['aria-expanded']"
-    :type="type || 'button'"
+    :type="to || href ? undefined : type || 'button'"
     :disabled="disabled || loading"
     :class="classes"
     @click="emit('click', $event)"

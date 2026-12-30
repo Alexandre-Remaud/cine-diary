@@ -6,13 +6,16 @@ import { useDiaryStore } from '@/stores/diaryStore'
 import { useProgressStore } from '@/stores/progressStore'
 import { useTmdbStore } from '@/stores/tmdbStore'
 import CastRail from '@/components/CastRail.vue'
+import BaseButton from '@/components/BaseButton.vue'
 import DiaryPanel from '@/components/DiaryPanel.vue'
 import MediaDetail from '@/components/MediaDetail.vue'
 import SeasonList from '@/components/SeasonList.vue'
 import Rail from '@/components/TmdbRail.vue'
+import WatchProviders from '@/components/WatchProviders.vue'
 import WatchlistButton from '@/components/WatchlistButton.vue'
 import { usePageTitle } from '@/composables/usePageTitle'
 import { getTitle, isMovie } from '@/utils/media'
+import { Play } from '@lucide/vue'
 
 const props = defineProps<{
   id: number
@@ -47,7 +50,20 @@ onMounted(() => {
     <div v-if="tmdbStore.currentMedia" class="flex flex-wrap items-end gap-3">
       <DiaryPanel :media="tmdbStore.currentMedia" class="only:w-full" />
       <WatchlistButton :media="tmdbStore.currentMedia" />
+      <BaseButton
+        v-if="tmdbStore.currentMedia.trailerUrl"
+        :href="tmdbStore.currentMedia.trailerUrl"
+        variant="ghost"
+        size="lg"
+        :icon="Play"
+      >
+        Bande-annonce
+      </BaseButton>
     </div>
+    <WatchProviders
+      v-if="tmdbStore.currentMedia"
+      :providers="tmdbStore.currentMedia.watchProviders"
+    />
   </MediaDetail>
   <SeasonList v-if="show?.seasons?.length" :show="show" :seasons="show.seasons" />
   <CastRail
