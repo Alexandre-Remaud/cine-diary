@@ -24,7 +24,7 @@ api.interceptors.response.use(
       400: 'Requête invalide',
       403: 'Accès refusé',
       404: 'Ressource introuvable',
-      429: 'Trop de requête',
+      429: 'Trop de requêtes',
     }
 
     if (error.response) {
