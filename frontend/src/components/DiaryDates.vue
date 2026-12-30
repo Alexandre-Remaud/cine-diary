@@ -79,7 +79,7 @@ const submit = async () => {
 }
 
 const inputClasses =
-  'bg-ground border-line hover:border-muted min-h-11 rounded-lg border px-3 font-normal transition-colors scheme-dark disabled:opacity-40'
+  'field bg-ground min-h-11 rounded-lg px-3 font-normal scheme-dark disabled:opacity-40'
 </script>
 
 <template>

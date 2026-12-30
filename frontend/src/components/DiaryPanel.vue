@@ -141,7 +141,7 @@ const ratingClasses = (n: number) => [
             v-model="comment"
             rows="4"
             maxlength="2000"
-            class="bg-ground border-line hover:border-muted w-full rounded-lg border px-4 py-3 font-normal transition-colors"
+            class="field bg-ground w-full rounded-lg px-4 py-3 font-normal"
           ></textarea>
         </label>
         <div class="flex flex-wrap gap-2">

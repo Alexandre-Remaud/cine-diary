@@ -87,7 +87,7 @@ onBeforeUnmount(() => clearTimeout(typingTimer))
           maxlength="200"
           placeholder="Titre d’un film ou d’une série"
           aria-label="Titre d’un film ou d’une série"
-          class="bg-surface border-line hover:border-muted placeholder:text-muted/70 min-h-14 w-full rounded-full border pr-5 pl-14 text-xl transition-colors"
+          class="field bg-surface placeholder:text-muted/70 min-h-14 w-full rounded-full pr-5 pl-14 text-xl"
           @input="onType"
         />
       </div>
