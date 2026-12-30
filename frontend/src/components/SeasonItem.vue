@@ -1,10 +1,12 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
+import type { ProgressEntry } from '@shared/types/progress.d.ts'
 import type { TmdbEpisode, TmdbTvSeason, TmdbTvShow } from '@shared/types/tmdb.d.ts'
 import DiaryPanel from '@/components/DiaryPanel.vue'
 import MediaPoster from '@/components/MediaPoster.vue'
 import RetryError from '@/components/RetryError.vue'
 import { useSaving } from '@/composables/useSaving'
+import { useSeasonEnd } from '@/composables/useSeasonEnd'
 import { useAuthStore } from '@/stores/authStore'
 import { useConfirmStore } from '@/stores/confirmStore'
 import { useDiaryStore } from '@/stores/diaryStore'
@@ -28,6 +30,7 @@ const progressStore = useProgressStore()
 const tmdbStore = useTmdbStore()
 
 const { saving, run } = useSaving()
+const { offerDiary } = useSeasonEnd()
 
 const open = ref(false)
 // Kept once opened: closing a season must not drop its unsaved rating and comment
@@ -75,14 +78,29 @@ onMounted(() => {
   requestAnimationFrame(() => element.value?.scrollIntoView?.())
 })
 
+const today = toDay(new Date().toISOString())
 const progress = computed(() => progressStore.findEntry(props.show.id))
 // The special episodes come in no particular order, so none can be the last one watched
 const isTracked = computed(
   () => authStore.isAuthenticated && progressStore.loaded && props.season.season_number > 0,
 )
 
-const isWatched = (number: number) => {
-  if (!isTracked.value || !progress.value) return false
+// Without any progress, a season in the diary was watched whole, as was every season of a show in it
+const diaryEntry = computed(
+  () =>
+    entry.value ??
+    diaryStore.findEntry({ mediaType: 'tv', tmdbId: props.show.id, seasonNumber: null }),
+)
+// What came out since the viewing remains to be watched
+const isInDiary = (airDate: string | null) => {
+  if (!diaryEntry.value || !airDate || airDate > today) return false
+  const { lastWatchedAt } = diaryEntry.value
+  return !lastWatchedAt || airDate <= toDay(lastWatchedAt)
+}
+
+const isWatched = ({ episode_number: number, air_date }: TmdbEpisode) => {
+  if (!isTracked.value) return false
+  if (!progress.value) return isInDiary(air_date)
   const { seasonNumber, episodeNumber } = progress.value
   if (props.season.season_number !== seasonNumber) return props.season.season_number < seasonNumber
   return episodeNumber === null || number <= episodeNumber
@@ -93,10 +111,9 @@ const progressLabel = computed(() => {
   const { seasonNumber, episodeNumber } = progress.value
   if (props.season.season_number > seasonNumber) return null
   if (props.season.season_number < seasonNumber || episodeNumber === null) return 'Tous vus'
-  return `Vus jusqu’au ${episodeNumber}`
+  return episodeNumber ? `Vus jusqu’au ${episodeNumber}` : null
 })
 
-const today = toDay(new Date().toISOString())
 const isOut = ({ air_date }: TmdbEpisode) => !!air_date && air_date <= today
 
 const saveProgress = (seasonNumber: number, episodeNumber: number | null) =>
@@ -116,18 +133,23 @@ const unwatch = async (index: number) => {
     .map((season) => season.season_number)
     .filter((number) => number > 0 && number < props.season.season_number)
   if (previousSeasons.length) return saveProgress(Math.max(...previousSeasons), null)
+  // A show in the diary starts again from its first episode, instead of being seen as watched
+  if (diaryEntry.value) return saveProgress(props.season.season_number, 0)
   return progressStore.remove(props.show.id)
 }
 
-const toggleEpisode = async ({ episode_number: number }: TmdbEpisode, index: number) => {
-  if (!isWatched(number)) {
-    return run(
-      async () => void (await saveProgress(props.season.season_number, number)),
+const toggleEpisode = async (episode: TmdbEpisode, index: number) => {
+  const { episode_number: number } = episode
+  if (!isWatched(episode)) {
+    let saved: ProgressEntry | undefined
+    await run(
+      async () => void (saved = await saveProgress(props.season.season_number, number)),
       `Vu jusqu’à l’épisode ${number}`,
     )
+    return saved && offerDiary(saved, props.season.poster_path)
   }
-  const isOlderSeason = progress.value!.seasonNumber > props.season.season_number
-  if (isOlderSeason) {
+  const isFurther = !progress.value || progress.value.seasonNumber > props.season.season_number
+  if (isFurther) {
     const confirmed = await confirmStore.ask({
       title: 'Revenir en arrière\u00a0?',
       message: `La série reprendra à l’épisode ${number} (${label.value})\u00a0: cet épisode et tous les suivants repasseront à voir.`,
@@ -218,14 +240,12 @@ const toggleEpisode = async ({ episode_number: number }: TmdbEpisode, index: num
             type="button"
             class="col-start-3 row-start-1 flex size-11 items-center justify-center rounded-full transition-colors"
             :class="
-              isWatched(episode.episode_number)
-                ? 'bg-accent text-ground'
-                : 'bg-raised text-muted hover:text-ink'
+              isWatched(episode) ? 'bg-accent text-ground' : 'bg-raised text-muted hover:text-ink'
             "
             :disabled="saving"
-            :aria-pressed="isWatched(episode.episode_number)"
+            :aria-pressed="isWatched(episode)"
             :aria-label="`Épisode ${episode.episode_number} vu`"
-            :title="isWatched(episode.episode_number) ? 'Pas encore vu' : 'Vu jusqu’ici'"
+            :title="isWatched(episode) ? 'Pas encore vu' : 'Vu jusqu’ici'"
             @click="toggleEpisode(episode, index)"
           >
             <Check class="size-5" />

@@ -28,6 +28,10 @@ export const getEntryRoute = (
   ...(season != null && { query: { saison: season } }),
 })
 
+// Where a title is rated in its page, to bring the user there
+export const getDiaryPanelId = (season?: number | null) =>
+  season == null ? 'journal' : `journal-saison-${season}`
+
 export const getMediaKey = (media: TmdbMedia): string =>
   `${isMovie(media) ? 'movie' : 'tv'}-${media.id}`
 

@@ -5,7 +5,7 @@ import { useUnsavedWarning } from '@/composables/useUnsavedWarning'
 import { useAuthStore } from '@/stores/authStore'
 import { useConfirmStore } from '@/stores/confirmStore'
 import { useDiaryStore } from '@/stores/diaryStore'
-import { getSeasonLabel, getTitle, isMovie } from '@/utils/media'
+import { getDiaryPanelId, getSeasonLabel, getTitle, isMovie } from '@/utils/media'
 import type { DiaryDates as Dates, DiaryTarget } from '@shared/types/diary.d.ts'
 import type { TmdbMedia, TmdbTvSeason } from '@shared/types/tmdb.d.ts'
 import BaseButton from '@/components/BaseButton.vue'
@@ -99,7 +99,11 @@ const ratingClasses = (n: number) => [
 </script>
 
 <template>
-  <section class="mt-8 max-w-2xl" :aria-label="label">
+  <section
+    :id="getDiaryPanelId(season?.season_number)"
+    class="mt-8 max-w-2xl scroll-mt-24"
+    :aria-label="label"
+  >
     <p v-if="diaryStore.loading && !diaryStore.loaded" class="text-muted">Chargement...</p>
     <p v-else-if="diaryStore.error" class="text-danger">{{ diaryStore.error }}</p>
     <BaseButton

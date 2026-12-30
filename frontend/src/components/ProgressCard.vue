@@ -20,8 +20,9 @@ const card = computed(() => ({ ...props.entry, mediaType: 'tv' as const }))
 const subtitle = computed(() => {
   const { status, next, seasonNumber, episodeNumber } = props.entry
   if (!next) {
-    return episodeNumber === null
-      ? `Saison ${seasonNumber} vue`
+    if (episodeNumber === null) return `Saison ${seasonNumber} vue`
+    return episodeNumber === 0
+      ? `Saison ${seasonNumber}`
       : `Vu\u00a0: S${seasonNumber} É${episodeNumber}`
   }
   const code = `S${next.seasonNumber} É${next.episodeNumber}`

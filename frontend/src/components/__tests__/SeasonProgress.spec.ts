@@ -1,11 +1,14 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { flushPromises, mount } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
+import { createMemoryHistory, createRouter } from 'vue-router'
 import SeasonItem from '../SeasonItem.vue'
 import api from '@/plugins/axios'
 import { useAuthStore } from '@/stores/authStore'
 import { useConfirmStore } from '@/stores/confirmStore'
+import { useDiaryStore } from '@/stores/diaryStore'
 import { useProgressStore } from '@/stores/progressStore'
+import type { DiaryEntry } from '@shared/types/diary.d.ts'
 import type { ProgressEntry } from '@shared/types/progress.d.ts'
 import type { TmdbTvSeason, TmdbTvShow } from '@shared/types/tmdb.d.ts'
 
@@ -23,6 +26,12 @@ const episodes = [
   { id: 3, episode_number: 3, name: 'Trois', air_date: '2999-01-01' },
 ]
 
+const page = { template: '<div />' }
+const router = createRouter({
+  history: createMemoryHistory(),
+  routes: [{ path: '/:type/:id', name: 'MediaDetail', component: page }],
+})
+
 const mountSeason = async (
   seasonNumber: number,
   progress?: Pick<ProgressEntry, 'seasonNumber' | 'episodeNumber'>,
@@ -31,7 +40,7 @@ const mountSeason = async (
   useProgressStore().$patch({ loaded: true, entries })
   const wrapper = mount(SeasonItem, {
     props: { show, season: season(seasonNumber) },
-    global: { stubs: { DiaryPanel: true } },
+    global: { plugins: [router], stubs: { DiaryPanel: true } },
   })
   await wrapper.get('button').trigger('click')
   await flushPromises()
@@ -96,6 +105,72 @@ describe('progress in a season', () => {
     await toggle(2)
     expect(confirm).toHaveBeenCalled()
     expect(put).not.toHaveBeenCalled()
+  })
+
+  const addToDiary = (entry: Partial<DiaryEntry> = {}) =>
+    useDiaryStore().$patch({
+      loaded: true,
+      entries: [
+        { mediaType: 'tv', tmdbId: 1396, seasonNumber: null, lastWatchedAt: null, ...entry },
+      ] as DiaryEntry[],
+    })
+
+  it('sees the episodes of a show in the diary as watched, except the ones out since', async () => {
+    addToDiary()
+    expect((await mountSeason(1)).marks()).toEqual(['true', 'true'])
+    addToDiary({ lastWatchedAt: '2008-01-21T12:00:00.000Z' })
+    expect((await mountSeason(1)).marks()).toEqual(['true', 'false'])
+    addToDiary({ seasonNumber: 1 })
+    expect((await mountSeason(1)).marks()).toEqual(['true', 'true'])
+    expect((await mountSeason(2)).marks()).toEqual(['false', 'false'])
+  })
+
+  it('starts a show of the diary again only once confirmed', async () => {
+    addToDiary()
+    const confirm = vi.spyOn(useConfirmStore(), 'ask').mockResolvedValue(false)
+    const { marks, toggle } = await mountSeason(1)
+    await toggle(1)
+    expect(put).not.toHaveBeenCalled()
+
+    confirm.mockResolvedValue(true)
+    await toggle(1)
+    expect(put.mock.lastCall?.[1]).toMatchObject({ seasonNumber: 1, episodeNumber: 0 })
+    expect(marks()).toEqual(['false', 'false'])
+  })
+
+  it.each([
+    ['the season', { status: 'available', next: { seasonNumber: 2 } }, '/diary/tv/1396/season/1'],
+    ['the show at its end', { status: 'finished', next: null }, '/diary/tv/1396'],
+  ])('offers to add %s to the diary after the last episode', async (_, answer, url) => {
+    useDiaryStore().loaded = true
+    vi.spyOn(useConfirmStore(), 'ask').mockResolvedValue(true)
+    const saved = { tmdbId: 1396, mediaType: 'tv', ...answer }
+    put.mockImplementation(async (_, body) => ({ data: { ...saved, ...(body as object) } }))
+    const { toggle } = await mountSeason(1)
+    // A season added to the diary moves the progress on the server
+    vi.spyOn(api, 'get').mockResolvedValue({ data: [saved] })
+    await toggle(2)
+    const urls = put.mock.calls.map(([url]) => url)
+    expect(urls.slice(0, 2)).toEqual(['/progress/1396', url])
+    expect(router.currentRoute.value.path).toBe('/tv/1396')
+    // Still followed, for a season to come
+    expect(useProgressStore().findEntry(1396)).toBeTruthy()
+  })
+
+  it('offers nothing in the middle of a season, nor for what the diary already has', async () => {
+    const confirm = vi.spyOn(useConfirmStore(), 'ask')
+    useDiaryStore().loaded = true
+    put.mockImplementation(async (_, body) => ({
+      data: { tmdbId: 1396, status: 'available', next: { seasonNumber: 1 }, ...(body as object) },
+    }))
+    await (await mountSeason(1)).toggle(1)
+
+    addToDiary({ seasonNumber: 1 })
+    put.mockImplementation(async (_, body) => ({
+      data: { tmdbId: 1396, status: 'finished', next: null, ...(body as object) },
+    }))
+    await (await mountSeason(1, { seasonNumber: 1, episodeNumber: 1 })).toggle(2)
+    expect(confirm).not.toHaveBeenCalled()
   })
 
   it('does not follow the special episodes', async () => {
