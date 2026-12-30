@@ -1,4 +1,5 @@
 import express from 'express'
+import authMiddleware from '@middlewares/authMiddleware'
 import { tmdbRateLimiter } from '@middlewares/rateLimiters'
 import {
   getTrendingMoviesController,
@@ -18,7 +19,7 @@ import {
 
 const router = express.Router()
 
-router.use(tmdbRateLimiter)
+router.use(tmdbRateLimiter, authMiddleware)
 
 // movies
 router.get('/movie/trending', getTrendingMoviesController)

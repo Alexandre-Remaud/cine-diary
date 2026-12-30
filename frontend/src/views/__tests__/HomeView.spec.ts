@@ -31,6 +31,7 @@ const mountHome = async (entries: object[]) => {
     history: createMemoryHistory(),
     routes: [
       { path: '/', component: HomeView },
+      { path: '/:page(login|register)', component: HomeView },
       { path: '/:type/:id', name: 'MediaDetail', component: HomeView },
     ],
   })
@@ -46,11 +47,14 @@ describe('HomeView', () => {
     useAuthStore().user = { id: 1, email: 'test@example.com', nickname: null }
   })
 
-  it('shows the trending movie to guests, without asking for their progress', async () => {
+  it('welcomes guests without any request', async () => {
     useAuthStore().user = null
     const wrapper = await mountHome([])
-    expect(wrapper.get('h1').text()).toBe('Dune')
-    expect(api.get).not.toHaveBeenCalledWith('/progress')
+    expect(wrapper.findAll('a').map((link) => link.attributes('href'))).toEqual([
+      '/register',
+      '/login',
+    ])
+    expect(api.get).not.toHaveBeenCalled()
   })
 
   it('resumes the latest show with an episode to watch, then moves on', async () => {

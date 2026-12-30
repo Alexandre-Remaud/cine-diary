@@ -20,18 +20,17 @@ const linkClasses =
       </RouterLink>
 
       <div class="hidden flex-1 items-center gap-6 font-medium md:flex">
-        <RouterLink to="/movies" :class="linkClasses">Films</RouterLink>
-        <RouterLink to="/tvshow" :class="linkClasses">Séries</RouterLink>
-        <RouterLink v-if="authStore.isAuthenticated" to="/journal" :class="linkClasses">
-          Journal
-        </RouterLink>
-        <RouterLink v-if="authStore.isAuthenticated" to="/a-voir" :class="linkClasses">
-          À voir
-        </RouterLink>
+        <template v-if="authStore.isAuthenticated">
+          <RouterLink to="/movies" :class="linkClasses">Films</RouterLink>
+          <RouterLink to="/tvshow" :class="linkClasses">Séries</RouterLink>
+          <RouterLink to="/journal" :class="linkClasses">Journal</RouterLink>
+          <RouterLink to="/a-voir" :class="linkClasses">À voir</RouterLink>
+        </template>
       </div>
 
       <!-- In the top bar on phones too: the tab bar at the bottom is already full -->
       <RouterLink
+        v-if="authStore.isAuthenticated"
         to="/recherche"
         class="text-muted hover:text-ink aria-[current=page]:text-ink -mr-2 ml-auto flex min-h-11 min-w-11 items-center justify-center gap-2 font-medium transition-colors md:mr-0"
       >

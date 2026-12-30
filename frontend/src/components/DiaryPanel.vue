@@ -10,7 +10,7 @@ import type { DiaryDates as Dates, DiaryTarget } from '@shared/types/diary.d.ts'
 import type { TmdbMedia, TmdbTvSeason } from '@shared/types/tmdb.d.ts'
 import BaseButton from '@/components/BaseButton.vue'
 import DiaryDates from '@/components/DiaryDates.vue'
-import { Eye, LogIn, RotateCcw } from '@lucide/vue'
+import { Eye, RotateCcw } from '@lucide/vue'
 
 const props = defineProps<{
   media: TmdbMedia
@@ -100,10 +100,7 @@ const ratingClasses = (n: number) => [
 
 <template>
   <section class="mt-8 max-w-2xl" :aria-label="label">
-    <BaseButton v-if="!authStore.isAuthenticated" to="/login" variant="ghost" :icon="LogIn">
-      Se connecter pour l’ajouter au journal
-    </BaseButton>
-    <p v-else-if="diaryStore.loading" class="text-muted">Chargement...</p>
+    <p v-if="diaryStore.loading" class="text-muted">Chargement...</p>
     <p v-else-if="diaryStore.error" class="text-danger">{{ diaryStore.error }}</p>
     <BaseButton
       v-else-if="!entry"

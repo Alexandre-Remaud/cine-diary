@@ -8,10 +8,10 @@ const authStore = useAuthStore()
 
 const tabs = computed(() => [
   { to: '/', label: 'Accueil', icon: House },
-  { to: '/movies', label: 'Films', icon: Film },
-  { to: '/tvshow', label: 'Séries', icon: Tv },
   ...(authStore.isAuthenticated
     ? [
+        { to: '/movies', label: 'Films', icon: Film },
+        { to: '/tvshow', label: 'Séries', icon: Tv },
         { to: '/journal', label: 'Journal', icon: BookOpen },
         { to: '/a-voir', label: 'À voir', icon: Bookmark },
         { to: '/profile', label: 'Profil', icon: User },

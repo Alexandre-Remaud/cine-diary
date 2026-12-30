@@ -18,7 +18,10 @@ describe('LoginForm', () => {
 
   it('keeps a refusal in the form, until a field changes', async () => {
     const wrapper = mount(LoginForm, {
-      global: { mocks: { $router: {} }, stubs: { RouterLink: RouterLinkStub } },
+      global: {
+        mocks: { $router: {}, $route: { query: {} } },
+        stubs: { RouterLink: RouterLinkStub },
+      },
     })
     await wrapper.get('input[type="email"]').setValue('test@example.com')
     await wrapper.get('input[type="password"]').setValue('wrong')

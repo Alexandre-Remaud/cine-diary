@@ -9,6 +9,7 @@ import PosterActions from '@/components/PosterActions.vue'
 import ProgressCard from '@/components/ProgressCard.vue'
 import ResumeHero from '@/components/ResumeHero.vue'
 import Rail from '@/components/TmdbRail.vue'
+import WelcomeHero from '@/components/WelcomeHero.vue'
 import { useAuthStore } from '@/stores/authStore'
 import { useDiaryStore } from '@/stores/diaryStore'
 import { useProgressStore } from '@/stores/progressStore'
@@ -27,11 +28,8 @@ const tmdbStore = useTmdbStore()
 const watchlistStore = useWatchlistStore()
 const { homeRails, loading, error } = storeToRefs(tmdbStore)
 
-const isAuthenticated = computed(() => authStore.isAuthenticated)
 // Otherwise the trending movie would show up first, then be replaced
-const isWaiting = computed(
-  () => isAuthenticated.value && !progressStore.loaded && !progressStore.error,
-)
+const isWaiting = computed(() => !progressStore.loaded && !progressStore.error)
 
 const shows = computed(() => {
   const current = progressStore.entries.filter(({ status }) => status !== 'finished')
@@ -54,17 +52,19 @@ const getViewing = (entry: DiaryEntry) =>
   `${getEntryKind(entry)}, ${formatDate(entry.lastWatchedAt!)}`
 
 onMounted(() => {
-  if (isAuthenticated.value) progressStore.load()
+  if (!authStore.isAuthenticated) return
+  progressStore.load()
   tmdbStore.loadHomeRails()
 })
 </script>
 
 <template>
-  <div v-if="isWaiting" class="min-h-[72svh] md:min-h-[78svh]" aria-busy="true"></div>
-  <ResumeHero v-else-if="isAuthenticated && resumed" :entry="resumed" />
-  <MediaHero v-else-if="featured" :media="featured" />
-  <div class="flex flex-col gap-10 py-8 md:gap-14">
-    <template v-if="isAuthenticated">
+  <WelcomeHero v-if="!authStore.isAuthenticated" />
+  <template v-else>
+    <div v-if="isWaiting" class="min-h-[72svh] md:min-h-[78svh]" aria-busy="true"></div>
+    <ResumeHero v-else-if="resumed" :entry="resumed" />
+    <MediaHero v-else-if="featured" :media="featured" />
+    <div class="flex flex-col gap-10 py-8 md:gap-14">
       <BaseRail
         v-if="shows.length"
         v-slot="{ item }"
@@ -97,15 +97,15 @@ onMounted(() => {
       >
         <EntryCard :entry="item" :subtitle="getViewing(item)" />
       </BaseRail>
-    </template>
-    <Rail
-      v-for="rail in homeRails"
-      :key="rail.title"
-      :title="rail.title"
-      :items="rail.items"
-      :loading="loading"
-      :error="error"
-      :icon="rail.icon"
-    />
-  </div>
+      <Rail
+        v-for="rail in homeRails"
+        :key="rail.title"
+        :title="rail.title"
+        :items="rail.items"
+        :loading="loading"
+        :error="error"
+        :icon="rail.icon"
+      />
+    </div>
+  </template>
 </template>

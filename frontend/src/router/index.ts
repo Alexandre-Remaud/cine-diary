@@ -1,5 +1,6 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import { useAuthStore } from '@/stores/authStore'
+import { getLoginRoute } from '@/utils/loginRedirect'
 import type { MediaDetailRoute } from '@shared/types/router'
 
 const routes = [
@@ -58,6 +59,7 @@ const routes = [
     path: '/:type(movie|tv)/:id(\\d+)',
     name: 'MediaDetail',
     component: () => import('@/views/MediaView.vue'),
+    meta: { requiresAuth: true },
     props: (route: MediaDetailRoute) => ({
       id: Number(route.params.id),
       type: route.params.type,
@@ -67,16 +69,19 @@ const routes = [
     path: '/movies',
     name: 'Movies',
     component: () => import('@/views/MoviesView.vue'),
+    meta: { requiresAuth: true },
   },
   {
     path: '/tvshow',
     name: 'TvShow',
     component: () => import('@/views/TvShowView.vue'),
+    meta: { requiresAuth: true },
   },
   {
     path: '/recherche',
     name: 'Search',
     component: () => import('@/views/SearchView.vue'),
+    meta: { requiresAuth: true },
   },
 ]
 
@@ -91,7 +96,7 @@ router.beforeEach(async (to, from, next) => {
   await authStore.initAuth()
   const isAuthenticated = authStore.isAuthenticated
   if (to.meta.guest && isAuthenticated) return next({ name: 'Home' })
-  if (to.meta.requiresAuth && !isAuthenticated) return next({ name: 'Login' })
+  if (to.meta.requiresAuth && !isAuthenticated) return next(getLoginRoute(to.fullPath))
   return next()
 })
 

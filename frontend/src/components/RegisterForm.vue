@@ -3,7 +3,7 @@ import { ref, watch } from 'vue'
 import { storeToRefs } from 'pinia'
 import { useAuthStore } from '@/stores/authStore'
 import { useUiStore } from '@/stores/uiStore'
-import { useRouter } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import {
   validateEmail,
   validateNewPassword,
@@ -14,11 +14,13 @@ import BaseInput from '@/components/BaseInput.vue'
 import FormError from '@/components/FormError.vue'
 import { formErrorMessage } from '@/plugins/axios'
 import { focusInvalidField } from '@/utils/focusInvalidField'
+import { getRedirect } from '@/utils/loginRedirect'
 import NewPasswordInput from '@/components/NewPasswordInput.vue'
 import { Mail, Lock } from '@lucide/vue'
 
 const authStore = useAuthStore()
 const uiStore = useUiStore()
+const route = useRoute()
 const router = useRouter()
 const { isLoading } = storeToRefs(uiStore)
 const email = ref('')
@@ -52,7 +54,7 @@ const handleRegister = async (event: Event) => {
   try {
     await authStore.register(email.value, password.value)
     uiStore.addToast('success', 'Inscription réussie 🎉')
-    router.push('/profile')
+    router.push(getRedirect(route.query) ?? '/profile')
   } catch (e) {
     formError.value = formErrorMessage(e)
   } finally {
@@ -97,7 +99,10 @@ const handleRegister = async (event: Event) => {
   </form>
   <p class="text-muted mt-6">
     Déjà un compte ?
-    <RouterLink to="/login" class="text-ink font-semibold underline underline-offset-4">
+    <RouterLink
+      :to="{ path: '/login', query: $route.query }"
+      class="text-ink font-semibold underline underline-offset-4"
+    >
       Se connecter
     </RouterLink>
   </p>
