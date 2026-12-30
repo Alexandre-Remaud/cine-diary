@@ -1,9 +1,10 @@
 // Decides whether a pull request can be merged without a review.
-// Usage: GH_REPO=owner/repo PR=1 BASE_SHA=... HEAD_SHA=... node needs-review.mjs
+// Usage: GH_REPO=owner/repo BASE_BRANCH=main HEAD_BRANCH=... HEAD_SHA=... node needs-review.mjs
 import { execFileSync } from 'node:child_process'
 import { appendFileSync } from 'node:fs'
 
-const { GH_REPO, PR, BASE_SHA, HEAD_SHA, GITHUB_OUTPUT, GITHUB_STEP_SUMMARY } = process.env
+const { GH_REPO, BASE_BRANCH, HEAD_BRANCH, HEAD_SHA, GITHUB_OUTPUT, GITHUB_STEP_SUMMARY } =
+  process.env
 
 const REQUIRED_CHECKS = ['backend', 'frontend']
 
@@ -20,18 +21,29 @@ const SENSITIVE_PATHS = [
 const gh = (...args) => execFileSync('gh', ['api', ...args], { encoding: 'utf8' })
 const reasons = []
 
+const query = new URLSearchParams({
+  state: 'open',
+  base: BASE_BRANCH,
+  head: `${GH_REPO.split('/')[0]}:${HEAD_BRANCH}`,
+})
+const [pull] = JSON.parse(gh(`repos/${GH_REPO}/pulls?${query}`))
+if (!pull) finish(`No open pull request from ${HEAD_BRANCH} to ${BASE_BRANCH}.`, false)
+if (pull.draft) reasons.push('it is a draft')
+if (pull.head.sha !== HEAD_SHA) reasons.push('it has newer commits than the ones checked')
+
 // Without required checks, `gh pr merge --auto` would merge straight away.
-const rules = JSON.parse(gh(`repos/${GH_REPO}/rules/branches/main`))
+const rules = JSON.parse(gh(`repos/${GH_REPO}/rules/branches/${BASE_BRANCH}`))
 const required = rules
   .filter((rule) => rule.type === 'required_status_checks')
   .flatMap((rule) => rule.parameters.required_status_checks.map((check) => check.context))
 for (const check of REQUIRED_CHECKS) {
-  if (!required.includes(check)) reasons.push(`the \`${check}\` check is not required on main`)
+  if (!required.includes(check))
+    reasons.push(`the \`${check}\` check is not required on ${BASE_BRANCH}`)
 }
 
 const files = gh(
   '--paginate',
-  `repos/${GH_REPO}/pulls/${PR}/files?per_page=100`,
+  `repos/${GH_REPO}/pulls/${pull.number}/files?per_page=100`,
   '--jq',
   '.[] | @json',
 )
@@ -40,7 +52,7 @@ const files = gh(
   .filter(Boolean)
   .map((line) => JSON.parse(line))
 
-const { changed_files: changedFiles } = JSON.parse(gh(`repos/${GH_REPO}/pulls/${PR}`))
+const { changed_files: changedFiles } = JSON.parse(gh(`repos/${GH_REPO}/pulls/${pull.number}`))
 if (files.length !== changedFiles) reasons.push('the list of changed files is incomplete')
 
 for (const file of files) {
@@ -67,7 +79,7 @@ function reviewManifest(path) {
     versions: { ...devDependencies, ...dependencies },
     rest: JSON.stringify(rest),
   })
-  const before = split(read(BASE_SHA))
+  const before = split(read(pull.base.sha))
   const after = split(read(HEAD_SHA))
   const found = []
 
@@ -89,11 +101,12 @@ function breakingPart(version) {
   return match && (match[1] === '0' ? `0.${match[2]}` : match[1])
 }
 
-const safe = reasons.length === 0
-const report = safe
-  ? 'Safe: merged automatically once the checks pass.'
-  : ['Waiting for a review:', '', ...reasons.map((reason) => `- ${reason}`)].join('\n')
+if (reasons.length === 0) finish('Safe: merging.', true)
+finish(['Waiting for a review:', '', ...reasons.map((reason) => `- ${reason}`)].join('\n'), false)
 
-console.log(report)
-if (GITHUB_STEP_SUMMARY) appendFileSync(GITHUB_STEP_SUMMARY, `${report}\n`)
-if (GITHUB_OUTPUT) appendFileSync(GITHUB_OUTPUT, `safe=${safe}\n`)
+function finish(report, safe) {
+  console.log(report)
+  if (GITHUB_STEP_SUMMARY) appendFileSync(GITHUB_STEP_SUMMARY, `${report}\n`)
+  if (GITHUB_OUTPUT) appendFileSync(GITHUB_OUTPUT, `safe=${safe}\npr=${pull?.number ?? ''}\n`)
+  process.exit()
+}

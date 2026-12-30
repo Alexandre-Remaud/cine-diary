@@ -2,6 +2,8 @@ name: CI
 
 on:
   pull_request:
+    # The default types, plus ready_for_review so that leaving draft triggers auto-merge.yml.
+    types: [opened, synchronize, reopened, ready_for_review]
   push:
     branches: [main]
 

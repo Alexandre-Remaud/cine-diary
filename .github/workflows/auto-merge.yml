@@ -1,34 +1,32 @@
 name: Auto-merge
 
-# pull_request_target runs this file and the script from main, so a pull request
-# cannot change the rules that judge it. Never check out or run the pull request's code here.
+# workflow_run runs this file and the script from main, so a pull request cannot
+# change the rules that judge it. Never check out or run the pull request's code here.
+# pull_request_target would do the same, but GitHub blocks it by default on public repositories.
 on:
-  pull_request_target:
-    types: [opened, reopened, synchronize, ready_for_review, edited]
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
 
 permissions:
   contents: write
   pull-requests: write
 
-concurrency:
-  group: auto-merge-${{ github.event.pull_request.number }}
-  cancel-in-progress: true
-
 jobs:
   auto-merge:
     # Pull requests from forks always wait for a review.
     if: >-
-      github.event.pull_request.head.repo.full_name == github.repository
-      && github.event.pull_request.base.ref == github.event.repository.default_branch
-      && !github.event.pull_request.draft
+      github.event.workflow_run.event == 'pull_request'
+      && github.event.workflow_run.conclusion == 'success'
+      && github.event.workflow_run.head_repository.full_name == github.repository
     runs-on: ubuntu-latest
     timeout-minutes: 5
     env:
       GH_TOKEN: ${{ github.token }}
       GH_REPO: ${{ github.repository }}
-      PR: ${{ github.event.pull_request.number }}
-      BASE_SHA: ${{ github.event.pull_request.base.sha }}
-      HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+      BASE_BRANCH: ${{ github.event.repository.default_branch }}
+      HEAD_BRANCH: ${{ github.event.workflow_run.head_branch }}
+      HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -36,12 +34,8 @@ jobs:
           persist-credentials: false
       - id: review
         run: node .github/scripts/needs-review.mjs
-      - name: Merge once the checks pass
+      - name: Merge
         if: steps.review.outputs.safe == 'true'
-        run: gh pr merge "$PR" --auto --squash --match-head-commit "$HEAD_SHA"
-      - name: Leave it for review
-        if: always() && steps.review.outputs.safe != 'true'
-        run: |
-          if [ "$(gh pr view "$PR" --json autoMergeRequest --jq '.autoMergeRequest != null')" = true ]; then
-            gh pr merge "$PR" --disable-auto
-          fi
+        env:
+          PR: ${{ steps.review.outputs.pr }}
+        run: gh pr merge "$PR" --squash --match-head-commit "$HEAD_SHA"
