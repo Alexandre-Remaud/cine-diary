@@ -75,7 +75,12 @@ export const getTopRatedMovies = async (): Promise<TmdbMovie[]> => {
 }
 
 export const getUpcomingMovies = async (): Promise<TmdbMovie[]> => {
-  const { results } = await fetchTmdb<TmdbPage<TmdbMovie>>('/movie/upcoming')
+  // Not /movie/upcoming, which also lists movies already released
+  const tomorrow = new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString().slice(0, 10)
+  const { results } = await fetchTmdb<TmdbPage<TmdbMovie>>('/discover/movie', {
+    'primary_release_date.gte': tomorrow,
+    sort_by: 'popularity.desc',
+  })
   return results
 }
 

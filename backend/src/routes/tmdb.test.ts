@@ -53,6 +53,16 @@ describe('tmdb routes', async () => {
     expect(get).not.toHaveBeenCalled()
   })
 
+  it('lists as upcoming only the movies released after today', async () => {
+    vi.useFakeTimers({ toFake: ['Date'], now: new Date('2026-12-31T12:00:00Z') })
+    await request(app).get('/tmdb/movie/upcoming')
+    vi.useRealTimers()
+
+    expect(get).toHaveBeenCalledWith('/discover/movie', {
+      params: { 'primary_release_date.gte': '2027-01-01', sort_by: 'popularity.desc' },
+    })
+  })
+
   const refuse = (status: number) => {
     const config = { params: { api_key: 'test-key' } } as InternalAxiosRequestConfig
     const response = { status, statusText: '', headers: {}, config, data: {} }

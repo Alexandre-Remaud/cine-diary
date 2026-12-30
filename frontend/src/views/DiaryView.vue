@@ -32,7 +32,7 @@ onMounted(() => diaryStore.load())
   <div class="gutter flex flex-1 flex-col pt-10 pb-8 md:pt-14">
     <h1 class="title text-7xl md:text-9xl">Mon journal</h1>
 
-    <p v-if="loading" class="text-muted mt-8 animate-pulse">Chargement...</p>
+    <p v-if="loading && !entries.length" class="text-muted mt-8 animate-pulse">Chargement...</p>
     <p v-else-if="error" class="text-danger mt-8">{{ error }}</p>
     <p v-else-if="!entries.length" class="text-muted mt-8 max-w-prose text-lg">
       Rien pour l’instant. Ouvrez la fiche d’un film ou d’une série et marquez-le comme vu.

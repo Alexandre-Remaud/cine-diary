@@ -1,5 +1,6 @@
 import { defineStore } from 'pinia'
 import api from '@/plugins/axios'
+import { useAuthStore } from '@/stores/authStore'
 import type { DiaryEntry, DiaryTarget } from '@shared/types/diary.d.ts'
 
 type DiaryInput = Omit<DiaryEntry, 'firstWatchedAt' | 'lastWatchedAt'>
@@ -14,6 +15,7 @@ export const useDiaryStore = defineStore('diary', {
   state: () => ({
     entries: [] as DiaryEntry[],
     loading: false,
+    userId: null as number | null,
     error: null as string | null,
   }),
 
@@ -24,8 +26,11 @@ export const useDiaryStore = defineStore('diary', {
 
   actions: {
     async load() {
-      // Emptied first, so that the diary of a previous session never shows up
-      this.entries = []
+      // Kept from the previous visit, so that the page can restore its scroll position,
+      // but never shown to another user
+      const userId = useAuthStore().user?.id ?? null
+      if (userId !== this.userId) this.entries = []
+      this.userId = userId
       this.loading = true
       this.error = null
       try {
