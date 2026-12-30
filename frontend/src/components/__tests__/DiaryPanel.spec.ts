@@ -127,4 +127,26 @@ describe('DiaryPanel', () => {
     expect(del).toHaveBeenCalledWith('/diary/tv/1396')
     expect(wrapper.text()).toContain('Marquer comme vu')
   })
+
+  it('warns before leaving only while a rating is not saved', async () => {
+    useAuthStore().user = { id: 1, email: 'test@example.com' }
+    useDiaryStore().entries = [entry]
+    const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false)
+    const router = createRouter({
+      history: createMemoryHistory(),
+      routes: [{ path: '/:path(.*)*', component: { template: '<p />' } }],
+    })
+    const wrapper = mount(DiaryPanel, { props: { media }, global: { plugins: [router] } })
+    await router.push('/tv/1396')
+    expect(confirm).not.toHaveBeenCalled()
+
+    await wrapper.get('input[type=radio][value="9"]').setValue()
+    await router.push('/journal')
+    expect(router.currentRoute.value.path).toBe('/tv/1396')
+
+    confirm.mockReturnValue(true)
+    await router.push('/journal')
+    expect(router.currentRoute.value.path).toBe('/journal')
+    wrapper.unmount()
+  })
 })

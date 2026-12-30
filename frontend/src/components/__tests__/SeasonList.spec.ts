@@ -50,9 +50,9 @@ describe('SeasonList', () => {
     expect(wrapper.text()).toContain('20 janvier 2008')
 
     await button.trigger('click')
-    expect(wrapper.text()).not.toContain('Pilote')
+    expect(wrapper.get('#season-1').attributes('style')).toBe('display: none;')
     await button.trigger('click')
-    expect(wrapper.text()).toContain('1. Pilote')
+    expect(wrapper.get('#season-1').attributes('style')).toBeFalsy()
     expect(get).toHaveBeenCalledTimes(1)
   })
 

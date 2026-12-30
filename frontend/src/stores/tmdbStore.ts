@@ -129,7 +129,7 @@ export const useTmdbStore = defineStore('tmdb', {
         ])
       } catch (err) {
         const error = err as AxiosError<{ message?: string }>
-        this.error = error.response?.data?.message || 'Erreur lors du chargement des films'
+        this.error = error.response?.data?.message || 'Erreur lors du chargement des séries'
       } finally {
         this.loading = false
       }
@@ -170,7 +170,7 @@ export const useTmdbStore = defineStore('tmdb', {
         { title: 'Films tendances', items: this.rails.trendingMovies, icon: TrendingUp },
         { title: 'Séries tendances', items: this.rails.trendingTv, icon: TrendingUp },
         { title: 'Films les mieux notés', items: this.rails.topRatedMovies, icon: Star },
-        { title: 'Film à venir', items: this.rails.upcomingMovies, icon: Calendar },
+        { title: 'Films à venir', items: this.rails.upcomingMovies, icon: Calendar },
       ]
     },
 
@@ -186,9 +186,9 @@ export const useTmdbStore = defineStore('tmdb', {
     tvShowRails(): RailConfig[] {
       return [
         { title: 'Séries tendances', items: this.rails.trendingTv, icon: TrendingUp },
-        { title: 'Séries les mieux notés', items: this.rails.topRatedTv, icon: Star },
-        { title: 'Diffusé aujourd"hui', items: this.rails.airingTodayTv, icon: Calendar },
-        { title: 'Diffusé cette semaine', items: this.rails.onTheAirTv, icon: CalendarDays },
+        { title: 'Séries les mieux notées', items: this.rails.topRatedTv, icon: Star },
+        { title: 'Diffusées aujourd’hui', items: this.rails.airingTodayTv, icon: Calendar },
+        { title: 'Diffusées cette semaine', items: this.rails.onTheAirTv, icon: CalendarDays },
         { title: 'Séries populaires', items: this.rails.popularTv, icon: Flame },
       ]
     },

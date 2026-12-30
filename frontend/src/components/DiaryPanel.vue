@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 import type { AxiosError } from 'axios'
+import { useUnsavedWarning } from '@/composables/useUnsavedWarning'
 import { useAuthStore } from '@/stores/authStore'
 import { useDiaryStore } from '@/stores/diaryStore'
 import { useUiStore } from '@/stores/uiStore'
@@ -46,6 +47,14 @@ watch(
     comment.value = savedComment ?? ''
   },
   { immediate: true },
+)
+
+useUnsavedWarning(
+  () =>
+    authStore.isAuthenticated &&
+    !!entry.value &&
+    (rating.value !== entry.value.rating ||
+      comment.value.trim() !== (entry.value.comment ?? '').trim()),
 )
 
 const run = async (action: () => Promise<void>, successMessage: string) => {

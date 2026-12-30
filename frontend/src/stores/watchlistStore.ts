@@ -1,5 +1,6 @@
 import { defineStore } from 'pinia'
 import api from '@/plugins/axios'
+import { useAuthStore } from '@/stores/authStore'
 import type { DiaryMediaType } from '@shared/types/diary.d.ts'
 import type { WatchlistEntry } from '@shared/types/watchlist.d.ts'
 
@@ -7,6 +8,7 @@ export const useWatchlistStore = defineStore('watchlist', {
   state: () => ({
     entries: [] as WatchlistEntry[],
     loading: false,
+    userId: null as number | null,
     error: null as string | null,
   }),
 
@@ -17,8 +19,11 @@ export const useWatchlistStore = defineStore('watchlist', {
 
   actions: {
     async load() {
-      // Emptied first, so that the list of a previous session never shows up
-      this.entries = []
+      // Kept from the previous visit, so that the page can restore its scroll position,
+      // but never shown to another user
+      const userId = useAuthStore().user?.id ?? null
+      if (userId !== this.userId) this.entries = []
+      this.userId = userId
       this.loading = true
       this.error = null
       try {

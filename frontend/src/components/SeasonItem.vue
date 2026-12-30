@@ -18,6 +18,8 @@ const diaryStore = useDiaryStore()
 const tmdbStore = useTmdbStore()
 
 const open = ref(false)
+// Kept once opened: closing a season must not drop its unsaved rating and comment
+const opened = ref(false)
 const loading = ref(false)
 const failed = ref(false)
 const episodes = ref<TmdbEpisode[] | null>(null)
@@ -34,6 +36,7 @@ const panelId = computed(() => `season-${props.season.season_number}`)
 
 const toggle = async () => {
   open.value = !open.value
+  opened.value = true
   if (!open.value || episodes.value || loading.value) return
   loading.value = true
   failed.value = false
@@ -86,7 +89,7 @@ const formatAirDate = (date: string) => formatDate(`${date}T00:00`)
         />
       </button>
     </h3>
-    <div v-if="open" :id="panelId" class="pb-10">
+    <div v-if="opened" v-show="open" :id="panelId" class="pb-10">
       <p v-if="season.overview" class="max-w-[65ch]">{{ season.overview }}</p>
       <DiaryPanel :media="show" :season="season" />
       <p v-if="loading" class="text-muted mt-8 animate-pulse">Chargement des épisodes...</p>
