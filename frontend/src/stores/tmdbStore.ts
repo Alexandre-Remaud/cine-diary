@@ -11,7 +11,7 @@ import {
   CalendarDays,
   Popcorn,
   Flame,
-  Sparkles
+  Sparkles,
 } from 'lucide-vue-next'
 export const useTmdbStore = defineStore('tmdb', {
   state: () => ({
@@ -25,7 +25,7 @@ export const useTmdbStore = defineStore('tmdb', {
       onTheAirTv: [],
       popularTv: [],
       topRatedTv: [],
-      recommendations: []
+      recommendations: [],
     } as TmdbRails,
     loading: false,
     error: null as string | null,
@@ -143,7 +143,7 @@ export const useTmdbStore = defineStore('tmdb', {
       try {
         const [detailRes] = await Promise.all([
           api.get<TmdbMedia>(`/tmdb/${type}/${id}`),
-          this._fetchRecommendations(id, type)
+          this._fetchRecommendations(id, type),
         ])
         this.currentMedia = detailRes.data
       } catch (err) {
@@ -158,36 +158,36 @@ export const useTmdbStore = defineStore('tmdb', {
   getters: {
     homeRails(): RailConfig[] {
       return [
-        {title: 'Films tendances', items: this.rails.trendingMovies, icon: TrendingUp},
-        {title: 'Séries tendances', items: this.rails.trendingTv, icon: TrendingUp},
-        {title: 'Films les mieux notés', items: this.rails.topRatedMovies, icon: Star},
-        {title: 'Film à venir', items: this.rails.upcomingMovies, icon: Calendar},
+        { title: 'Films tendances', items: this.rails.trendingMovies, icon: TrendingUp },
+        { title: 'Séries tendances', items: this.rails.trendingTv, icon: TrendingUp },
+        { title: 'Films les mieux notés', items: this.rails.topRatedMovies, icon: Star },
+        { title: 'Film à venir', items: this.rails.upcomingMovies, icon: Calendar },
       ]
     },
 
     movieRails(): RailConfig[] {
       return [
-        {title: 'Films tendances', items: this.rails.trendingMovies, icon: TrendingUp},
-        {title: 'Films les mieux notés', items: this.rails.topRatedMovies, icon: Star},
-        {title: 'Films à venir', items: this.rails.upcomingMovies, icon: Clock},
-        {title: 'Films au cinéma', items: this.rails.nowPlayingMovies, icon: Popcorn},
+        { title: 'Films tendances', items: this.rails.trendingMovies, icon: TrendingUp },
+        { title: 'Films les mieux notés', items: this.rails.topRatedMovies, icon: Star },
+        { title: 'Films à venir', items: this.rails.upcomingMovies, icon: Clock },
+        { title: 'Films au cinéma', items: this.rails.nowPlayingMovies, icon: Popcorn },
       ]
     },
 
     tvShowRails(): RailConfig[] {
       return [
-        {title: 'Séries tendances', items: this.rails.trendingTv, icon: TrendingUp},
-        {title: 'Séries les mieux notés', items: this.rails.topRatedTv, icon: Star},
-        {title: 'Diffusé aujourd"hui', items: this.rails.airingTodayTv, icon: Calendar},
-        {title: 'Diffusé cette semaine', items: this.rails.onTheAirTv, icon: CalendarDays},
-        {title: 'Séries populaires', items: this.rails.popularTv, icon: Flame},
+        { title: 'Séries tendances', items: this.rails.trendingTv, icon: TrendingUp },
+        { title: 'Séries les mieux notés', items: this.rails.topRatedTv, icon: Star },
+        { title: 'Diffusé aujourd"hui', items: this.rails.airingTodayTv, icon: Calendar },
+        { title: 'Diffusé cette semaine', items: this.rails.onTheAirTv, icon: CalendarDays },
+        { title: 'Séries populaires', items: this.rails.popularTv, icon: Flame },
       ]
     },
 
     recommendationsRail(): RailConfig[] {
       return this.rails.recommendations.length > 0
-      ? [{ title: 'Recommandations', items: this.rails.recommendations, icon: Sparkles }]
-      : []
-    }
-  }
+        ? [{ title: 'Recommandations', items: this.rails.recommendations, icon: Sparkles }]
+        : []
+    },
+  },
 })

@@ -12,7 +12,7 @@ import {
   getDetailsController,
   getSimilarController,
   getRecommendationsController,
-  getSeasonDetailsController
+  getSeasonDetailsController,
 } from '@controllers/tmdbController'
 
 const router = express.Router()

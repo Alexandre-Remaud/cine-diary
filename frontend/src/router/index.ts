@@ -42,19 +42,19 @@ const routes = [
     component: () => import('@/views/MediaView.vue'),
     props: (route: MediaDetailRoute) => ({
       id: Number(route.params.id),
-      type: route.params.type
-    })
+      type: route.params.type,
+    }),
   },
   {
     path: '/movies',
     name: 'Movies',
-    component: () => import('@/views/MoviesView.vue')
+    component: () => import('@/views/MoviesView.vue'),
   },
   {
     path: '/tvshow',
     name: 'TvShow',
-    component: () => import('@/views/TvShowView.vue')
-  }
+    component: () => import('@/views/TvShowView.vue'),
+  },
 ]
 
 const router = createRouter({

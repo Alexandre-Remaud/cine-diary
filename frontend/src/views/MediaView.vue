@@ -23,7 +23,7 @@ onMounted(async () => {
   </div>
   <div class="w-full space-y-8 py-8" v-if="recommendationsRail.length">
     <Rail
-      v-for="(rail) in recommendationsRail"
+      v-for="rail in recommendationsRail"
       :key="rail.title"
       :title="rail.title"
       :items="rail.items"
