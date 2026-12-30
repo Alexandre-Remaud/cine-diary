@@ -69,6 +69,19 @@
   text-wrap: balance;
 }
 
+/* Text fields: one outline, drawn over the border so that nothing moves */
+@utility field {
+  @apply border-line hover:border-muted border transition-colors;
+
+  &:focus-visible {
+    @apply border-accent outline-accent outline-2 -outline-offset-2;
+  }
+
+  &[aria-invalid='true'] {
+    @apply border-danger outline-danger;
+  }
+}
+
 @utility no-scrollbar {
   scrollbar-width: none;
 

@@ -112,7 +112,7 @@ onMounted(() => diaryStore.load())
             maxlength="200"
             placeholder="Chercher un titre"
             aria-label="Chercher un titre dans le journal"
-            class="bg-surface border-line hover:border-muted placeholder:text-muted/70 min-h-11 w-full rounded-full border pr-4 pl-11 transition-colors"
+            class="field bg-surface placeholder:text-muted/70 min-h-11 w-full rounded-full pr-4 pl-11"
           />
         </div>
         <select v-model="type" aria-label="Type" :class="selectClasses">

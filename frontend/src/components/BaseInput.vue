@@ -39,9 +39,7 @@ watch(internalValue, (val) => {
 })
 
 const baseClasses =
-  'bg-surface placeholder:text-muted/70 block min-h-12 w-full rounded-lg border px-4 transition-colors disabled:cursor-not-allowed disabled:opacity-50'
-const errorClasses = 'border-danger'
-const normalClasses = 'border-line hover:border-muted'
+  'bg-surface placeholder:text-muted/70 block min-h-12 field w-full rounded-lg px-4 disabled:cursor-not-allowed disabled:opacity-50'
 
 const slots = useSlots()
 const describedBy = computed(
@@ -51,11 +49,7 @@ const describedBy = computed(
       .join(' ') || undefined,
 )
 
-const classes = computed(() => [
-  baseClasses,
-  props.icon ? 'pl-12' : '',
-  props.error || props.invalid ? errorClasses : normalClasses,
-])
+const classes = computed(() => [baseClasses, props.icon ? 'pl-12' : ''])
 </script>
 
 <template>
