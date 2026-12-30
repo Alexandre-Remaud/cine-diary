@@ -11,7 +11,7 @@ defineProps<{
   panelClass?: string
 }>()
 
-const emit = defineEmits<{ (e: 'open'): void }>()
+const emit = defineEmits<{ (e: 'open'): void; (e: 'close'): void }>()
 
 const panelId = useId()
 const route = useRoute()
@@ -19,11 +19,7 @@ const open = ref(false)
 const root = ref<HTMLElement | null>(null)
 const button = ref<HTMLButtonElement | null>(null)
 
-const toggle = () => {
-  open.value = !open.value
-  if (open.value) emit('open')
-}
-const onEscape = () => {
+const close = () => {
   if (!open.value) return
   open.value = false
   button.value?.focus()
@@ -32,6 +28,8 @@ const closeFromOutside = ({ target }: Event) => {
   if (!root.value?.contains(target as Node)) open.value = false
 }
 
+// However it is closed
+watch(open, () => (open.value ? emit('open') : emit('close')))
 watch(
   () => route.fullPath,
   () => (open.value = false),
@@ -48,7 +46,7 @@ onBeforeUnmount(() => {
 
 <template>
   <!-- Not positioned: the panel follows the edges of the header around it, right under the button -->
-  <div ref="root" @keydown.esc="onEscape">
+  <div ref="root" @keydown.esc="close">
     <button
       ref="button"
       type="button"
@@ -56,7 +54,7 @@ onBeforeUnmount(() => {
       :class="active ? 'text-accent ring-accent' : 'ring-line'"
       :aria-expanded="open"
       :aria-controls="panelId"
-      @click="toggle"
+      @click="open = !open"
     >
       <span
         ><span class="sr-only">{{ label }}&nbsp;: </span>{{ text }}</span
@@ -70,7 +68,7 @@ onBeforeUnmount(() => {
       class="bg-surface ring-line absolute right-(--gutter) z-30 mt-3 max-md:left-(--gutter) rounded-xl p-2 shadow-2xl ring-1 md:p-4"
       :class="panelClass"
     >
-      <slot />
+      <slot :close="close" />
     </div>
   </div>
 </template>

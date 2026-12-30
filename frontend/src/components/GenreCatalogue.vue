@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, watch } from 'vue'
+import { computed, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { storeToRefs } from 'pinia'
 import BaseButton from '@/components/BaseButton.vue'
@@ -15,8 +15,6 @@ const SORTS: { value: GenreSort; label: string; query?: string }[] = [
   { value: 'popular', label: 'Populaires' },
   { value: 'top', label: 'Les mieux notés', query: 'notes' },
 ]
-
-const ORIGIN_PAUSE_MS = 600
 
 const props = defineProps<{
   title: string
@@ -34,10 +32,7 @@ const { results, page, loading, error, hasMore } = storeToRefs(genreStore)
 const genre = computed(() => GENRES[props.type].find(({ id }) => String(id) === route.query.genre))
 const sort = computed(() => SORTS.find(({ query }) => query === route.query.tri) ?? SORTS[0]!)
 
-let originTimer: ReturnType<typeof setTimeout> | undefined
-
 const load = () => {
-  clearTimeout(originTimer)
   if (!genre.value) return props.loadRails()
   genreStore.open({
     type: props.type,
@@ -47,16 +42,7 @@ const load = () => {
   })
 }
 
-watch([genre, sort], load, { immediate: true })
-// Several origins can be ticked in a row: a single load for all of them
-watch(
-  () => originStore.param,
-  () => {
-    clearTimeout(originTimer)
-    originTimer = setTimeout(load, ORIGIN_PAUSE_MS)
-  },
-)
-onBeforeUnmount(() => clearTimeout(originTimer))
+watch([genre, sort, () => originStore.param], load, { immediate: true })
 </script>
 
 <template>

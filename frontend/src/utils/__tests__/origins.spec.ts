@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest'
-import { COUNTRIES, ORIGIN_GROUPS, searchCountries } from '../origins'
+import {
+  COUNTRIES,
+  getCountryCodes,
+  ORIGIN_GROUPS,
+  searchCountries,
+  toggleOrigin,
+} from '../origins'
 
 const search = (text: string) => searchCountries(text).map(({ name }) => name)
 
@@ -18,6 +24,17 @@ describe('origins', () => {
   it('lists first the countries that start with the text', () => {
     expect(search('gui')[0]).toMatch(/^Gui/)
     expect(search('zzz')).toEqual([])
+  })
+
+  it('combines groups and countries', () => {
+    const origins = ['anglophone', 'KR', 'FR'].reduce(toggleOrigin, [] as string[])
+    expect(getCountryCodes(origins).join()).toBe('AU,CA,FR,GB,IE,KR,NZ,US')
+    expect(toggleOrigin(origins, 'KR')).toEqual(['anglophone', 'FR'])
+  })
+
+  it('lets the last choice win between a group and one of its countries', () => {
+    expect(toggleOrigin(['europe', 'asia'], 'FR')).toEqual(['asia', 'FR'])
+    expect(toggleOrigin(['asia', 'FR'], 'europe')).toEqual(['asia', 'europe'])
   })
 
   it('knows every country of the groups, once', () => {

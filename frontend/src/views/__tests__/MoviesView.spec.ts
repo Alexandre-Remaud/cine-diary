@@ -115,14 +115,21 @@ describe('MoviesView', () => {
     get.mockResolvedValue(answer([movie(597, 'Titanic')]))
     const { wrapper } = await mountView('/movies?genre=878')
     get.mockClear()
-    vi.useFakeTimers()
+    const button = wrapper.findAll('[aria-expanded]')[1]!
+    await button.trigger('click')
     const [anglophone, europe] = wrapper.findAll('input[type=checkbox]')
 
     await europe!.trigger('change')
     await anglophone!.trigger('change')
-    vi.runAllTimers()
-    vi.useRealTimers()
     await flushPromises()
+    expect(get).not.toHaveBeenCalled()
+
+    await wrapper
+      .findAll('button')
+      .find((button) => button.text() === 'Appliquer')!
+      .trigger('click')
+    await flushPromises()
+    expect(button.attributes('aria-expanded')).toBe('false')
     expect(get).toHaveBeenCalledExactlyOnceWith('/tmdb/discover/movie', {
       params: {
         genre: 878,
@@ -142,10 +149,30 @@ describe('MoviesView', () => {
       expect.stringMatching('/tmdb/movie/trending\\?origin=AL,AT,AU'),
     )
 
+    await next.wrapper.findAll('[aria-expanded]')[1]!.trigger('click')
     await next.wrapper
       .findAll('button')
       .find((button) => button.text() === 'Tous les pays')!
       .trigger('click')
-    await vi.waitFor(() => expect(get).toHaveBeenLastCalledWith('/tmdb/movie/now-playing'))
+    document.dispatchEvent(new Event('pointerdown'))
+    await flushPromises()
+    expect(get).toHaveBeenLastCalledWith('/tmdb/movie/now-playing')
+  })
+
+  it('loads nothing when the origin menu closes on the same choice', async () => {
+    get.mockResolvedValue({ data: [] })
+    const { wrapper } = await mountView('/movies')
+    get.mockClear()
+    const [anglophone] = wrapper.findAll('input[type=checkbox]')
+
+    await wrapper.findAll('[aria-expanded]')[1]!.trigger('click')
+    await anglophone!.trigger('change')
+    expect(wrapper.text()).toContain('Appliquer')
+    await anglophone!.trigger('change')
+    expect(wrapper.text()).not.toContain('Appliquer')
+    document.dispatchEvent(new Event('pointerdown'))
+    await flushPromises()
+
+    expect(get).not.toHaveBeenCalled()
   })
 })
