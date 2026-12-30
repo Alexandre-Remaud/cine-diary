@@ -9,6 +9,7 @@ import cookieParser from 'cookie-parser'
 import tmdb from '@routes/tmdb'
 import diary from '@routes/diary'
 import watchlist from '@routes/watchlist'
+import { migrateDiary } from '@services/diaryService'
 
 const app = express()
 const PORT = process.env.PORT || 5000
@@ -29,14 +30,15 @@ mongoose
   .connect(process.env.MONGODB_URI as string, {
     dbName: process.env.MONGO_DB_NAME || 'cinediary',
   })
-  .then(() => {
+  .then(async () => {
     console.log('Connected to MongoDB')
+    await migrateDiary()
     app.listen(PORT, () => {
       console.log(`Server running on port ${PORT}`)
     })
   })
   .catch((err) => {
-    console.error('MongoDB connection error:', err)
+    console.error('Startup error:', err)
   })
 
 export default app

@@ -1,7 +1,13 @@
 import { defineStore } from 'pinia'
 import api from '@/plugins/axios'
 import type { AxiosError } from 'axios'
-import type { TmdbMovie, TmdbTvShow, TmdbMedia } from '@shared/types/tmdb.d.ts'
+import type {
+  TmdbEpisode,
+  TmdbMovie,
+  TmdbTvSeason,
+  TmdbTvShow,
+  TmdbMedia,
+} from '@shared/types/tmdb.d.ts'
 import type { TmdbRails, RailConfig } from '@/types/Tmdb.ts'
 import {
   TrendingUp,
@@ -152,6 +158,11 @@ export const useTmdbStore = defineStore('tmdb', {
       } finally {
         this.loadingDetail = false
       }
+    },
+
+    async fetchEpisodes(showId: number, seasonNumber: number): Promise<TmdbEpisode[]> {
+      const res = await api.get<TmdbTvSeason>(`/tmdb/tv/${showId}/season/${seasonNumber}`)
+      return res.data.episodes ?? []
     },
   },
 

@@ -5,32 +5,45 @@ import { useAuthStore } from '@/stores/authStore'
 import { useDiaryStore } from '@/stores/diaryStore'
 import { useUiStore } from '@/stores/uiStore'
 import { formatDate } from '@/utils/date'
-import { getTitle, isMovie } from '@/utils/media'
-import type { TmdbMedia } from '@shared/types/tmdb.d.ts'
+import { getSeasonLabel, getTitle, isMovie } from '@/utils/media'
+import type { DiaryTarget } from '@shared/types/diary.d.ts'
+import type { TmdbMedia, TmdbTvSeason } from '@shared/types/tmdb.d.ts'
 import BaseButton from '@/components/BaseButton.vue'
-import { Eye, LogIn } from 'lucide-vue-next'
+import { Eye, LogIn, RotateCcw } from 'lucide-vue-next'
 
 const props = defineProps<{
   media: TmdbMedia
+  season?: TmdbTvSeason
 }>()
 
 const authStore = useAuthStore()
 const diaryStore = useDiaryStore()
 const uiStore = useUiStore()
 
-const mediaType = computed(() => (isMovie(props.media) ? 'movie' : 'tv'))
-const title = computed(() => getTitle(props.media))
-const entry = computed(() => diaryStore.findEntry(mediaType.value, props.media.id))
+const target = computed<DiaryTarget>(() => ({
+  mediaType: isMovie(props.media) ? 'movie' : 'tv',
+  tmdbId: props.media.id,
+  seasonNumber: props.season?.season_number ?? null,
+}))
+const entry = computed(() => diaryStore.findEntry(target.value))
+const wasRewatched = computed(
+  () => !!entry.value && entry.value.firstWatchedAt !== entry.value.lastWatchedAt,
+)
+const label = computed(() =>
+  props.season ? `Journal, ${getSeasonLabel(props.season.season_number)}` : 'Journal',
+)
+const seen = computed(() => (props.season ? 'vue' : 'vu'))
 
 const rating = ref<number | null>(null)
 const comment = ref('')
 const saving = ref(false)
 
+// Not the entry itself: a rewatch replaces it, which would drop the unsaved changes of the form
 watch(
-  entry,
-  (value) => {
-    rating.value = value?.rating ?? null
-    comment.value = value?.comment ?? ''
+  [() => entry.value?.rating, () => entry.value?.comment],
+  ([savedRating, savedComment]) => {
+    rating.value = savedRating ?? null
+    comment.value = savedComment ?? ''
   },
   { immediate: true },
 )
@@ -52,21 +65,26 @@ const save = (successMessage: string) =>
   run(
     () =>
       diaryStore.save({
-        mediaType: mediaType.value,
-        tmdbId: props.media.id,
-        title: title.value,
-        posterPath: props.media.poster_path,
+        ...target.value,
+        title: getTitle(props.media),
+        posterPath: props.season?.poster_path ?? props.media.poster_path,
         rating: rating.value,
         comment: comment.value,
       }),
     successMessage,
   )
 
+const rewatch = () => {
+  if (!window.confirm('Remplacer la date du dernier visionnage par celle d’aujourd’hui ?')) return
+  return run(() => diaryStore.rewatch(target.value), 'Dernier visionnage mis à jour')
+}
+
 const remove = () => {
-  if (!window.confirm('Retirer ce titre du journal ? La note et le commentaire seront perdus.')) {
+  const name = props.season ? 'cette saison' : 'ce titre'
+  if (!window.confirm(`Retirer ${name} du journal ? La note et le commentaire seront perdus.`)) {
     return
   }
-  return run(() => diaryStore.remove(mediaType.value, props.media.id), 'Retiré du journal')
+  return run(() => diaryStore.remove(target.value), 'Retiré du journal')
 }
 
 const ratingClasses = (n: number) => [
@@ -76,7 +94,7 @@ const ratingClasses = (n: number) => [
 </script>
 
 <template>
-  <section class="mt-8 max-w-2xl" aria-label="Journal">
+  <section class="mt-8 max-w-2xl" :aria-label="label">
     <BaseButton v-if="!authStore.isAuthenticated" to="/login" variant="ghost" :icon="LogIn">
       Se connecter pour l’ajouter au journal
     </BaseButton>
@@ -89,16 +107,23 @@ const ratingClasses = (n: number) => [
       :loading="saving"
       @click="save('Ajouté au journal')"
     >
-      Marquer comme vu
+      Marquer comme {{ seen }}
     </BaseButton>
     <form
       v-else
       class="bg-surface flex flex-col gap-6 rounded-xl p-5 md:p-7"
       @submit.prevent="save('Journal mis à jour')"
     >
-      <p class="title flex items-center gap-2.5 text-3xl">
-        <Eye class="text-accent size-6" /> Vu le {{ formatDate(entry.watchedAt) }}
-      </p>
+      <div>
+        <p class="title flex items-center gap-2.5 text-3xl">
+          <Eye class="text-accent size-6 shrink-0" />
+          {{ wasRewatched ? `Re${seen}` : seen === 'vu' ? 'Vu' : 'Vue' }} le
+          {{ formatDate(entry.lastWatchedAt) }}
+        </p>
+        <p v-if="wasRewatched" class="text-muted mt-2">
+          Premier visionnage le {{ formatDate(entry.firstWatchedAt) }}
+        </p>
+      </div>
       <fieldset>
         <legend class="font-semibold">Note (optionnelle)</legend>
         <div class="mt-2 grid grid-cols-5 gap-1.5 sm:grid-cols-10">
@@ -131,6 +156,9 @@ const ratingClasses = (n: number) => [
       </label>
       <div class="flex flex-wrap gap-2">
         <BaseButton type="submit" :loading="saving">Enregistrer</BaseButton>
+        <BaseButton variant="secondary" :icon="RotateCcw" :disabled="saving" @click="rewatch">
+          Je l’ai re{{ seen }}
+        </BaseButton>
         <BaseButton variant="text" :disabled="saving" @click="remove"
           >Retirer du journal</BaseButton
         >

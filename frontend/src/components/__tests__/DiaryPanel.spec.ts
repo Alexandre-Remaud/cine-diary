@@ -5,27 +5,32 @@ import { createMemoryHistory, createRouter } from 'vue-router'
 import DiaryPanel from '../DiaryPanel.vue'
 import api from '@/plugins/axios'
 import { useAuthStore } from '@/stores/authStore'
+import { useDiaryStore } from '@/stores/diaryStore'
 import type { DiaryEntry } from '@shared/types/diary.d.ts'
-import type { TmdbTvShow } from '@shared/types/tmdb.d.ts'
+import type { TmdbTvSeason, TmdbTvShow } from '@shared/types/tmdb.d.ts'
 
 const media = { id: 1396, name: 'Breaking Bad', poster_path: '/abc.jpg' } as TmdbTvShow
 
 const entry: DiaryEntry = {
   mediaType: 'tv',
   tmdbId: 1396,
+  seasonNumber: null,
   title: 'Breaking Bad',
   posterPath: '/abc.jpg',
-  watchedAt: '2026-12-30T12:00:00.000Z',
+  firstWatchedAt: '2026-12-30T12:00:00.000Z',
+  lastWatchedAt: '2026-12-30T12:00:00.000Z',
   rating: null,
   comment: null,
 }
 
-const mountPanel = () => {
+const season = { season_number: 2, poster_path: '/s2.jpg' } as TmdbTvSeason
+
+const mountPanel = (props: { season?: TmdbTvSeason } = {}) => {
   const router = createRouter({
     history: createMemoryHistory(),
     routes: [{ path: '/:path(.*)*', component: { template: '<p />' } }],
   })
-  return mount(DiaryPanel, { props: { media }, global: { plugins: [router] } })
+  return mount(DiaryPanel, { props: { media, ...props }, global: { plugins: [router] } })
 }
 
 describe('DiaryPanel', () => {
@@ -62,6 +67,45 @@ describe('DiaryPanel', () => {
 
     expect(put.mock.lastCall?.[1]).toMatchObject({ rating: 9, comment: 'Superbe' })
     expect(wrapper.get('textarea').element.value).toBe('Superbe')
+  })
+
+  it('keeps a season apart from its show', async () => {
+    useAuthStore().token = 'token'
+    useDiaryStore().entries = [entry]
+    const put = vi.spyOn(api, 'put').mockResolvedValueOnce({ data: { ...entry, seasonNumber: 2 } })
+    const wrapper = mountPanel({ season })
+
+    expect(wrapper.text()).toContain('Marquer comme vue')
+    await wrapper.get('button').trigger('click')
+    await flushPromises()
+
+    expect(put).toHaveBeenCalledWith(
+      '/diary/tv/1396/season/2',
+      expect.objectContaining({ title: 'Breaking Bad', posterPath: '/s2.jpg' }),
+    )
+    expect(useDiaryStore().entries).toHaveLength(2)
+  })
+
+  it('moves the last viewing on a rewatch without losing the unsaved comment', async () => {
+    useAuthStore().token = 'token'
+    useDiaryStore().entries = [entry]
+    const post = vi
+      .spyOn(api, 'post')
+      .mockResolvedValue({ data: { ...entry, lastWatchedAt: '2027-02-03T12:00:00.000Z' } })
+    vi.spyOn(window, 'confirm').mockReturnValue(true)
+    const wrapper = mountPanel()
+
+    await wrapper.get('textarea').setValue('Encore mieux')
+    await wrapper
+      .findAll('button')
+      .find((b) => b.text() === 'Je l’ai revu')!
+      .trigger('click')
+    await flushPromises()
+
+    expect(post).toHaveBeenCalledWith('/diary/tv/1396/rewatch')
+    expect(wrapper.text()).toContain('Revu le 3 février 2027')
+    expect(wrapper.text()).toContain('Premier visionnage le 30 décembre 2026')
+    expect(wrapper.get('textarea').element.value).toBe('Encore mieux')
   })
 
   it('removes the entry only once confirmed', async () => {

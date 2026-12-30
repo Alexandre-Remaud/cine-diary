@@ -21,7 +21,14 @@ const watchlistStore = useWatchlistStore()
 
 const mediaType = computed(() => (isMovie(props.media) ? 'movie' : 'tv'))
 const isListed = computed(() => watchlistStore.includes(mediaType.value, props.media.id))
-const isWatched = computed(() => !!diaryStore.findEntry(mediaType.value, props.media.id))
+const isWatched = computed(
+  () =>
+    !!diaryStore.findEntry({
+      mediaType: mediaType.value,
+      tmdbId: props.media.id,
+      seasonNumber: null,
+    }),
+)
 const isReady = computed(
   () =>
     authStore.isAuthenticated &&

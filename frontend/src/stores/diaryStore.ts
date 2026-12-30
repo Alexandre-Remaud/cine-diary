@@ -1,9 +1,14 @@
 import { defineStore } from 'pinia'
 import api from '@/plugins/axios'
-import type { DiaryEntry, DiaryMediaType } from '@shared/types/diary.d.ts'
+import type { DiaryEntry, DiaryTarget } from '@shared/types/diary.d.ts'
 
-const isSameMedia = (entry: DiaryEntry, mediaType: DiaryMediaType, tmdbId: number) =>
-  entry.mediaType === mediaType && entry.tmdbId === tmdbId
+type DiaryInput = Omit<DiaryEntry, 'firstWatchedAt' | 'lastWatchedAt'>
+
+const isSameTarget = (a: DiaryTarget, b: DiaryTarget) =>
+  a.mediaType === b.mediaType && a.tmdbId === b.tmdbId && a.seasonNumber === b.seasonNumber
+
+const getUrl = ({ mediaType, tmdbId, seasonNumber }: DiaryTarget) =>
+  `/diary/${mediaType}/${tmdbId}` + (seasonNumber === null ? '' : `/season/${seasonNumber}`)
 
 export const useDiaryStore = defineStore('diary', {
   state: () => ({
@@ -13,8 +18,8 @@ export const useDiaryStore = defineStore('diary', {
   }),
 
   getters: {
-    findEntry: (state) => (mediaType: DiaryMediaType, tmdbId: number) =>
-      state.entries.find((entry) => isSameMedia(entry, mediaType, tmdbId)),
+    findEntry: (state) => (target: DiaryTarget) =>
+      state.entries.find((entry) => isSameTarget(entry, target)),
   },
 
   actions: {
@@ -33,16 +38,23 @@ export const useDiaryStore = defineStore('diary', {
       }
     },
 
-    async save({ mediaType, tmdbId, ...body }: Omit<DiaryEntry, 'watchedAt'>) {
-      const res = await api.put<DiaryEntry>(`/diary/${mediaType}/${tmdbId}`, body)
-      const index = this.entries.findIndex((entry) => isSameMedia(entry, mediaType, tmdbId))
+    async save(input: DiaryInput) {
+      const { title, posterPath, rating, comment } = input
+      const body = { title, posterPath, rating, comment }
+      const res = await api.put<DiaryEntry>(getUrl(input), body)
+      const index = this.entries.findIndex((entry) => isSameTarget(entry, input))
       if (index === -1) this.entries.unshift(res.data)
       else this.entries[index] = res.data
     },
 
-    async remove(mediaType: DiaryMediaType, tmdbId: number) {
-      await api.delete(`/diary/${mediaType}/${tmdbId}`)
-      this.entries = this.entries.filter((entry) => !isSameMedia(entry, mediaType, tmdbId))
+    async rewatch(target: DiaryTarget) {
+      const res = await api.post<DiaryEntry>(`${getUrl(target)}/rewatch`)
+      this.entries = this.entries.map((entry) => (isSameTarget(entry, target) ? res.data : entry))
+    },
+
+    async remove(target: DiaryTarget) {
+      await api.delete(getUrl(target))
+      this.entries = this.entries.filter((entry) => !isSameTarget(entry, target))
     },
   },
 })
