@@ -39,9 +39,8 @@ const handleForm = async () => {
     uiStore.addToast('success', 'Connexion réussie 🎉')
     router.push('/')
   } catch (e) {
-    const error = e as AxiosError<{ message?: string }>
-    const msg = error.response?.data?.message || 'Erreur lors de la connexion'
-    uiStore.addToast('error', msg)
+    // The axios plugin already shows a toast when the server answered
+    if (!(e as AxiosError).response) uiStore.addToast('error', 'Erreur lors de la connexion')
   } finally {
     uiStore.stopLoading()
   }

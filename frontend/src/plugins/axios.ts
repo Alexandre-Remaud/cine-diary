@@ -3,21 +3,25 @@ import { useAuthStore } from '@/stores/authStore'
 import { useUiStore } from '@/stores/uiStore'
 import router from '@/router'
 
-const api = axios.create({
-  baseURL: import.meta.env.VITE_API_URL || 'http://localhost:5000/api',
-  withCredentials: true,
-})
+const baseURL = import.meta.env.VITE_API_URL || 'http://localhost:5000/api'
 
-let isRefreshing = false
-let refreshSubscribers: ((token: string) => void)[] = []
+const api = axios.create({ baseURL, withCredentials: true })
 
-function onRefreshed(token: string) {
-  refreshSubscribers.forEach((callback) => callback(token))
-  refreshSubscribers = []
-}
+let pendingRefresh: Promise<string> | null = null
 
-function addSubscriber(callback: (token: string) => void) {
-  refreshSubscribers.push(callback)
+// Uses plain axios: through `api`, a refused refresh would trigger another refresh
+async function refreshToken(): Promise<string> {
+  const authStore = useAuthStore()
+  try {
+    const res = await axios.post(`${baseURL}/auth/refresh`, {}, { withCredentials: true })
+    const token: string = res.data.accessToken
+    authStore.token = token
+    return token
+  } catch (error) {
+    authStore.clearSession()
+    useUiStore().addToast('error', 'Session expirée, veuillez vous reconnecter')
+    throw error
+  }
 }
 
 api.interceptors.request.use((config) => {
@@ -31,39 +35,21 @@ api.interceptors.request.use((config) => {
 api.interceptors.response.use(
   (response) => response,
   async (error) => {
-    const authStore = useAuthStore()
     const uiStore = useUiStore()
     const originalRequest = error.config
 
-    if (error.response?.status === 401 && !originalRequest._retry) {
-      if (isRefreshing) {
-        return new Promise((resolve) => {
-          addSubscriber((token: string) => {
-            originalRequest.headers.Authorization = `Bearer ${token}`
-            resolve(api(originalRequest))
-          })
-        })
-      }
-
+    if (
+      error.response?.status === 401 &&
+      !originalRequest._retry &&
+      originalRequest.url !== '/auth/login'
+    ) {
       originalRequest._retry = true
-      isRefreshing = true
-
-      try {
-        const res = await api.post('/auth/refresh', {})
-        const newToken = res.data.accessToken
-        authStore.token = newToken
-
-        onRefreshed(newToken)
-
-        originalRequest.headers.Authorization = `Bearer ${newToken}`
-        return api(originalRequest)
-      } catch (refreshError) {
-        uiStore.addToast('error', 'Session expirée, veuillez vous reconnecter')
-        await authStore.logout()
-        return Promise.reject(refreshError)
-      } finally {
-        isRefreshing = false
-      }
+      pendingRefresh ??= refreshToken().finally(() => {
+        pendingRefresh = null
+      })
+      const token = await pendingRefresh
+      originalRequest.headers.Authorization = `Bearer ${token}`
+      return api(originalRequest)
     }
 
     const statusMessages: Record<number, string> = {
