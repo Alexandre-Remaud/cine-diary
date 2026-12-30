@@ -16,7 +16,7 @@ export const useAuthStore = defineStore('auth', {
         try {
           await this.fetchMe()
         } catch {
-          await this.logout()
+          this.clearSession()
         }
       }
     },
@@ -45,7 +45,14 @@ export const useAuthStore = defineStore('auth', {
     },
 
     async logout() {
-      await api.post('/auth/logout', {}, { withCredentials: true })
+      try {
+        await api.post('/auth/logout', {}, { withCredentials: true })
+      } finally {
+        this.clearSession()
+      }
+    },
+
+    clearSession() {
       this.token = null
       this.user = null
       localStorage.removeItem('token')

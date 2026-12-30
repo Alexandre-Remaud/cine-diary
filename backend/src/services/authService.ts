@@ -89,6 +89,6 @@ async function issueTokens(user: IUser): Promise<AuthResponse> {
   }
 }
 
-function toPublicUser(user: IUser): PublicUser {
+export function toPublicUser(user: IUser): PublicUser {
   return { id: user._id.toString(), email: user.email }
 }

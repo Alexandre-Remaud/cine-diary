@@ -43,9 +43,8 @@ const handleRegister = async () => {
     uiStore.addToast('success', 'Inscription réussie 🎉')
     router.push('/profile')
   } catch (e) {
-    const error = e as AxiosError<{ message?: string }>
-    const msg = error.response?.data?.message || 'Erreur lors de l’inscription'
-    uiStore.addToast('error', msg)
+    // The axios plugin already shows a toast when the server answered
+    if (!(e as AxiosError).response) uiStore.addToast('error', 'Erreur lors de l’inscription')
   } finally {
     uiStore.stopLoading()
   }

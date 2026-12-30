@@ -2,9 +2,15 @@
 
 A small side project to track movies and tv show I watched
 
+## Diary
+
+Once logged in, a movie or a whole TV show can be marked as watched from its detail page. The date is set by the API at that moment, then a rating (1 to 10) and a comment can be added, both optional. The `/journal` page lists everything watched, most recent first.
+
+There is one entry per title: rewatches and individual episodes are not tracked.
+
 ## Structure
 
-- `backend/`: Express 5 + Mongoose API (auth, TMDB proxy)
+- `backend/`: Express 5 + Mongoose API (auth, TMDB proxy, diary)
 - `frontend/`: Vue 3 + Pinia + Tailwind 4 app, built with Vite
 - `shared/types/`: types used by both
 
@@ -42,5 +48,18 @@ Port 5000, the API's fallback when `PORT` is not set, is taken by AirPlay Receiv
 | Type-check | `pnpm exec tsc --noEmit` | `pnpm type-check` |
 | Lint | `pnpm lint` | `pnpm lint` (applies fixes) |
 | Format | `pnpm format` | `pnpm format` |
-| Unit tests | none yet | `pnpm test:unit` |
+| Unit tests | `pnpm test` | `pnpm test:unit` |
 | E2E tests | | `pnpm build && pnpm test:e2e` |
+
+## CI and automatic merge
+
+Every pull request runs formatting, lint, tests and build on `backend/` and `frontend/`, plus the Cypress tests.
+
+A pull request to `main` is squash-merged on its own once these checks pass, unless it:
+
+- is a draft or comes from a fork
+- touches authentication, secrets, API middlewares, route guards, `.github/` or the configuration of the checks
+- adds a dependency, or updates one to a new major version
+
+Those wait for a review. The exact rules are in `.github/scripts/needs-review.mjs`, and the reason is in the summary of the "Auto-merge" run.
+To hold back a safe pull request, open it as a draft.

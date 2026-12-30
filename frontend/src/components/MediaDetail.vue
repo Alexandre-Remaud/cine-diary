@@ -12,7 +12,7 @@ const isMovie = (m: TmdbMedia): m is TmdbMovie => 'title' in m
 <template>
   <div v-if="loading">Chargement...</div>
   <div v-else-if="media" class="max-w-4xl mx-auto p-6">
-    <div class="flex gap-6">
+    <div class="flex flex-col gap-6 md:flex-row">
       <img
         :src="`https://image.tmdb.org/t/p/w500${media.poster_path}`"
         class="w-64 rounded-lg shadow-lg"
@@ -45,6 +45,7 @@ const isMovie = (m: TmdbMedia): m is TmdbMovie => 'title' in m
             Saisons : {{ media.number_of_seasons }} • Épisodes : {{ media.number_of_episodes }}
           </p>
         </div>
+        <slot />
       </div>
     </div>
   </div>
