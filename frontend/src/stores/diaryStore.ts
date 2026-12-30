@@ -2,7 +2,7 @@ import { defineStore } from 'pinia'
 import api from '@/plugins/axios'
 import { useAuthStore } from '@/stores/authStore'
 import { useWatchlistStore } from '@/stores/watchlistStore'
-import type { DiaryEntry, DiaryTarget } from '@shared/types/diary.d.ts'
+import type { DiaryDates, DiaryEntry, DiaryTarget } from '@shared/types/diary.d.ts'
 
 // A rating or a comment left out is not changed
 type DiaryInput = DiaryTarget &
@@ -79,6 +79,13 @@ export const useDiaryStore = defineStore('diary', {
 
     async rewatch(target: DiaryTarget) {
       const res = await api.post<DiaryEntry>(`${getUrl(target)}/rewatch`)
+      this.dropLoad()
+      this.entries = this.entries.map((entry) => (isSameTarget(entry, target) ? res.data : entry))
+    },
+
+    async setDates(target: DiaryTarget, { firstWatchedAt, lastWatchedAt }: DiaryDates) {
+      const dates = { firstWatchedAt, lastWatchedAt }
+      const res = await api.put<DiaryEntry>(`${getUrl(target)}/dates`, dates)
       this.dropLoad()
       this.entries = this.entries.map((entry) => (isSameTarget(entry, target) ? res.data : entry))
     },
