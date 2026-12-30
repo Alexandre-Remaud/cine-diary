@@ -7,7 +7,7 @@ import BaseButton from '@/components/BaseButton.vue'
 import MediaCard from '@/components/MediaCard.vue'
 import { useSearchStore } from '@/stores/searchStore'
 import { getMediaKey } from '@/utils/media'
-import { Search } from 'lucide-vue-next'
+import { Search } from '@lucide/vue'
 
 const TYPES: { value: TmdbSearchType; label: string }[] = [
   { value: 'all', label: 'Tout' },

@@ -3,7 +3,7 @@ import type { TmdbMedia } from '@shared/types/tmdb.d.ts'
 import MediaBackdrop from '@/components/MediaBackdrop.vue'
 import MediaPoster from '@/components/MediaPoster.vue'
 import { getTitle, getVote, getYear, isMovie } from '@/utils/media'
-import { Star } from 'lucide-vue-next'
+import { Star } from '@lucide/vue'
 
 defineProps<{
   media: TmdbMedia | null

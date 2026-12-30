@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { RouterLink } from 'vue-router'
-import { Bookmark, BookOpen, Film, House, LogIn, Tv, User } from 'lucide-vue-next'
+import { Bookmark, BookOpen, Film, House, LogIn, Tv, User } from '@lucide/vue'
 import { useAuthStore } from '@/stores/authStore'
 
 const authStore = useAuthStore()

@@ -49,7 +49,7 @@ const routes = [
     component: () => import('@/views/ForbiddenView.vue'),
   },
   {
-    path: '/:type/:id',
+    path: '/:type(movie|tv)/:id(\\d+)',
     name: 'MediaDetail',
     component: () => import('@/views/MediaView.vue'),
     props: (route: MediaDetailRoute) => ({

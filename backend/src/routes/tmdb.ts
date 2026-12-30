@@ -1,4 +1,5 @@
 import express from 'express'
+import { tmdbRateLimiter } from '@middlewares/rateLimiters'
 import {
   getTrendingMoviesController,
   getTrendingTvController,
@@ -10,13 +11,14 @@ import {
   getAiringTodayTvController,
   getOnTheAirTvController,
   getDetailsController,
-  getSimilarController,
   getRecommendationsController,
   getSeasonDetailsController,
   searchController,
 } from '@controllers/tmdbController'
 
 const router = express.Router()
+
+router.use(tmdbRateLimiter)
 
 // movies
 router.get('/movie/trending', getTrendingMoviesController)
@@ -35,7 +37,6 @@ router.get('/tv/:id/season/:seasonNumber', getSeasonDetailsController)
 // shared
 router.get('/search', searchController)
 router.get('/:type/:id', getDetailsController)
-router.get('/:type/:id/similar', getSimilarController)
 router.get('/:type/:id/recommendations', getRecommendationsController)
 
 export default router

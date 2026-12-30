@@ -18,6 +18,10 @@ Entries from before these two dates are converted when the API starts: their sin
 
 A title can be kept for later from its detail page, and `/a-voir` lists them. Marking it as watched takes it out of the list, but marking a single season keeps the show in it.
 
+## TMDB
+
+The API is the only one to call TMDB, so that the key never reaches the browser. It keeps the answers in memory for an hour, and limits each address to 200 calls per minute. The [terms of TMDB](https://www.themoviedb.org/api-terms-of-use) require the logo and the notice of the footer, forbid any commercial use, and forbid keeping their data for more than 6 months.
+
 ## Structure
 
 - `backend/`: Express 5 + Mongoose API (auth, TMDB proxy, diary)
@@ -69,7 +73,7 @@ Every pull request runs formatting, lint, tests and build on `backend/` and `fro
 A pull request to `main` is squash-merged on its own once these checks pass, unless it:
 
 - is a draft or comes from a fork
-- touches authentication, secrets, API middlewares, route guards, `.github/` or the configuration of the checks
+- touches stored data, authentication, secrets, API middlewares, route guards, `.github/` or the configuration of the checks
 - adds a dependency, or updates one to a new major version
 
 Those wait for a review. The exact rules are in `.github/scripts/needs-review.mjs`, and the reason is in the summary of the "Auto-merge" run.

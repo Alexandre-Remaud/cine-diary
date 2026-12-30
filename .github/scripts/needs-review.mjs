@@ -15,6 +15,8 @@ const SENSITIVE_PATHS = [
   [/(^|\/)(eslint|vitest|vite|cypress)\.config\.\w+$/, 'configuration of the checks'],
   [/auth|login|register|password|token|jwt|secret|cookie|session|role|user/i, 'authentication'],
   [/^backend\/src\/(index\.ts|middlewares\/)/, 'API entry point or middleware'],
+  [/^backend\/src\/(models|services\/(?!tmdb))/, 'stored data'],
+  [/(^|\/)(db|database|drizzle|migrations?)(\/|\.)|\.sql$/, 'stored data'],
   [/^frontend\/src\/(router|plugins)\//, 'route guards or API client'],
 ]
 

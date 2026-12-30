@@ -6,7 +6,7 @@ import MediaPoster from '@/components/MediaPoster.vue'
 import { useDiaryStore } from '@/stores/diaryStore'
 import { formatDate, formatMonth } from '@/utils/date'
 import { getSeasonLabel } from '@/utils/media'
-import { Star } from 'lucide-vue-next'
+import { Star } from '@lucide/vue'
 
 const diaryStore = useDiaryStore()
 const { entries, loading, error } = storeToRefs(diaryStore)

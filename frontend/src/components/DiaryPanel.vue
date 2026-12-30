@@ -9,7 +9,7 @@ import { getSeasonLabel, getTitle, isMovie } from '@/utils/media'
 import type { DiaryTarget } from '@shared/types/diary.d.ts'
 import type { TmdbMedia, TmdbTvSeason } from '@shared/types/tmdb.d.ts'
 import BaseButton from '@/components/BaseButton.vue'
-import { Eye, LogIn, RotateCcw } from 'lucide-vue-next'
+import { Eye, LogIn, RotateCcw } from '@lucide/vue'
 
 const props = defineProps<{
   media: TmdbMedia

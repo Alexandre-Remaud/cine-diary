@@ -9,4 +9,15 @@ export const searchQuerySchema = z.object({
   page: z.coerce.number().int().min(1).max(TMDB_MAX_PAGE).default(1),
 })
 
+export const mediaParamsSchema = z.object({
+  type: z.enum(['movie', 'tv']),
+  id: z.coerce.number().int().positive(),
+})
+
+export const seasonParamsSchema = z.object({
+  id: z.coerce.number().int().positive(),
+  seasonNumber: z.coerce.number().int().min(0),
+})
+
+export type MediaParams = z.infer<typeof mediaParamsSchema>
 export type SearchQuery = z.infer<typeof searchQuerySchema>

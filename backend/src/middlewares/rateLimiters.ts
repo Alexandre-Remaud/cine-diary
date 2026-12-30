@@ -1,0 +1,33 @@
+import { rateLimit } from 'express-rate-limit'
+import AppError from '@utils/AppError'
+
+const MINUTE_MS = 60_000
+
+const createRateLimiter = (limit: number, windowMs: number, message: string) =>
+  rateLimit({
+    windowMs,
+    limit,
+    handler: (req, res, next) => {
+      next(new AppError(message, 429))
+    },
+    standardHeaders: true,
+    legacyHeaders: false,
+  })
+
+export const loginRateLimiter = createRateLimiter(
+  5,
+  MINUTE_MS,
+  'Trop de tentatives de connexion, réessayez plus tard',
+)
+
+export const registerRateLimiter = createRateLimiter(
+  10,
+  60 * MINUTE_MS,
+  'Trop d’inscriptions, réessayez plus tard',
+)
+
+export const tmdbRateLimiter = createRateLimiter(
+  200,
+  MINUTE_MS,
+  'Trop de requêtes, réessayez dans une minute',
+)

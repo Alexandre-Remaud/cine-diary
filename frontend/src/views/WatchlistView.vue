@@ -6,7 +6,7 @@ import type { WatchlistEntry } from '@shared/types/watchlist.d.ts'
 import MediaPoster from '@/components/MediaPoster.vue'
 import { useUiStore } from '@/stores/uiStore'
 import { useWatchlistStore } from '@/stores/watchlistStore'
-import { X } from 'lucide-vue-next'
+import { X } from '@lucide/vue'
 
 const uiStore = useUiStore()
 const watchlistStore = useWatchlistStore()

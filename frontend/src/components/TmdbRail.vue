@@ -2,7 +2,7 @@
 import { nextTick, onBeforeUnmount, onMounted, ref, watch, type Component } from 'vue'
 import type { TmdbMedia } from '@shared/types/tmdb.d.ts'
 import MediaCard from '@/components/MediaCard.vue'
-import { ChevronLeft, ChevronRight } from 'lucide-vue-next'
+import { ChevronLeft, ChevronRight } from '@lucide/vue'
 
 const props = defineProps<{
   title: string

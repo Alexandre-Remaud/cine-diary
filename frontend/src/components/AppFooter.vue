@@ -1,5 +1,19 @@
+<script setup lang="ts">
+import tmdbLogo from '@/assets/tmdb.svg'
+</script>
+
 <template>
-  <footer class="gutter text-muted mt-auto py-8 text-sm">
-    © 2025 CineDiary — Tous droits réservés.
+  <footer class="gutter text-muted mt-auto flex flex-col gap-4 py-8 text-sm">
+    <!-- The terms of TMDB require this logo and this exact notice -->
+    <div class="flex flex-wrap items-center gap-x-4 gap-y-2">
+      <a href="https://www.themoviedb.org">
+        <img :src="tmdbLogo" alt="The Movie Database (TMDB)" class="h-3 w-auto" />
+      </a>
+      <p lang="en">
+        This application uses TMDB and the TMDB APIs but is not endorsed, certified, or otherwise
+        approved by TMDB.
+      </p>
+    </div>
+    <p>© 2025 CineDiary — Tous droits réservés.</p>
   </footer>
 </template>

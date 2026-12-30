@@ -2,7 +2,7 @@
 import BaseButton from '@/components/BaseButton.vue'
 import { useLogout } from '@/composables/useLogout'
 import { useAuthStore } from '@/stores/authStore'
-import { BookOpen, LogOut } from 'lucide-vue-next'
+import { BookOpen, LogOut } from '@lucide/vue'
 
 const authStore = useAuthStore()
 const logout = useLogout()
