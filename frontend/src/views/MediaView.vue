@@ -7,6 +7,7 @@ import { useTmdbStore } from '@/stores/tmdbStore'
 import DiaryPanel from '@/components/DiaryPanel.vue'
 import MediaDetail from '@/components/MediaDetail.vue'
 import Rail from '@/components/TmdbRail.vue'
+import WatchlistButton from '@/components/WatchlistButton.vue'
 
 const props = defineProps<{
   id: number
@@ -26,7 +27,10 @@ onMounted(async () => {
 
 <template>
   <MediaDetail :media="tmdbStore.currentMedia" :loading="tmdbStore.loadingDetail">
-    <DiaryPanel v-if="tmdbStore.currentMedia" :media="tmdbStore.currentMedia" />
+    <div v-if="tmdbStore.currentMedia" class="flex flex-wrap items-end gap-3">
+      <DiaryPanel :media="tmdbStore.currentMedia" class="only:w-full" />
+      <WatchlistButton :media="tmdbStore.currentMedia" />
+    </div>
   </MediaDetail>
   <div v-if="recommendationsRail.length" class="py-8">
     <Rail

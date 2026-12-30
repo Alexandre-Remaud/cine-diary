@@ -8,6 +8,7 @@ import errorHandler from '@middlewares/errorHandler'
 import cookieParser from 'cookie-parser'
 import tmdb from '@routes/tmdb'
 import diary from '@routes/diary'
+import watchlist from '@routes/watchlist'
 
 const app = express()
 const PORT = process.env.PORT || 5000
@@ -18,6 +19,7 @@ app.use(cookieParser())
 app.use('/api/auth', auth)
 app.use('/api/tmdb', tmdb)
 app.use('/api/diary', diary)
+app.use('/api/watchlist', watchlist)
 app.get('/api/health', (req: Request, res: Response) => {
   res.json({ status: 'ok' })
 })

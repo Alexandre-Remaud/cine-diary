@@ -25,6 +25,9 @@ const linkClasses =
         <RouterLink v-if="authStore.isAuthenticated" to="/journal" :class="linkClasses">
           Journal
         </RouterLink>
+        <RouterLink v-if="authStore.isAuthenticated" to="/a-voir" :class="linkClasses">
+          À voir
+        </RouterLink>
       </div>
 
       <div class="hidden min-w-0 items-center gap-2 md:flex">

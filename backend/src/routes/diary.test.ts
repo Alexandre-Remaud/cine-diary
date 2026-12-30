@@ -3,6 +3,7 @@ import express from 'express'
 import jwt from 'jsonwebtoken'
 import request from 'supertest'
 import DiaryEntryModel from '@models/DiaryEntry'
+import WatchlistEntryModel from '@models/WatchlistEntry'
 import errorHandler from '@middlewares/errorHandler'
 import diary from './diary'
 
@@ -13,10 +14,12 @@ describe('diary routes', () => {
   let authorization: string
   const findOneAndUpdate = vi.spyOn(DiaryEntryModel, 'findOneAndUpdate')
   const deleteOne = vi.spyOn(DiaryEntryModel, 'deleteOne')
+  const unlist = vi.spyOn(WatchlistEntryModel, 'deleteOne')
 
   beforeEach(() => {
     vi.stubEnv('JWT_SECRET', 'test-secret')
     authorization = `Bearer ${jwt.sign({ id: userId, role: 'user' }, 'test-secret')}`
+    unlist.mockResolvedValue({ acknowledged: true, deletedCount: 0 })
     findOneAndUpdate.mockImplementation(((filter: object, update: Record<string, object>) =>
       Promise.resolve({ ...filter, ...update.$set, ...update.$setOnInsert })) as never)
   })
@@ -82,6 +85,15 @@ describe('diary routes', () => {
     const res = await put(path, body)
     expect(res.status).toBe(400)
     expect(findOneAndUpdate).not.toHaveBeenCalled()
+  })
+
+  it('takes a watched title out of the watchlist', async () => {
+    await put('/diary/movie/550', { title: 'Fight Club' })
+    expect(unlist).toHaveBeenCalledExactlyOnceWith({
+      user: userId,
+      mediaType: 'movie',
+      tmdbId: 550,
+    })
   })
 
   it('only deletes the entries of the current user', async () => {
