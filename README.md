@@ -63,4 +63,4 @@ A pull request to `main` is squash-merged on its own once these checks pass, unl
 - adds a dependency, or updates one to a new major version
 
 Those wait for a review. The exact rules are in `.github/scripts/needs-review.mjs`, and the reason is in the summary of the "Auto-merge" run.
-To hold back a safe pull request, open it as a draft.
+To hold back a safe pull request, open it as a draft: marking it ready runs the checks again, then merges it.
