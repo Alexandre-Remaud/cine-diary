@@ -38,7 +38,7 @@ There is one entry per movie, show or season, with the dates of the first and la
 
 The last episode watched of a show is kept, all the previous ones being counted as watched. It is set from the list of episodes, or from the home page with the next episode to watch. Adding a season to the diary moves the show to the end of that season, and marking the whole show as watched ends it. A show with nothing left to watch leaves the home page, until TMDB announces a new episode.
 
-The home page starts with these shows, the watchlist and the last viewings.
+The home page starts with these shows, the watchlist and the last viewings. Above them, a banner offers the next episode: with several shows to watch, it slides between up to five of them, with arrows, dots, the arrow keys or a swipe, and never on its own.
 
 ## Watchlist
 

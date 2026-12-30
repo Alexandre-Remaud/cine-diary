@@ -39,7 +39,7 @@ const shows = computed(() => {
     ...current.filter(({ status }) => status !== 'available'),
   ]
 })
-const resumed = computed(() => shows.value.find(({ status }) => status === 'available'))
+const resumable = computed(() => shows.value.filter(({ status }) => status === 'available'))
 const watchlist = computed(() => watchlistStore.entries.slice(0, RAIL_SIZE))
 const lastViewings = computed(() =>
   diaryStore.entries.filter(({ lastWatchedAt }) => lastWatchedAt).slice(0, RAIL_SIZE),
@@ -63,7 +63,7 @@ onMounted(() => {
   <WelcomeHero v-if="!authStore.isAuthenticated" />
   <template v-else>
     <div v-if="isWaiting" class="min-h-[72svh] md:min-h-[78svh]" aria-busy="true"></div>
-    <ResumeHero v-else-if="resumed" :entry="resumed" />
+    <ResumeHero v-else-if="resumable.length" :entries="resumable" />
     <MediaHero v-else-if="featured" :media="featured" />
     <div class="flex flex-col gap-10 py-8 md:gap-14">
       <BaseRail
