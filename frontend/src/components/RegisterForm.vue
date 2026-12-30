@@ -1,13 +1,19 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
 import { AxiosError } from 'axios'
 import { storeToRefs } from 'pinia'
 import { useAuthStore } from '@/stores/authStore'
 import { useUiStore } from '@/stores/uiStore'
 import { useRouter } from 'vue-router'
-import { validateEmail, validatePassword, validatePasswordConfirmation } from '@/utils/validation'
+import {
+  PASSWORD_MIN_LENGTH,
+  validateEmail,
+  validatePassword,
+  validatePasswordConfirmation,
+} from '@/utils/validation'
 import BaseButton from '@/components/BaseButton.vue'
 import BaseInput from '@/components/BaseInput.vue'
+import PasswordRule from '@/components/PasswordRule.vue'
 import { Mail, Lock } from '@lucide/vue'
 
 const authStore = useAuthStore()
@@ -26,6 +32,10 @@ const errors = ref<{
   password: null,
   confirmPassword: null,
 })
+const isLongEnough = computed(() => password.value.length >= PASSWORD_MIN_LENGTH)
+// Set by a blur or a submit, the rule then turns red until it is met
+const isRefused = computed(() => !!errors.value.password && !isLongEnough.value)
+
 const handleRegister = async () => {
   errors.value = { email: null, password: null, confirmPassword: null }
   errors.value.email = validateEmail(email.value)
@@ -69,9 +79,19 @@ const handleRegister = async () => {
       v-model="password"
       placeholder="Entrez votre mot de passe"
       :icon="Lock"
-      :error="errors.password"
+      :error="password ? null : errors.password"
+      :invalid="isRefused"
       @blur="errors.password = validatePassword(password)"
-    />
+    >
+      <template #hint>
+        <PasswordRule
+          :label="`Au moins ${PASSWORD_MIN_LENGTH} caractères`"
+          :met="isLongEnough"
+          :started="!!password"
+          :refused="isRefused"
+        />
+      </template>
+    </BaseInput>
 
     <BaseInput
       label="Confirmer le mot de passe"

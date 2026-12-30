@@ -1,3 +1,6 @@
+// The API enforces the same length, see backend/src/types/AuthSchemas.ts
+export const PASSWORD_MIN_LENGTH = 6
+
 export const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
 export function validateEmail(email: string): string | null {
@@ -8,7 +11,8 @@ export function validateEmail(email: string): string | null {
 
 export function validatePassword(password: string): string | null {
   if (!password) return 'Veuillez saisir un mot de passe'
-  if (password.length < 6) return 'Le mot de passe doit contenir au moins 6 caractères'
+  if (password.length < PASSWORD_MIN_LENGTH)
+    return `Le mot de passe doit contenir au moins ${PASSWORD_MIN_LENGTH} caractères`
   return null
 }
 
