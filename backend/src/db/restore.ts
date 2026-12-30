@@ -11,6 +11,7 @@ const isApiRunning = () =>
   )
 
 const main = async () => {
+  if (!BACKUP_DIR) throw new Error('Backups are off: BACKUP_DIR is not set')
   const backups = listBackups(BACKUP_DIR)
   const name = process.argv[2]
   if (!name) {

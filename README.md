@@ -63,7 +63,9 @@ After a change in `src/db/schema.ts`, run `pnpm db:generate` in `backend/` and c
 
 ### Backups
 
-The API copies the whole database when it starts, before bringing it up to date, then every hour. It only makes a copy when something has changed, and keeps the last 100. They are in `backend/data/backups/` unless `BACKUP_DIR` says otherwise: a folder outside of the project also survives the loss of the project, and one on another disk or synced to a cloud survives the loss of the computer. Each database needs its own folder.
+Backups are off unless `BACKUP_DIR` names the folder for the copies. They are meant for a deployed app, not for test data.
+
+With it, the API copies the whole database when it starts, before bringing it up to date, then every hour. It only makes a copy when something has changed, and keeps the last 100. A folder outside of the project also survives the loss of the project, and one on another disk or synced to a cloud survives the loss of the computer. Each database needs its own folder.
 
 To go back to a copy, stop the API, then in `backend/`:
 
