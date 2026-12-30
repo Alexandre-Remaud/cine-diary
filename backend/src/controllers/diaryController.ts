@@ -1,5 +1,6 @@
 import { Response, NextFunction } from 'express'
 import { deleteDiaryEntry, getDiary, saveDiaryEntry } from '@services/diaryService'
+import { removeFromWatchlist } from '@services/watchlistService'
 import AuthenticatedRequest from '@shared-types/AuthMiddleware'
 import { diaryParamsSchema } from '@shared-types/DiarySchemas'
 import AppError from '@utils/AppError'
@@ -25,7 +26,10 @@ export const saveDiaryEntryController = async (
   try {
     if (!req.user) return next(new AppError('Non authentifié', 401))
     const media = diaryParamsSchema.parse(req.params)
-    return res.json(await saveDiaryEntry(req.user.id, media, req.body))
+    const entry = await saveDiaryEntry(req.user.id, media, req.body)
+    // Once watched, a title is no longer to watch
+    await removeFromWatchlist(req.user.id, media)
+    return res.json(entry)
   } catch (err) {
     next(err)
   }

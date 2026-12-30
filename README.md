@@ -12,6 +12,10 @@ Once logged in, a movie or a whole TV show can be marked as watched from its det
 
 There is one entry per title: rewatches and individual episodes are not tracked.
 
+## Watchlist
+
+A title can be kept for later from its detail page, and `/a-voir` lists them. Marking it as watched takes it out of the list.
+
 ## Structure
 
 - `backend/`: Express 5 + Mongoose API (auth, TMDB proxy, diary)

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { RouterLink } from 'vue-router'
-import { BookOpen, Film, House, LogIn, Tv, User } from 'lucide-vue-next'
+import { Bookmark, BookOpen, Film, House, LogIn, Tv, User } from 'lucide-vue-next'
 import { useAuthStore } from '@/stores/authStore'
 
 const authStore = useAuthStore()
@@ -13,6 +13,7 @@ const tabs = computed(() => [
   ...(authStore.isAuthenticated
     ? [
         { to: '/journal', label: 'Journal', icon: BookOpen },
+        { to: '/a-voir', label: 'À voir', icon: Bookmark },
         { to: '/profile', label: 'Profil', icon: User },
       ]
     : [{ to: '/login', label: 'Connexion', icon: LogIn }]),

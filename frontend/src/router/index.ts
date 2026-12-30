@@ -33,6 +33,12 @@ const routes = [
     meta: { requiresAuth: true },
   },
   {
+    path: '/a-voir',
+    name: 'Watchlist',
+    component: () => import('@/views/WatchlistView.vue'),
+    meta: { requiresAuth: true },
+  },
+  {
     path: '/:catchAll(.*)',
     name: 'NotFound',
     component: () => import('@/views/NotFound.vue'),

@@ -25,6 +25,9 @@ const linkClasses =
         <RouterLink v-if="authStore.isAuthenticated" to="/journal" :class="linkClasses">
           Journal
         </RouterLink>
+        <RouterLink v-if="authStore.isAuthenticated" to="/a-voir" :class="linkClasses">
+          À voir
+        </RouterLink>
       </div>
 
       <!-- In the top bar on phones too: the tab bar at the bottom is already full -->
