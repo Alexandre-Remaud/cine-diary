@@ -8,7 +8,7 @@ The `/recherche` page searches every movie and TV show of TMDB, by French or ori
 
 ## Diary
 
-Once logged in, a movie, a whole TV show or a single season can be marked as watched from the detail page. A rating (1 to 10) and a comment can then be added, both optional. The `/journal` page lists everything watched, most recent viewing first.
+Once logged in, a movie, a whole TV show or a single season can be marked as watched from the detail page. A rating (1 to 10) and a comment can then be added, both optional. The `/journal` page lists everything watched, most recent viewing first. It can be filtered, sorted and shown as a grid of posters, and `/journal/bilan` sums it up by month and by rating.
 
 There is one entry per movie, show or season, with the dates of the first and last viewings. Both are the current day at first, and can then be changed or left unknown: titles without any date are at the end of the diary. The rewatch button moves the last one; editing the rating or the comment moves neither. A show and its seasons are rated independently, and individual episodes are not rated.
 
