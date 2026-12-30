@@ -1,5 +1,12 @@
 import axios from 'axios'
-import type { TmdbMovie, TmdbTvShow, TmdbMedia, TmdbTvSeason } from '@shared/types/tmdb.d.ts'
+import type {
+  TmdbMovie,
+  TmdbTvShow,
+  TmdbMedia,
+  TmdbTvSeason,
+  TmdbSearchPage,
+} from '@shared/types/tmdb.d.ts'
+import { TMDB_MAX_PAGE, type SearchQuery } from '@shared-types/TmdbSchemas'
 
 const TMDB_BASE = 'https://api.themoviedb.org/3'
 const API_KEY = process.env.TMDB_API_KEY
@@ -59,6 +66,17 @@ export const getPopularTv = async (): Promise<TmdbTvShow[]> => {
 export const getTopRatedTv = async (): Promise<TmdbTvShow[]> => {
   const { data } = await tmdbApi.get('/tv/top_rated')
   return data.results
+}
+
+export const searchMedia = async ({ query, type, page }: SearchQuery): Promise<TmdbSearchPage> => {
+  const { data } = await tmdbApi.get(`/search/${type === 'all' ? 'multi' : type}`, {
+    params: { query, page },
+  })
+  // The multi search also returns people, which have no page here
+  const results = data.results.filter(
+    (result: { media_type?: string }) => result.media_type !== 'person',
+  )
+  return { results, page: data.page, totalPages: Math.min(data.total_pages, TMDB_MAX_PAGE) }
 }
 
 export const getDetails = async (id: number, type: string): Promise<TmdbMedia> => {

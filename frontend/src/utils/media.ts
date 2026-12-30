@@ -18,5 +18,8 @@ export const getRoute = (media: TmdbMedia) => ({
   params: { id: media.id, type: isMovie(media) ? 'movie' : 'tv' },
 })
 
+export const getMediaKey = (media: TmdbMedia): string =>
+  `${isMovie(media) ? 'movie' : 'tv'}-${media.id}`
+
 export const imageUrl = (path: string, size: 'w154' | 'w342' | 'w500' | 'w1280'): string =>
   `https://image.tmdb.org/t/p/${size}${path}`

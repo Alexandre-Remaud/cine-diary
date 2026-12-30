@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { RouterLink } from 'vue-router'
-import { LogOut, User } from 'lucide-vue-next'
+import { LogOut, Search, User } from 'lucide-vue-next'
 import BaseButton from '@/components/BaseButton.vue'
 import { useLogout } from '@/composables/useLogout'
 import { useAuthStore } from '@/stores/authStore'
@@ -26,6 +26,14 @@ const linkClasses =
           Journal
         </RouterLink>
       </div>
+
+      <!-- In the top bar on phones too: the tab bar at the bottom is already full -->
+      <RouterLink
+        to="/recherche"
+        class="text-muted hover:text-ink aria-[current=page]:text-ink -mr-2 ml-auto flex min-h-11 min-w-11 items-center justify-center gap-2 font-medium transition-colors md:mr-0"
+      >
+        <Search class="size-6 md:size-5" /><span class="max-md:sr-only">Rechercher</span>
+      </RouterLink>
 
       <div class="hidden min-w-0 items-center gap-2 md:flex">
         <BaseButton v-if="!authStore.isAuthenticated" to="/login" size="sm">

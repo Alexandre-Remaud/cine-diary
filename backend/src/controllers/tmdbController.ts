@@ -13,7 +13,9 @@ import {
   getSimilar,
   getSeasonDetails,
   getRecommendations,
+  searchMedia,
 } from '@services/tmdbService'
+import { searchQuerySchema } from '@shared-types/TmdbSchemas'
 
 interface DetailParams extends Request {
   params: { id: string; type: string }
@@ -115,6 +117,14 @@ export const getPopularTvController = async (req: Request, res: Response, next: 
   try {
     const popularTv = await getPopularTv()
     return res.json(popularTv)
+  } catch (err) {
+    next(err)
+  }
+}
+
+export const searchController = async (req: Request, res: Response, next: NextFunction) => {
+  try {
+    return res.json(await searchMedia(searchQuerySchema.parse(req.query)))
   } catch (err) {
     next(err)
   }
