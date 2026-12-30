@@ -5,9 +5,9 @@ import { useUiStore } from '@/stores/uiStore'
 const uiStore = useUiStore()
 
 const styles = {
-  success: { icon: CircleCheck, color: 'text-emerald-300' },
+  success: { icon: CircleCheck, color: 'text-success' },
   error: { icon: CircleAlert, color: 'text-danger' },
-  warning: { icon: TriangleAlert, color: 'text-amber-300' },
+  warning: { icon: TriangleAlert, color: 'text-warning' },
   info: { icon: Info, color: 'text-ink' },
 }
 </script>

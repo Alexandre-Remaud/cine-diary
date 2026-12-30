@@ -5,16 +5,18 @@
 @custom-variant mouse (@media (hover: hover));
 @custom-variant touch (@media (hover: none));
 
+/* index.html and favicon.svg cannot read these variables: they repeat the ground and the accent */
 @theme {
-  --color-ground: #170c11;
-  --color-surface: #24141b;
-  --color-raised: #341e28;
-  --color-line: #4a2d39;
-  --color-ink: #f8ede8;
-  --color-muted: #c0a5ac;
-  --color-accent: #ff6a55;
-  --color-danger: #ff8d8d;
-  --color-success: #8fd6a0;
+  --color-ground: #0b1430;
+  --color-surface: #132044;
+  --color-raised: #1d2e5c;
+  --color-line: #33487f;
+  --color-ink: #f1f3fa;
+  --color-muted: #a5b1cc;
+  --color-accent: #f6b93b;
+  --color-danger: #ff7d86;
+  --color-success: #7fd8a4;
+  --color-warning: #ff9f5a;
 
   --font-sans: 'Sofia Sans Variable', ui-sans-serif, system-ui, sans-serif;
   --font-display: 'Sofia Sans Extra Condensed Variable', 'Arial Narrow', sans-serif;

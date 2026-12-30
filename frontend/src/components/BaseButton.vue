@@ -23,7 +23,7 @@ const baseClasses =
   'inline-flex items-center justify-center gap-2 rounded-full font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50'
 
 const variantClasses: Record<string, string> = {
-  primary: 'bg-ink text-ground hover:bg-white',
+  primary: 'bg-ink text-ground hover:bg-ink/85',
   secondary: 'bg-raised text-ink hover:bg-line',
   danger: 'bg-danger text-ground hover:bg-danger/85',
   text: 'text-muted hover:text-ink',
