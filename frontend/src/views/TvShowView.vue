@@ -9,8 +9,7 @@ const { tvShowRails, loading, error } = storeToRefs(tmdbStore)
 </script>
 
 <template>
-  <h1 class="title gutter pt-10 text-7xl md:pt-14 md:text-9xl">Séries</h1>
-  <GenreCatalogue type="tv" :load-rails="tmdbStore.loadTvShowRails">
+  <GenreCatalogue title="Séries" type="tv" :load-rails="tmdbStore.loadTvShowRails">
     <div class="flex flex-col gap-10 py-8 md:gap-14">
       <Rail
         v-for="rail in tvShowRails"

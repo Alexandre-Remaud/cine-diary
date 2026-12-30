@@ -1,8 +1,9 @@
 <script setup lang="ts">
-import { computed, onMounted, ref, watch } from 'vue'
+import { computed, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { storeToRefs } from 'pinia'
 import BaseButton from '@/components/BaseButton.vue'
+import GenrePicker from '@/components/GenrePicker.vue'
 import MediaCard from '@/components/MediaCard.vue'
 import { useGenreStore, type GenreSort } from '@/stores/genreStore'
 import { GENRES } from '@/utils/genres'
@@ -14,6 +15,7 @@ const SORTS: { value: GenreSort; label: string; query?: string }[] = [
 ]
 
 const props = defineProps<{
+  title: string
   type: 'movie' | 'tv'
   // Loads what the page shows when no genre is chosen
   loadRails: () => void
@@ -35,67 +37,40 @@ watch(
   },
   { immediate: true },
 )
-
-// On a phone the genres scroll sideways: the chosen one may be out of sight
-const chips = ref<HTMLElement | null>(null)
-onMounted(() => {
-  const current = chips.value?.querySelector<HTMLElement>('[aria-current]')
-  if (current) chips.value!.scrollLeft = current.offsetLeft - chips.value!.clientWidth / 3
-})
-
-const chipClass = (selected: boolean) => [
-  'inline-flex min-h-11 shrink-0 items-center rounded-full px-5 font-semibold whitespace-nowrap transition-colors',
-  selected ? 'bg-ink text-ground' : 'bg-raised hover:bg-line',
-]
 </script>
 
 <template>
-  <nav aria-label="Genres" class="mt-6">
-    <ul ref="chips" class="gutter relative flex gap-2 overflow-x-auto py-1 md:flex-wrap">
-      <li class="flex">
+  <header
+    class="gutter relative flex flex-wrap items-end gap-x-6 gap-y-5 pt-10 md:items-baseline md:gap-x-10 md:pt-14"
+  >
+    <h1 class="title text-7xl md:text-9xl">{{ title }}</h1>
+    <GenrePicker
+      class="max-md:w-full"
+      :genres="GENRES[type]"
+      :current="genre"
+      :sort-query="sort.query ? { tri: sort.query } : {}"
+    />
+    <ul v-if="genre" class="flex gap-6 font-medium lg:ml-auto" aria-label="Tri">
+      <li v-for="{ value, label, query } in SORTS" :key="value">
         <RouterLink
-          :to="{ query: {} }"
-          :class="chipClass(!genre)"
-          :aria-current="genre ? undefined : 'true'"
+          :to="{ query: { genre: genre.id, ...(query && { tri: query }) } }"
+          replace
+          class="text-muted hover:text-ink aria-[current=true]:border-accent aria-[current=true]:text-ink flex min-h-11 items-center border-b-2 border-transparent transition-colors"
+          :aria-current="sort.value === value ? 'true' : undefined"
         >
-          À la une
-        </RouterLink>
-      </li>
-      <li v-for="{ id, name } in GENRES[type]" :key="id" class="flex">
-        <RouterLink
-          :to="{ query: { genre: id, ...(sort.query && { tri: sort.query }) } }"
-          :class="chipClass(genre?.id === id)"
-          :aria-current="genre?.id === id ? 'true' : undefined"
-        >
-          {{ name }}
+          {{ label }}
         </RouterLink>
       </li>
     </ul>
-  </nav>
+  </header>
 
   <slot v-if="!genre" />
-  <section v-else class="gutter flex flex-1 flex-col py-8" :aria-label="genre.name">
-    <div class="flex flex-wrap items-end justify-between gap-4">
-      <h2 class="title text-4xl md:text-6xl">{{ genre.name }}</h2>
-      <ul class="flex flex-wrap gap-2" aria-label="Tri">
-        <li v-for="{ value, label, query } in SORTS" :key="value">
-          <RouterLink
-            :to="{ query: { genre: genre.id, ...(query && { tri: query }) } }"
-            replace
-            :class="chipClass(sort.value === value)"
-            :aria-current="sort.value === value ? 'true' : undefined"
-          >
-            {{ label }}
-          </RouterLink>
-        </li>
-      </ul>
-    </div>
-
+  <section v-else class="gutter flex flex-1 flex-col pt-6 pb-8 md:pt-8" :aria-label="genre.name">
     <p class="sr-only" role="status">{{ loading ? 'Chargement en cours' : '' }}</p>
 
     <ul
       v-if="results.length || loading"
-      class="mt-8 grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 lg:gap-x-5 xl:grid-cols-6"
+      class="grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 lg:gap-x-5 xl:grid-cols-6"
       :aria-busy="loading"
     >
       <li v-for="media in results" :key="getMediaKey(media)" class="min-w-0">

@@ -79,6 +79,27 @@ describe('MoviesView', () => {
     const { wrapper } = await mountView('/movies?genre=1')
 
     expect(wrapper.find('h2').text()).not.toBe('Romance')
+    expect(wrapper.find('[aria-expanded]').text()).toBe('Tous les genres')
     expect(get).toHaveBeenCalledWith('/tmdb/movie/trending')
+  })
+
+  it('changes the genre from the list, which then closes, and keeps the sort', async () => {
+    get.mockResolvedValue(answer([movie(597, 'Titanic')]))
+    const { router, wrapper } = await mountView('/movies?genre=10749&tri=notes')
+    const button = wrapper.find('[aria-expanded]')
+
+    await button.trigger('click')
+    expect(button.attributes('aria-expanded')).toBe('true')
+    expect(wrapper.find('#genres [aria-current]').text()).toBe('Romance')
+
+    await wrapper
+      .findAll('#genres a')
+      .find((link) => link.text() === 'Western')!
+      .trigger('click')
+    await flushPromises()
+
+    expect(router.currentRoute.value.query).toEqual({ genre: '37', tri: 'notes' })
+    expect(wrapper.find('h2').text()).toBe('Western')
+    expect(button.attributes('aria-expanded')).toBe('false')
   })
 })

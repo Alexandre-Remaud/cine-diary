@@ -9,8 +9,7 @@ const { movieRails, loading, error } = storeToRefs(tmdbStore)
 </script>
 
 <template>
-  <h1 class="title gutter pt-10 text-7xl md:pt-14 md:text-9xl">Films</h1>
-  <GenreCatalogue type="movie" :load-rails="tmdbStore.loadMovieRails">
+  <GenreCatalogue title="Films" type="movie" :load-rails="tmdbStore.loadMovieRails">
     <div class="flex flex-col gap-10 py-8 md:gap-14">
       <Rail
         v-for="rail in movieRails"
