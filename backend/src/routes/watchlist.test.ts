@@ -1,59 +1,64 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import cookieParser from 'cookie-parser'
 import express from 'express'
-import jwt from 'jsonwebtoken'
 import request from 'supertest'
-import WatchlistEntryModel from '@models/WatchlistEntry'
+import { db } from '@db/client'
+import { users } from '@db/schema'
 import errorHandler from '@middlewares/errorHandler'
+import { createClient } from '../test/session'
 import watchlist from './watchlist'
 
-const userId = '64b000000000000000000001'
-const app = express().use(express.json()).use('/watchlist', watchlist).use(errorHandler)
+const app = express()
+  .use(express.json(), cookieParser())
+  .use('/watchlist', watchlist)
+  .use(errorHandler)
+
+const FIRST_DAY = new Date('2026-01-01T20:00:00.000Z')
+const NEXT_DAY = new Date('2026-01-02T20:00:00.000Z')
 
 describe('watchlist routes', () => {
-  let authorization: string
-  const findOneAndUpdate = vi.spyOn(WatchlistEntryModel, 'findOneAndUpdate')
-  const deleteOne = vi.spyOn(WatchlistEntryModel, 'deleteOne')
+  let client: ReturnType<typeof createClient>
 
   beforeEach(() => {
-    vi.stubEnv('JWT_SECRET', 'test-secret')
-    authorization = `Bearer ${jwt.sign({ id: userId, role: 'user' }, 'test-secret')}`
-    findOneAndUpdate.mockImplementation(((filter: object, update: Record<string, object>) =>
-      Promise.resolve({ ...filter, ...update.$set, ...update.$setOnInsert })) as never)
+    vi.useFakeTimers({ toFake: ['Date'], now: FIRST_DAY })
+    db.delete(users).run()
+    client = createClient(app, 'test@example.com')
   })
 
   afterEach(() => {
-    vi.unstubAllEnvs()
-    vi.clearAllMocks()
+    vi.useRealTimers()
   })
 
-  const put = (path: string, body: object) =>
-    request(app).put(path).set('Authorization', authorization).send(body)
+  const getWatchlist = async () => (await client.get('/watchlist')).body
 
   it('requires a session', async () => {
     expect((await request(app).get('/watchlist')).status).toBe(401)
   })
 
-  it('adds a title for the current user, and keeps its date when it is added again', async () => {
-    const res = await put('/watchlist/tv/1396', {
-      title: 'Breaking Bad',
-      posterPath: '/abc.jpg',
-      addedAt: '2000-01-01',
-      user: 'someone-else',
-    })
+  it('adds a title, and keeps its date when it is added again', async () => {
+    await client.put('/watchlist/tv/1396').send({ title: 'Breaking Bad', addedAt: '2000-01-01' })
+    vi.setSystemTime(NEXT_DAY)
+    const res = await client
+      .put('/watchlist/tv/1396')
+      .send({ title: 'Breaking Bad', posterPath: '/abc.jpg' })
 
     expect(res.body).toEqual({
       mediaType: 'tv',
       tmdbId: 1396,
       title: 'Breaking Bad',
       posterPath: '/abc.jpg',
-      addedAt: expect.any(String),
+      addedAt: FIRST_DAY.toISOString(),
     })
-    const [filter, update] = findOneAndUpdate.mock.calls[0] as unknown as [object, object]
-    expect(filter).toEqual({ user: userId, mediaType: 'tv', tmdbId: 1396 })
-    expect(update).toEqual({
-      $set: { title: 'Breaking Bad', posterPath: '/abc.jpg' },
-      $setOnInsert: { addedAt: expect.any(Date) },
-    })
+    expect(await getWatchlist()).toEqual([res.body])
+  })
+
+  it('lists the last added title first', async () => {
+    await client.put('/watchlist/tv/1396').send({ title: 'Breaking Bad' })
+    vi.setSystemTime(NEXT_DAY)
+    await client.put('/watchlist/movie/550').send({ title: 'Fight Club' })
+
+    const titles = (await getWatchlist()).map((entry: { title: string }) => entry.title)
+    expect(titles).toEqual(['Fight Club', 'Breaking Bad'])
   })
 
   it.each([
@@ -62,17 +67,17 @@ describe('watchlist routes', () => {
     ['/watchlist/person/550', { title: 'Brad Pitt' }],
     ['/watchlist/movie/abc', { title: 'Fight Club' }],
   ])('refuses invalid input: PUT %s %o', async (path, body) => {
-    expect((await put(path, body)).status).toBe(400)
-    expect(findOneAndUpdate).not.toHaveBeenCalled()
+    expect((await client.put(path).send(body)).status).toBe(400)
+    expect(await getWatchlist()).toEqual([])
   })
 
   it('only removes the titles of the current user', async () => {
-    deleteOne.mockResolvedValue({ acknowledged: true, deletedCount: 1 })
-    const res = await request(app)
-      .delete('/watchlist/movie/550')
-      .set('Authorization', authorization)
+    const other = createClient(app, 'other@example.com')
+    await client.put('/watchlist/movie/550').send({ title: 'Fight Club' })
 
-    expect(res.status).toBe(204)
-    expect(deleteOne).toHaveBeenCalledWith({ user: userId, mediaType: 'movie', tmdbId: 550 })
+    expect((await other.delete('/watchlist/movie/550')).status).toBe(204)
+    expect(await getWatchlist()).toHaveLength(1)
+    expect((await client.delete('/watchlist/movie/550')).status).toBe(204)
+    expect(await getWatchlist()).toEqual([])
   })
 })

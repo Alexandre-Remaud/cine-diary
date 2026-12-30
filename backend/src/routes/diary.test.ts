@@ -1,36 +1,37 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import cookieParser from 'cookie-parser'
 import express from 'express'
-import jwt from 'jsonwebtoken'
 import request from 'supertest'
-import DiaryEntryModel from '@models/DiaryEntry'
-import WatchlistEntryModel from '@models/WatchlistEntry'
+import { db } from '@db/client'
+import { users } from '@db/schema'
 import errorHandler from '@middlewares/errorHandler'
+import { createClient } from '../test/session'
 import diary from './diary'
+import watchlist from './watchlist'
 
-const userId = '64b000000000000000000001'
-const app = express().use(express.json()).use('/diary', diary).use(errorHandler)
+const app = express()
+  .use(express.json(), cookieParser())
+  .use('/diary', diary)
+  .use('/watchlist', watchlist)
+  .use(errorHandler)
+
+const FIRST_DAY = new Date('2026-01-01T20:00:00.000Z')
+const NEXT_DAY = new Date('2026-01-02T20:00:00.000Z')
 
 describe('diary routes', () => {
-  let authorization: string
-  const findOneAndUpdate = vi.spyOn(DiaryEntryModel, 'findOneAndUpdate')
-  const deleteOne = vi.spyOn(DiaryEntryModel, 'deleteOne')
-  const unlist = vi.spyOn(WatchlistEntryModel, 'deleteOne')
+  let client: ReturnType<typeof createClient>
 
   beforeEach(() => {
-    vi.stubEnv('JWT_SECRET', 'test-secret')
-    authorization = `Bearer ${jwt.sign({ id: userId, role: 'user' }, 'test-secret')}`
-    unlist.mockResolvedValue({ acknowledged: true, deletedCount: 0 })
-    findOneAndUpdate.mockImplementation(((filter: object, update: Record<string, object>) =>
-      Promise.resolve({ ...filter, ...update.$set, ...update.$setOnInsert })) as never)
+    vi.useFakeTimers({ toFake: ['Date'], now: FIRST_DAY })
+    db.delete(users).run()
+    client = createClient(app, 'test@example.com')
   })
 
   afterEach(() => {
-    vi.unstubAllEnvs()
-    vi.clearAllMocks()
+    vi.useRealTimers()
   })
 
-  const put = (path: string, body: object) =>
-    request(app).put(path).set('Authorization', authorization).send(body)
+  const getDiary = async () => (await client.get('/diary')).body
 
   it('requires a session', async () => {
     const res = await request(app).get('/diary')
@@ -38,8 +39,9 @@ describe('diary routes', () => {
   })
 
   it('marks a title as watched now, without rating nor comment', async () => {
-    const before = Date.now()
-    const res = await put('/diary/movie/550', { title: 'Fight Club', posterPath: '/abc.jpg' })
+    const res = await client
+      .put('/diary/movie/550')
+      .send({ title: 'Fight Club', posterPath: '/abc.jpg' })
 
     expect(res.status).toBe(200)
     expect(res.body).toEqual({
@@ -48,50 +50,73 @@ describe('diary routes', () => {
       seasonNumber: null,
       title: 'Fight Club',
       posterPath: '/abc.jpg',
-      firstWatchedAt: expect.any(String),
-      lastWatchedAt: res.body.firstWatchedAt,
+      firstWatchedAt: FIRST_DAY.toISOString(),
+      lastWatchedAt: FIRST_DAY.toISOString(),
       rating: null,
       comment: null,
     })
-    expect(Date.parse(res.body.firstWatchedAt)).toBeGreaterThanOrEqual(before)
-    expect(findOneAndUpdate.mock.calls[0][0]).toMatchObject({ user: userId })
+    expect(await getDiary()).toEqual([res.body])
   })
 
-  it('never takes the dates or the user from the client, and keeps the dates on update', async () => {
-    await put('/diary/tv/1396', {
+  it('never takes the dates from the client, and keeps them on update', async () => {
+    await client.put('/diary/tv/1396').send({ title: 'Breaking Bad' })
+    vi.setSystemTime(NEXT_DAY)
+    await client.put('/diary/tv/1396').send({
       title: 'Breaking Bad',
       rating: 9,
       comment: '  Superbe  ',
       firstWatchedAt: '2000-01-01',
       lastWatchedAt: '2000-01-01',
-      user: 'someone-else',
     })
 
-    const [filter, update] = findOneAndUpdate.mock.calls[0] as unknown as [object, object]
-    expect(filter).toEqual({ user: userId, mediaType: 'tv', tmdbId: 1396, seasonNumber: null })
-    expect(update).toEqual({
-      $set: { title: 'Breaking Bad', posterPath: null, rating: 9, comment: 'Superbe' },
-      $setOnInsert: { firstWatchedAt: expect.any(Date), lastWatchedAt: expect.any(Date) },
+    expect(await getDiary()).toEqual([
+      expect.objectContaining({
+        rating: 9,
+        comment: 'Superbe',
+        firstWatchedAt: FIRST_DAY.toISOString(),
+        lastWatchedAt: FIRST_DAY.toISOString(),
+      }),
+    ])
+  })
+
+  it('keeps a show and each of its seasons apart, special episodes included', async () => {
+    await client.put('/diary/tv/1396').send({ title: 'Breaking Bad', rating: 9 })
+    await client.put('/diary/tv/1396/season/0').send({ title: 'Breaking Bad', rating: 5 })
+    await client.put('/diary/tv/1396/season/2').send({ title: 'Breaking Bad', rating: 7 })
+    await client.put('/diary/tv/1396/season/2').send({ title: 'Breaking Bad', rating: 8 })
+
+    const ratings = (await getDiary()).map((entry: { seasonNumber: number; rating: number }) => [
+      entry.seasonNumber,
+      entry.rating,
+    ])
+    expect(ratings).toHaveLength(3)
+    expect(ratings).toEqual(
+      expect.arrayContaining([
+        [null, 9],
+        [0, 5],
+        [2, 8],
+      ]),
+    )
+  })
+
+  it('only moves the last viewing on a rewatch, which brings the title back on top', async () => {
+    await client.put('/diary/tv/1396/season/2').send({ title: 'Breaking Bad' })
+    vi.setSystemTime(FIRST_DAY.getTime() + 1000)
+    await client.put('/diary/movie/550').send({ title: 'Fight Club' })
+    vi.setSystemTime(NEXT_DAY)
+    const res = await client.post('/diary/tv/1396/season/2/rewatch')
+
+    expect(res.body).toMatchObject({
+      firstWatchedAt: FIRST_DAY.toISOString(),
+      lastWatchedAt: NEXT_DAY.toISOString(),
     })
+    const titles = (await getDiary()).map((entry: { title: string }) => entry.title)
+    expect(titles).toEqual(['Breaking Bad', 'Fight Club'])
   })
 
-  it('rates a season on its own', async () => {
-    const res = await put('/diary/tv/1396/season/2', { title: 'Breaking Bad', rating: 8 })
-
-    expect(res.status).toBe(200)
-    expect(res.body).toMatchObject({ tmdbId: 1396, seasonNumber: 2, rating: 8 })
-  })
-
-  it('only moves the last viewing on a rewatch', async () => {
-    findOneAndUpdate.mockResolvedValue(null)
-    const res = await request(app)
-      .post('/diary/tv/1396/season/2/rewatch')
-      .set('Authorization', authorization)
-
-    expect(res.status).toBe(404)
-    const [filter, update] = findOneAndUpdate.mock.calls[0] as unknown as [object, object]
-    expect(filter).toEqual({ user: userId, mediaType: 'tv', tmdbId: 1396, seasonNumber: 2 })
-    expect(update).toEqual({ $set: { lastWatchedAt: expect.any(Date) } })
+  it('cannot rewatch what is not in the diary', async () => {
+    await client.put('/diary/tv/1396').send({ title: 'Breaking Bad' })
+    expect((await client.post('/diary/tv/1396/season/2/rewatch')).status).toBe(404)
   })
 
   it.each([
@@ -106,35 +131,39 @@ describe('diary routes', () => {
     ['/diary/movie/550/season/1', { title: 'Fight Club' }],
     ['/diary/tv/1396/season/-1', { title: 'Breaking Bad' }],
   ])('refuses invalid input: PUT %s %o', async (path, body) => {
-    const res = await put(path, body)
+    const res = await client.put(path).send(body)
     expect(res.status).toBe(400)
-    expect(findOneAndUpdate).not.toHaveBeenCalled()
+    expect(await getDiary()).toEqual([])
   })
 
-  it('takes a watched title out of the watchlist', async () => {
-    await put('/diary/movie/550', { title: 'Fight Club' })
-    expect(unlist).toHaveBeenCalledExactlyOnceWith({
-      user: userId,
-      mediaType: 'movie',
-      tmdbId: 550,
-    })
+  it('takes a watched title out of the watchlist, but not a show for a single season', async () => {
+    await client.put('/watchlist/tv/1396').send({ title: 'Breaking Bad' })
+
+    await client.put('/diary/tv/1396/season/1').send({ title: 'Breaking Bad' })
+    expect((await client.get('/watchlist')).body).toHaveLength(1)
+
+    await client.put('/diary/tv/1396').send({ title: 'Breaking Bad' })
+    expect((await client.get('/watchlist')).body).toEqual([])
   })
 
-  it('keeps a show in the watchlist when only a season is watched', async () => {
-    await put('/diary/tv/1396/season/1', { title: 'Breaking Bad' })
-    expect(unlist).not.toHaveBeenCalled()
+  it('deletes an entry, and only that one', async () => {
+    await client.put('/diary/tv/1396').send({ title: 'Breaking Bad' })
+    await client.put('/diary/tv/1396/season/1').send({ title: 'Breaking Bad' })
+
+    expect((await client.delete('/diary/tv/1396')).status).toBe(204)
+    expect(await getDiary()).toEqual([expect.objectContaining({ seasonNumber: 1 })])
+    expect((await client.delete('/diary/tv/1396')).status).toBe(404)
   })
 
-  it('only deletes the entries of the current user', async () => {
-    deleteOne.mockResolvedValue({ acknowledged: true, deletedCount: 0 })
-    const res = await request(app).delete('/diary/movie/550').set('Authorization', authorization)
+  it('keeps the diary of each user apart', async () => {
+    const other = createClient(app, 'other@example.com')
+    await client.put('/diary/movie/550').send({ title: 'Fight Club', rating: 9 })
 
-    expect(res.status).toBe(404)
-    expect(deleteOne).toHaveBeenCalledWith({
-      user: userId,
-      mediaType: 'movie',
-      tmdbId: 550,
-      seasonNumber: null,
-    })
+    expect((await other.get('/diary')).body).toEqual([])
+    expect((await other.post('/diary/movie/550/rewatch')).status).toBe(404)
+    expect((await other.delete('/diary/movie/550')).status).toBe(404)
+    await other.put('/diary/movie/550').send({ title: 'Fight Club', rating: 2 })
+
+    expect(await getDiary()).toEqual([expect.objectContaining({ rating: 9 })])
   })
 })

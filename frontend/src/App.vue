@@ -1,19 +1,19 @@
 <script setup lang="ts">
-import { RouterView } from 'vue-router'
+import { RouterView, useRouter } from 'vue-router'
 import AppNavbar from './components/AppNavbar.vue'
 import AppTabBar from './components/AppTabBar.vue'
 import { onMounted, ref } from 'vue'
-import { useAuthStore } from './stores/authStore'
 import ToastContainer from './components/ToastContainer.vue'
 import AppFooter from './components/AppFooter.vue'
 
-const authStore = useAuthStore()
+const router = useRouter()
 // Not uiStore.isLoading: hiding the view during a login would empty its form
 const isStarting = ref(true)
 
 onMounted(async () => {
   try {
-    await authStore.initAuth()
+    // The first navigation waits for the session, see the guard in router/index.ts
+    await router.isReady()
   } finally {
     isStarting.value = false
   }

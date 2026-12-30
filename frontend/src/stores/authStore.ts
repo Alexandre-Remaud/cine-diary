@@ -1,61 +1,46 @@
 import { defineStore } from 'pinia'
 import api from '@/plugins/axios'
 
+type User = { id: number; email: string }
+
 export const useAuthStore = defineStore('auth', {
   state: () => ({
-    token: null as string | null,
-    user: null as { id: string; email: string } | null,
+    user: null as User | null,
+    pendingInit: null as Promise<void> | null,
   }),
   getters: {
-    isAuthenticated: (state) => !!state.token,
+    isAuthenticated: (state) => !!state.user,
   },
   actions: {
-    async initAuth() {
-      this.token = localStorage.getItem('token')
-      if (this.token) {
-        try {
-          await this.fetchMe()
-        } catch {
-          this.clearSession()
-        }
-      }
+    // The session cookie is out of reach of the scripts, so only the API knows who is logged in.
+    // Called before every navigation, but only asks once.
+    initAuth() {
+      this.pendingInit ??= api
+        .get<{ user: User | null }>('/auth/me')
+        .then((res) => {
+          this.user = res.data.user
+        })
+        .catch(() => this.clearSession())
+      return this.pendingInit
     },
 
     async login(email: string, password: string) {
-      const res = await api.post('/auth/login', { email, password }, { withCredentials: true })
-      this.token = res.data.accessToken
+      const res = await api.post<{ user: User }>('/auth/login', { email, password })
       this.user = res.data.user
-      localStorage.setItem('token', res.data.accessToken)
     },
 
     async register(email: string, password: string) {
-      const res = await api.post('/auth/register', { email, password })
-      this.token = res.data.accessToken
-      this.user = res.data.user
-      localStorage.setItem('token', res.data.accessToken)
-    },
-
-    async fetchMe() {
-      if (!this.token) return
-      const res = await api.get('/auth/me', {
-        headers: { Authorization: `Bearer ${this.token}` },
-        withCredentials: true,
-      })
+      const res = await api.post<{ user: User }>('/auth/register', { email, password })
       this.user = res.data.user
     },
 
     async logout() {
-      try {
-        await api.post('/auth/logout', {}, { withCredentials: true })
-      } finally {
-        this.clearSession()
-      }
+      await api.post('/auth/logout')
+      this.clearSession()
     },
 
     clearSession() {
-      this.token = null
       this.user = null
-      localStorage.removeItem('token')
     },
   },
 })

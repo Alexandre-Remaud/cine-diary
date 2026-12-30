@@ -80,8 +80,9 @@ const router = createRouter({
   scrollBehavior: (to, from, savedPosition) => savedPosition ?? { left: 0, top: 0 },
 })
 
-router.beforeEach((to, from, next) => {
+router.beforeEach(async (to, from, next) => {
   const authStore = useAuthStore()
+  await authStore.initAuth()
   const isAuthenticated = authStore.isAuthenticated
   if (to.meta.guest && isAuthenticated) return next({ name: 'Home' })
   if (to.meta.requiresAuth && !isAuthenticated) return next({ name: 'Login' })

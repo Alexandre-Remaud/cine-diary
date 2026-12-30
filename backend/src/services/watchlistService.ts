@@ -1,35 +1,52 @@
-import WatchlistEntryModel from '@models/WatchlistEntry'
-import IWatchlistEntry from '@shared-types/WatchlistEntry'
+import { and, desc, eq } from 'drizzle-orm'
+import { db } from '@db/client'
+import { watchlistEntries } from '@db/schema'
 import { WatchlistEntryInput, WatchlistParams } from '@shared-types/WatchlistSchemas'
 import type { WatchlistEntry } from '@shared/types/watchlist.d.ts'
 
-export const getWatchlist = async (userId: string): Promise<WatchlistEntry[]> => {
-  const entries = await WatchlistEntryModel.find({ user: userId }).sort({ addedAt: -1 })
-  return entries.map(toPublicEntry)
-}
+export const getWatchlist = (userId: number): WatchlistEntry[] =>
+  db
+    .select()
+    .from(watchlistEntries)
+    .where(eq(watchlistEntries.userId, userId))
+    .orderBy(desc(watchlistEntries.addedAt))
+    .all()
+    .map(toPublicEntry)
 
-export const addToWatchlist = async (
-  userId: string,
+export const addToWatchlist = (
+  userId: number,
   media: WatchlistParams,
   input: WatchlistEntryInput,
-): Promise<WatchlistEntry> => {
-  const entry = await WatchlistEntryModel.findOneAndUpdate(
-    { user: userId, ...media },
-    { $set: input, $setOnInsert: { addedAt: new Date() } },
-    { upsert: true, new: true, runValidators: true },
-  )
+): WatchlistEntry => {
+  const entry = db
+    .insert(watchlistEntries)
+    .values({ userId, ...media, ...input, addedAt: new Date() })
+    .onConflictDoUpdate({
+      target: [watchlistEntries.userId, watchlistEntries.mediaType, watchlistEntries.tmdbId],
+      set: input,
+    })
+    .returning()
+    .get()
   return toPublicEntry(entry)
 }
 
 // Does nothing when the title is not in the list: most watched titles never were
-export const removeFromWatchlist = async (
-  userId: string,
-  media: WatchlistParams,
-): Promise<void> => {
-  await WatchlistEntryModel.deleteOne({ user: userId, ...media })
+export const removeFromWatchlist = (
+  userId: number,
+  { mediaType, tmdbId }: WatchlistParams,
+): void => {
+  db.delete(watchlistEntries)
+    .where(
+      and(
+        eq(watchlistEntries.userId, userId),
+        eq(watchlistEntries.mediaType, mediaType),
+        eq(watchlistEntries.tmdbId, tmdbId),
+      ),
+    )
+    .run()
 }
 
-function toPublicEntry(entry: IWatchlistEntry): WatchlistEntry {
+function toPublicEntry(entry: typeof watchlistEntries.$inferSelect): WatchlistEntry {
   return {
     mediaType: entry.mediaType,
     tmdbId: entry.tmdbId,

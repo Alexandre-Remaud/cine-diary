@@ -12,8 +12,6 @@ Once logged in, a movie, a whole TV show or a single season can be marked as wat
 
 There is one entry per movie, show or season, with the dates of the first and last viewings, both set by the API. The rewatch button moves the last one; editing the rating or the comment moves neither. A show and its seasons are rated independently, and individual episodes are listed but not tracked.
 
-Entries from before these two dates are converted when the API starts: their single date becomes both the first and the last viewing.
-
 ## Watchlist
 
 A title can be kept for later from its detail page, and `/a-voir` lists them. Marking it as watched takes it out of the list, but marking a single season keeps the show in it.
@@ -24,7 +22,8 @@ The API is the only one to call TMDB, so that the key never reaches the browser.
 
 ## Structure
 
-- `backend/`: Express 5 + Mongoose API (auth, TMDB proxy, diary)
+- `backend/`: Express 5 + SQLite API (auth, TMDB proxy, diary)
+  - the tables are in `src/db/schema.ts`, written with [Drizzle](https://orm.drizzle.team)
 - `frontend/`: Vue 3 + Pinia + Tailwind 4 app, built with Vite
   - the colours, fonts and layout utilities of the design are in `src/assets/styles/tailwind.css`
 - `shared/types/`: types used by both
@@ -33,26 +32,38 @@ Each of `backend/` and `frontend/` is its own pnpm project, there is no root wor
 
 ## Setup
 
-Requires Node 22.12+, pnpm, a MongoDB instance and a [TMDB API key](https://www.themoviedb.org/settings/api).
+Requires Node 22.12+, pnpm and a [TMDB API key](https://www.themoviedb.org/settings/api).
 
 ```sh
 cd backend
 pnpm install
-cp .env.example .env   # then fill in JWT_SECRET and TMDB_API_KEY
+cp .env.example .env   # then fill in TMDB_API_KEY
 pnpm dev
 ```
 
 ```sh
 cd frontend
 pnpm install
-cp .env.example .env
 pnpm dev
 ```
 
-The app runs on http://localhost:5173 and the API on http://localhost:5001.
-Port 5000, the API's fallback when `PORT` is not set, is taken by AirPlay Receiver on recent macOS.
+The app runs on http://localhost:5173 and the API on http://localhost:5001. The browser only talks to the first one: Vite forwards `/api` to the API, at the address in `API_URL` if it is not the default one. Once deployed, the app and the API must also share the same origin.
 
-`CORS_ORIGINS` is a comma-separated list. When it is empty, the API rejects every browser request.
+## Database
+
+The database is a single file, `backend/data/cinediary.db` unless `DATABASE_FILE` says otherwise. It is created, and brought up to date, when the API starts.
+
+After a change in `src/db/schema.ts`, run `pnpm db:generate` in `backend/` and commit the migration it writes in `drizzle/`. The API tests run on an in-memory database built from these migrations, so a missing one makes them fail.
+
+To back it up while the API is running, do not copy the file, as the last changes may still be in the `-wal` file next to it:
+
+```sh
+sqlite3 data/cinediary.db ".backup backup.db"
+```
+
+## Sessions
+
+Logging in sets a cookie that scripts can't read. The database only keeps a hash of it, so a leaked copy opens no session. A session ends on logout, or after 30 days without a visit.
 
 ## Commands
 
@@ -63,6 +74,7 @@ Port 5000, the API's fallback when `PORT` is not set, is taken by AirPlay Receiv
 | Type-check | `pnpm exec tsc --noEmit` | `pnpm type-check` |
 | Lint | `pnpm lint` | `pnpm lint` (applies fixes) |
 | Format | `pnpm format` | `pnpm format` |
+| New migration | `pnpm db:generate` | |
 | Unit tests | `pnpm test` | `pnpm test:unit` |
 | E2E tests | | `pnpm build && pnpm test:e2e` |
 
