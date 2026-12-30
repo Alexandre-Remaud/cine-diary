@@ -1,9 +1,11 @@
 import { inspect } from 'node:util'
 import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import axios, { AxiosError, type InternalAxiosRequestConfig } from 'axios'
+import cookieParser from 'cookie-parser'
 import express from 'express'
 import request from 'supertest'
 import errorHandler from '@middlewares/errorHandler'
+import { createClient } from '../test/session'
 
 const get = vi.fn()
 
@@ -11,8 +13,9 @@ describe('tmdb routes', async () => {
   vi.stubEnv('TMDB_API_KEY', 'test-key')
   vi.spyOn(axios, 'create').mockReturnValue({ get } as never)
   const { default: tmdb } = await import('./tmdb')
-  const app = express().use('/tmdb', tmdb).use(errorHandler)
-  const search = (params: object) => request(app).get('/tmdb/search').query(params)
+  const app = express().use(cookieParser()).use('/tmdb', tmdb).use(errorHandler)
+  const client = createClient(app, 'test@example.com')
+  const search = (params: object) => client.get('/tmdb/search').query(params)
 
   beforeEach(() => {
     get.mockReset()
@@ -23,6 +26,14 @@ describe('tmdb routes', async () => {
     vi.unstubAllEnvs()
     vi.restoreAllMocks()
   })
+
+  it.each(['/movie/trending', '/search?query=alien', '/tv/1396', '/tv/1396/season/1'])(
+    'refuses guests, without calling TMDB: %s',
+    async (path) => {
+      expect((await request(app).get(`/tmdb${path}`)).status).toBe(401)
+      expect(get).not.toHaveBeenCalled()
+    },
+  )
 
   it('searches movies and shows together, without the people', async () => {
     const movie = { id: 1, media_type: 'movie', title: 'Alien' }
@@ -55,7 +66,7 @@ describe('tmdb routes', async () => {
 
   it('lists as upcoming only the movies released after today', async () => {
     vi.useFakeTimers({ toFake: ['Date'], now: new Date('2026-12-31T12:00:00Z') })
-    await request(app).get('/tmdb/movie/upcoming')
+    await client.get('/tmdb/movie/upcoming')
     vi.useRealTimers()
 
     expect(get).toHaveBeenCalledWith('/discover/movie', {
@@ -71,7 +82,7 @@ describe('tmdb routes', async () => {
 
   it('answers 404 for a title unknown to TMDB', async () => {
     refuse(404)
-    const res = await request(app).get('/tmdb/movie/404')
+    const res = await client.get('/tmdb/movie/404')
     expect(res.status).toBe(404)
     expect(res.body.message).toBe('Titre introuvable')
   })
@@ -79,7 +90,7 @@ describe('tmdb routes', async () => {
   it('answers 502 when TMDB fails, without logging the API key', async () => {
     const log = vi.spyOn(console, 'error').mockImplementation(() => {})
     refuse(401)
-    const res = await request(app).get('/tmdb/movie/502')
+    const res = await client.get('/tmdb/movie/502')
 
     expect(res.status).toBe(502)
     expect(log).toHaveBeenCalled()
@@ -93,14 +104,14 @@ describe('tmdb routes', async () => {
     '/tmdb/tv/1/season/..%2F..%2F..%2Fconfiguration',
     '/tmdb/tv/..%2Fmovie/season/1',
   ])('never forwards an unexpected path: %s', async (path) => {
-    expect((await request(app).get(path)).status).toBe(400)
+    expect((await client.get(path)).status).toBe(400)
     expect(get).not.toHaveBeenCalled()
   })
 
   it('asks TMDB once for simultaneous and repeated calls', async () => {
     get.mockResolvedValue({ data: { id: 1396 } })
-    await Promise.all([request(app).get('/tmdb/tv/1396'), request(app).get('/tmdb/tv/1396')])
-    const res = await request(app).get('/tmdb/tv/1396')
+    await Promise.all([client.get('/tmdb/tv/1396'), client.get('/tmdb/tv/1396')])
+    const res = await client.get('/tmdb/tv/1396')
 
     expect(res.body).toEqual({ id: 1396 })
     expect(get).toHaveBeenCalledTimes(1)
@@ -108,9 +119,9 @@ describe('tmdb routes', async () => {
 
   it('does not keep a failure in the cache', async () => {
     refuse(404)
-    await request(app).get('/tmdb/movie/7')
+    await client.get('/tmdb/movie/7')
     get.mockResolvedValue({ data: { id: 7 } })
 
-    expect((await request(app).get('/tmdb/movie/7')).body).toEqual({ id: 7 })
+    expect((await client.get('/tmdb/movie/7')).body).toEqual({ id: 7 })
   })
 })

@@ -40,10 +40,6 @@ describe('DiaryPanel', () => {
     setActivePinia(createPinia())
   })
 
-  it('asks guests to log in', () => {
-    expect(mountPanel().text()).toContain('Se connecter')
-  })
-
   it('marks a show as watched in one click, then saves the rating and the comment', async () => {
     useAuthStore().user = { id: 1, email: 'test@example.com', nickname: null }
     const put = vi.spyOn(api, 'put').mockResolvedValueOnce({ data: entry })

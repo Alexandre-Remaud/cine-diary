@@ -7,7 +7,7 @@ const mountForm = () =>
   mount(RegisterForm, {
     global: {
       plugins: [createPinia()],
-      mocks: { $router: {} },
+      mocks: { $router: {}, $route: { query: {} } },
       stubs: { RouterLink: RouterLinkStub },
     },
   })

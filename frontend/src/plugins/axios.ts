@@ -2,6 +2,7 @@ import axios, { type AxiosError, type AxiosResponse } from 'axios'
 import { useAuthStore } from '@/stores/authStore'
 import { useUiStore } from '@/stores/uiStore'
 import router from '@/router'
+import { getLoginRoute } from '@/utils/loginRedirect'
 
 declare module 'axios' {
   interface AxiosRequestConfig {
@@ -47,6 +48,8 @@ api.interceptors.response.use(
       if (authStore.isAuthenticated) {
         authStore.clearSession()
         uiStore.addToast('error', 'Session expirée, veuillez vous reconnecter')
+        const { meta, fullPath } = router.currentRoute.value
+        if (meta.requiresAuth) router.push(getLoginRoute(fullPath))
       }
       return Promise.reject(error)
     }

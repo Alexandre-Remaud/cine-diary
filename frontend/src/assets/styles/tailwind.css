@@ -76,3 +76,8 @@
     display: none;
   }
 }
+
+/* Pages for guests, which have no picture: those of TMDB are for the logged in users */
+@utility spotlight {
+  background-image: radial-gradient(ellipse 50% 50% at 75% 50%, var(--color-raised), transparent);
+}
