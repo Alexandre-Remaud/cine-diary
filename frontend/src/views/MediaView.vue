@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted } from 'vue'
 import { storeToRefs } from 'pinia'
+import { useRoute } from 'vue-router'
 import { useAuthStore } from '@/stores/authStore'
 import { useDiaryStore } from '@/stores/diaryStore'
 import { useProgressStore } from '@/stores/progressStore'
@@ -28,6 +29,10 @@ const progressStore = useProgressStore()
 const tmdbStore = useTmdbStore()
 const { recommendationsRail, error } = storeToRefs(tmdbStore)
 
+const route = useRoute()
+// Read once: the season then stays as the user leaves it
+const linkedSeason = route.query.saison ? Number(route.query.saison) : null
+
 const show = computed(() => {
   const media = tmdbStore.currentMedia
   return media && !isMovie(media) && !tmdbStore.loadingDetail ? media : null
@@ -46,7 +51,12 @@ onMounted(() => {
 </script>
 
 <template>
-  <MediaDetail :media="tmdbStore.currentMedia" :loading="tmdbStore.loadingDetail" :error="error">
+  <MediaDetail
+    :media="tmdbStore.currentMedia"
+    :loading="tmdbStore.loadingDetail"
+    :error="error"
+    @retry="tmdbStore.loadMediaDetail(id, type)"
+  >
     <div v-if="tmdbStore.currentMedia" class="flex flex-wrap items-end gap-3">
       <DiaryPanel :media="tmdbStore.currentMedia" class="only:w-full" />
       <WatchlistButton :media="tmdbStore.currentMedia" />
@@ -65,7 +75,12 @@ onMounted(() => {
       :providers="tmdbStore.currentMedia.watchProviders"
     />
   </MediaDetail>
-  <SeasonList v-if="show?.seasons?.length" :show="show" :seasons="show.seasons" />
+  <SeasonList
+    v-if="show?.seasons?.length"
+    :show="show"
+    :seasons="show.seasons"
+    :linked-season="linkedSeason"
+  />
   <CastRail
     v-if="tmdbStore.currentMedia?.cast?.length"
     class="pt-8"

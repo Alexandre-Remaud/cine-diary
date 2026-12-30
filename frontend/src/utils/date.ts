@@ -11,6 +11,14 @@ export function formatMonth(isoDate: string): string {
   return new Date(isoDate).toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' })
 }
 
+// 148 minutes read « 2 h 28 »
+export function formatDuration(minutes: number): string {
+  if (minutes < 60) return `${minutes}\u00a0min`
+  const rest = minutes % 60
+  const hours = `${Math.floor(minutes / 60)}\u00a0h`
+  return rest ? `${hours}\u00a0${String(rest).padStart(2, '0')}` : hours
+}
+
 // The local day, in the YYYY-MM-DD format of a date field
 export function toDay(isoDate: string): string {
   const date = new Date(isoDate)

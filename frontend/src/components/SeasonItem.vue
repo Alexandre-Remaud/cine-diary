@@ -1,21 +1,24 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import type { TmdbEpisode, TmdbTvSeason, TmdbTvShow } from '@shared/types/tmdb.d.ts'
 import DiaryPanel from '@/components/DiaryPanel.vue'
 import MediaPoster from '@/components/MediaPoster.vue'
+import RetryError from '@/components/RetryError.vue'
 import { useSaving } from '@/composables/useSaving'
 import { useAuthStore } from '@/stores/authStore'
 import { useConfirmStore } from '@/stores/confirmStore'
 import { useDiaryStore } from '@/stores/diaryStore'
 import { useProgressStore } from '@/stores/progressStore'
 import { useTmdbStore } from '@/stores/tmdbStore'
-import { formatAirDate, toDay } from '@/utils/date'
+import { formatAirDate, formatDuration, toDay } from '@/utils/date'
 import { getSeasonLabel, getTitle, imageUrl } from '@/utils/media'
 import { Check, ChevronDown, Eye, Star } from '@lucide/vue'
 
 const props = defineProps<{
   show: TmdbTvShow
   season: TmdbTvSeason
+  // The season that the address of the page points to
+  linked?: boolean
 }>()
 
 const authStore = useAuthStore()
@@ -43,10 +46,8 @@ const entry = computed(() =>
 )
 const panelId = computed(() => `season-${props.season.season_number}`)
 
-const toggle = async () => {
-  open.value = !open.value
-  opened.value = true
-  if (!open.value || episodes.value || loading.value) return
+const loadEpisodes = async () => {
+  if (episodes.value || loading.value) return
   loading.value = true
   failed.value = false
   try {
@@ -57,6 +58,22 @@ const toggle = async () => {
     loading.value = false
   }
 }
+
+const toggle = () => {
+  open.value = !open.value
+  opened.value = true
+  if (open.value) return loadEpisodes()
+}
+
+// Reached from a link to this season, such as from the diary
+const element = ref<HTMLElement | null>(null)
+onMounted(() => {
+  if (!props.linked) return
+  toggle()
+  // Coming back to the page restores its own scroll instead. After the one of the router.
+  if (window.history.state?.scroll) return
+  requestAnimationFrame(() => element.value?.scrollIntoView?.())
+})
 
 const progress = computed(() => progressStore.findEntry(props.show.id))
 // The special episodes come in no particular order, so none can be the last one watched
@@ -123,7 +140,7 @@ const toggleEpisode = async ({ episode_number: number }: TmdbEpisode, index: num
 </script>
 
 <template>
-  <li>
+  <li ref="element" class="scroll-mt-16">
     <h3>
       <button
         type="button"
@@ -163,9 +180,12 @@ const toggleEpisode = async ({ episode_number: number }: TmdbEpisode, index: num
       <p v-if="season.overview" class="max-w-[65ch]">{{ season.overview }}</p>
       <DiaryPanel :media="show" :season="season" />
       <p v-if="loading" class="text-muted mt-8 animate-pulse">Chargement des épisodes...</p>
-      <p v-else-if="failed" class="text-danger mt-8">
-        Les épisodes n’ont pas pu être chargés. Refermez puis rouvrez la saison pour réessayer.
-      </p>
+      <RetryError
+        v-else-if="failed"
+        message="Les épisodes n’ont pas pu être chargés."
+        class="mt-8"
+        @retry="loadEpisodes"
+      />
       <p v-else-if="!episodes?.length" class="text-muted mt-8">Aucun épisode annoncé.</p>
       <ol v-else class="mt-8 grid gap-x-10 gap-y-7 lg:grid-cols-2">
         <li
@@ -190,7 +210,7 @@ const toggleEpisode = async ({ episode_number: number }: TmdbEpisode, index: num
             </h4>
             <p class="text-muted flex flex-wrap gap-x-4 text-[0.9375rem]">
               <span v-if="episode.air_date">{{ formatAirDate(episode.air_date) }}</span>
-              <span v-if="episode.runtime">{{ episode.runtime }} min</span>
+              <span v-if="episode.runtime">{{ formatDuration(episode.runtime) }}</span>
             </p>
           </div>
           <button

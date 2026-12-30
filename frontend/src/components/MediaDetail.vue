@@ -2,6 +2,8 @@
 import type { TmdbMedia } from '@shared/types/tmdb.d.ts'
 import MediaBackdrop from '@/components/MediaBackdrop.vue'
 import MediaPoster from '@/components/MediaPoster.vue'
+import RetryError from '@/components/RetryError.vue'
+import { formatDuration } from '@/utils/date'
 import { getTitle, getVote, getYear, isMovie } from '@/utils/media'
 import { Star } from '@lucide/vue'
 
@@ -9,6 +11,10 @@ defineProps<{
   media: TmdbMedia | null
   loading: boolean
   error: string | null
+}>()
+
+const emit = defineEmits<{
+  (e: 'retry'): void
 }>()
 </script>
 
@@ -37,7 +43,7 @@ defineProps<{
             <Star class="fill-accent text-accent size-4" />{{ getVote(media) }} / 10
           </span>
           <template v-if="isMovie(media)">
-            <span v-if="media.runtime">{{ media.runtime }} min</span>
+            <span v-if="media.runtime">{{ formatDuration(media.runtime) }}</span>
           </template>
           <template v-else>
             <span>Saisons&nbsp;: {{ media.number_of_seasons }}</span>
@@ -60,7 +66,10 @@ defineProps<{
       </div>
     </div>
   </article>
-  <p v-else-if="error" role="alert" class="text-danger gutter m-auto py-32 text-center">
-    {{ error }}
-  </p>
+  <RetryError
+    v-else-if="error"
+    :message="error"
+    class="gutter m-auto justify-center py-32 text-center"
+    @retry="emit('retry')"
+  />
 </template>

@@ -2,7 +2,7 @@
 import type { DiaryEntry } from '@shared/types/diary.d.ts'
 import MediaPoster from '@/components/MediaPoster.vue'
 import { formatDate } from '@/utils/date'
-import { getEntryKind } from '@/utils/media'
+import { getEntryKind, getEntryRoute } from '@/utils/media'
 import { Star } from '@lucide/vue'
 
 defineProps<{
@@ -11,10 +11,7 @@ defineProps<{
 </script>
 
 <template>
-  <RouterLink
-    :to="{ name: 'MediaDetail', params: { type: entry.mediaType, id: entry.tmdbId } }"
-    class="group flex gap-5 rounded-md"
-  >
+  <RouterLink :to="getEntryRoute(entry, entry.seasonNumber)" class="group flex gap-5 rounded-md">
     <MediaPoster
       :path="entry.posterPath"
       :title="entry.title"

@@ -22,6 +22,7 @@ onMounted(async () => {
       :items="rail.items"
       :loading="loading"
       :error="error"
+      :retry="tmdbStore.loadTvShowRails"
       :icon="rail.icon"
     />
   </div>
