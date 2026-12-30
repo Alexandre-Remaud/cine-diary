@@ -1,9 +1,19 @@
 import { z } from 'zod'
 
-export const diaryParamsSchema = z.object({
-  mediaType: z.enum(['movie', 'tv']),
-  tmdbId: z.coerce.number().int().positive(),
-})
+export const diaryParamsSchema = z
+  .object({
+    mediaType: z.enum(['movie', 'tv']),
+    tmdbId: z.coerce.number().int().positive(),
+    seasonNumber: z.coerce
+      .number()
+      .int()
+      .min(0)
+      .optional()
+      .transform((value) => value ?? null),
+  })
+  .refine(({ mediaType, seasonNumber }) => mediaType === 'tv' || seasonNumber === null, {
+    message: 'Un film n’a pas de saison',
+  })
 
 export const diaryEntrySchema = z.object({
   title: z.string().trim().min(1, 'Le titre est requis').max(500),

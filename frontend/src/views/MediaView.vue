@@ -1,13 +1,15 @@
 <script setup lang="ts">
-import { onMounted } from 'vue'
+import { computed, onMounted } from 'vue'
 import { storeToRefs } from 'pinia'
 import { useAuthStore } from '@/stores/authStore'
 import { useDiaryStore } from '@/stores/diaryStore'
 import { useTmdbStore } from '@/stores/tmdbStore'
 import DiaryPanel from '@/components/DiaryPanel.vue'
 import MediaDetail from '@/components/MediaDetail.vue'
+import SeasonList from '@/components/SeasonList.vue'
 import Rail from '@/components/TmdbRail.vue'
 import WatchlistButton from '@/components/WatchlistButton.vue'
+import { isMovie } from '@/utils/media'
 
 const props = defineProps<{
   id: number
@@ -18,6 +20,11 @@ const authStore = useAuthStore()
 const diaryStore = useDiaryStore()
 const tmdbStore = useTmdbStore()
 const { recommendationsRail, loadingRecommendations, error } = storeToRefs(tmdbStore)
+
+const show = computed(() => {
+  const media = tmdbStore.currentMedia
+  return media && !isMovie(media) && !tmdbStore.loadingDetail ? media : null
+})
 
 onMounted(async () => {
   if (authStore.isAuthenticated) diaryStore.load()
@@ -32,6 +39,7 @@ onMounted(async () => {
       <WatchlistButton :media="tmdbStore.currentMedia" />
     </div>
   </MediaDetail>
+  <SeasonList v-if="show?.seasons?.length" :show="show" :seasons="show.seasons" />
   <div v-if="recommendationsRail.length" class="py-8">
     <Rail
       v-for="rail in recommendationsRail"

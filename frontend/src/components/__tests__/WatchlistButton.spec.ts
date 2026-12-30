@@ -51,7 +51,7 @@ describe('WatchlistButton', () => {
 
   it('leaves once the title is watched, which also takes it out of the list', async () => {
     vi.spyOn(api, 'get').mockResolvedValue({ data: [listed] })
-    vi.spyOn(api, 'put').mockResolvedValue({ data: { ...target, watchedAt: listed.addedAt } })
+    vi.spyOn(api, 'put').mockResolvedValue({ data: { ...target, seasonNumber: null } })
     vi.spyOn(api, 'delete').mockResolvedValue({})
     const wrapper = await mountButton()
     expect(wrapper.text()).toBe('Dans ma liste à voir')
@@ -60,6 +60,7 @@ describe('WatchlistButton', () => {
     await diaryStore.save({
       mediaType: 'movie',
       tmdbId: 550,
+      seasonNumber: null,
       title: 'Fight Club',
       posterPath: '/abc.jpg',
       rating: null,
@@ -68,7 +69,7 @@ describe('WatchlistButton', () => {
     await flushPromises()
     expect(wrapper.find('button').exists()).toBe(false)
 
-    await diaryStore.remove('movie', 550)
+    await diaryStore.remove({ mediaType: 'movie', tmdbId: 550, seasonNumber: null })
     await flushPromises()
     expect(wrapper.text()).toBe('À voir plus tard')
   })

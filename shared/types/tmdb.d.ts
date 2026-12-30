@@ -32,6 +32,7 @@ export interface TmdbTvShow {
   episode_run_time?: number[]
   number_of_seasons?: number
   number_of_episodes?: number
+  seasons?: TmdbTvSeason[]
   tagline?: string
   genres?: { id: number; name: string }[]
   production_companies?: { id: number; name: string; logo_path: string | null }[]
@@ -52,10 +53,10 @@ export interface TmdbEpisode {
   id: number
   name: string
   episode_number: number
-  air_date: string
+  air_date: string | null
   overview: string
   still_path: string | null
-  runtime?: number
+  runtime?: number | null
 }
 
 export type TmdbMedia = TmdbMovie | TmdbTvShow

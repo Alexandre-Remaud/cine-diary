@@ -21,5 +21,8 @@ export const getRoute = (media: TmdbMedia) => ({
 export const getMediaKey = (media: TmdbMedia): string =>
   `${isMovie(media) ? 'movie' : 'tv'}-${media.id}`
 
-export const imageUrl = (path: string, size: 'w154' | 'w342' | 'w500' | 'w1280'): string =>
+export const getSeasonLabel = (seasonNumber: number): string =>
+  seasonNumber === 0 ? 'Épisodes spéciaux' : `Saison ${seasonNumber}`
+
+export const imageUrl = (path: string, size: 'w154' | 'w300' | 'w342' | 'w500' | 'w1280'): string =>
   `https://image.tmdb.org/t/p/${size}${path}`
