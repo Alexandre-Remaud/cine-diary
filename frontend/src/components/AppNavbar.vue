@@ -3,8 +3,10 @@ import { ref, onMounted, onBeforeUnmount } from 'vue'
 import { RouterLink } from 'vue-router'
 import NavbarLinks from '@/components/NavbarLinks.vue'
 import BaseButton from '@/components/BaseButton.vue'
-import { Film, Tv } from 'lucide-vue-next'
+import { useAuthStore } from '@/stores/authStore'
+import { BookOpen, Film, Tv } from 'lucide-vue-next'
 
+const authStore = useAuthStore()
 const isOpen = ref(false)
 const menuRef = ref<HTMLElement | null>(null)
 
@@ -31,8 +33,17 @@ onBeforeUnmount(() => {
         <div class="hidden items-center gap-6 md:flex">
           <BaseButton to="/movies" type="button" variant="text" :icon="Film"> Films </BaseButton>
           <BaseButton to="/tvshow" type="button" variant="text" :icon="Tv"> Séries </BaseButton>
+          <BaseButton
+            v-if="authStore.isAuthenticated"
+            to="/journal"
+            type="button"
+            variant="text"
+            :icon="BookOpen"
+          >
+            Journal
+          </BaseButton>
         </div>
-        <div class="flex items-center gap-4 py-2">
+        <div class="hidden items-center gap-4 py-2 md:flex">
           <NavbarLinks />
         </div>
 

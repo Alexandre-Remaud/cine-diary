@@ -2,9 +2,15 @@
 
 A small side project to track movies and tv show I watched
 
+## Diary
+
+Once logged in, a movie or a whole TV show can be marked as watched from its detail page. The date is set by the API at that moment, then a rating (1 to 10) and a comment can be added, both optional. The `/journal` page lists everything watched, most recent first.
+
+There is one entry per title: rewatches and individual episodes are not tracked.
+
 ## Structure
 
-- `backend/`: Express 5 + Mongoose API (auth, TMDB proxy)
+- `backend/`: Express 5 + Mongoose API (auth, TMDB proxy, diary)
 - `frontend/`: Vue 3 + Pinia + Tailwind 4 app, built with Vite
 - `shared/types/`: types used by both
 
