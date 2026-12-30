@@ -33,6 +33,12 @@ const routes = [
     meta: { requiresAuth: true },
   },
   {
+    path: '/journal/bilan',
+    name: 'DiaryStats',
+    component: () => import('@/views/DiaryStatsView.vue'),
+    meta: { requiresAuth: true },
+  },
+  {
     path: '/a-voir',
     name: 'Watchlist',
     component: () => import('@/views/WatchlistView.vue'),
