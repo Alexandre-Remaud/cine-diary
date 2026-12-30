@@ -5,6 +5,7 @@ import {
   refreshAccessToken,
   registerUser,
   logoutAllUser,
+  toPublicUser,
 } from '@services/authService'
 import { RegisterInput, LoginInput } from '@shared-types/AuthSchemas'
 import AppError from '@utils/AppError'
@@ -101,7 +102,7 @@ export const getMe = async (req: AuthenticatedRequest, res: Response, next: Next
   try {
     const user = await User.findById(req?.user?.id)
     if (!user) return next(new AppError('Utilisateur non trouvé', 404))
-    return res.json({ user, tokens: null })
+    return res.json({ user: toPublicUser(user), tokens: null })
   } catch (err) {
     next(err)
   }

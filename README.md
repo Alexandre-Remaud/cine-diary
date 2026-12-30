@@ -42,5 +42,5 @@ Port 5000, the API's fallback when `PORT` is not set, is taken by AirPlay Receiv
 | Type-check | `pnpm exec tsc --noEmit` | `pnpm type-check` |
 | Lint | `pnpm lint` | `pnpm lint` (applies fixes) |
 | Format | `pnpm format` | `pnpm format` |
-| Unit tests | none yet | `pnpm test:unit` |
+| Unit tests | `pnpm test` | `pnpm test:unit` |
 | E2E tests | | `pnpm build && pnpm test:e2e` |
