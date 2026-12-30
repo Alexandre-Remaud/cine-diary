@@ -18,7 +18,7 @@ The movies and shows pages can list every title of a genre, the most popular or 
 
 ## Origin
 
-These two pages can also be limited to the titles of some parts of the world, or of any country, with or without a genre. The choice is kept on the device, not in the URL. Choosing a country replaces the parts it belongs to, and the other way round. The countries of each part are in `frontend/src/utils/origins.ts`, and their names come from the browser. A title made by several countries is kept if one of them fits. The ready-made lists of TMDB cannot be filtered, so the API replaces them with the equivalent search, still in a single request.
+These two pages can also be limited to the titles of some parts of the world, or of any country, with or without a genre. The choice is kept on the device, not in the URL. Choosing a country replaces the parts it belongs to, and the other way round. The countries of each part are in `frontend/src/utils/origins.ts`, and their names come from the browser. The page follows each choice, after a short pause so that several can be made in a row. A title made by several countries is kept if one of them fits. The ready-made lists of TMDB cannot be filtered, so the API replaces them with the equivalent search, still in a single request.
 
 ## Trailer and platforms
 
@@ -79,7 +79,7 @@ pnpm install
 pnpm dev
 ```
 
-The app runs on http://localhost:5173 and the API on http://localhost:5001. The browser only talks to the first one: Vite forwards `/api` to the API, at the address in `API_URL` if it is not the default one. Once deployed, the app and the API must also share the same origin.
+The app runs on http://localhost:5173 and the API on http://localhost:5001. The browser only talks to the first one: Vite forwards `/api` to the API, at the address in `API_URL` if it is not the default one. In development, an open page reloads by itself when a `.ts` file changes, because the stores it already created would keep their old code. Once deployed, the app and the API must also share the same origin.
 
 ## Database
 

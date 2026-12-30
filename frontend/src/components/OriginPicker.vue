@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import { Check, Search } from '@lucide/vue'
+import { Check, LoaderCircle, Search } from '@lucide/vue'
 import FilterMenu from '@/components/FilterMenu.vue'
 import { useOriginStore } from '@/stores/originStore'
 import {
@@ -11,6 +11,11 @@ import {
   searchCountries,
   type Country,
 } from '@/utils/origins'
+
+defineProps<{
+  // The page is loading the titles of the choice
+  updating: boolean
+}>()
 
 const MAX_NAMES = 2
 
@@ -56,6 +61,15 @@ const boxClass = 'accent-accent size-5 shrink-0 cursor-pointer outline-none'
     panel-class="md:w-100"
     @open="onOpen"
   >
+    <!-- At the top: on a phone, the bottom of the menu can be off the screen -->
+    <p
+      role="status"
+      class="text-muted flex items-center gap-2 px-3 pt-1 pb-2 text-[0.9375rem] leading-tight"
+    >
+      <LoaderCircle v-if="updating" class="text-accent size-4 shrink-0 animate-spin" />
+      {{ updating ? 'Mise à jour de la page…' : 'La page se met à jour à chaque case cochée.' }}
+    </p>
+
     <button
       type="button"
       class="hover:bg-raised flex min-h-11 w-full items-center gap-2 rounded-md px-3 text-lg transition-colors"

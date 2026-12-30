@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { AxiosError, type InternalAxiosRequestConfig } from 'axios'
 import { createPinia, setActivePinia } from 'pinia'
 import api, { formErrorMessage } from '../axios'
@@ -77,9 +77,27 @@ describe('session', () => {
     expect(useAuthStore().isAuthenticated).toBe(false)
 
     setActivePinia(createPinia())
+    vi.useFakeTimers()
     mockServer(() => ({ status: 500, data: {} }))
-    await useAuthStore().initAuth()
+    const init = useAuthStore().initAuth()
+    await vi.advanceTimersByTimeAsync(3000)
+    vi.useRealTimers()
+    await init
     expect(useAuthStore().isAuthenticated).toBe(false)
+    expect(getToasts()).toHaveLength(1)
+  })
+
+  it('waits for an API that is restarting', async () => {
+    mockServer(() =>
+      calls.length < 3 ? { status: 500, data: {} } : { status: 200, data: { user } },
+    )
+    vi.useFakeTimers()
+    const init = useAuthStore().initAuth()
+    await vi.advanceTimersByTimeAsync(3000)
+    vi.useRealTimers()
+    await init
+    expect(useAuthStore().user).toEqual(user)
+    expect(getToasts()).toEqual([])
   })
 
   it('stays open when the logout fails, as the cookie is still there', async () => {

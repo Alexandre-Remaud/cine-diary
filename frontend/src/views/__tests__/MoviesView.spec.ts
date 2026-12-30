@@ -118,11 +118,14 @@ describe('MoviesView', () => {
     vi.useFakeTimers()
     const [anglophone, europe] = wrapper.findAll('input[type=checkbox]')
 
+    expect(wrapper.text()).toContain('La page se met à jour à chaque case cochée')
     await europe!.trigger('change')
+    expect(wrapper.text()).toContain('Mise à jour de la page…')
     await anglophone!.trigger('change')
     vi.runAllTimers()
     vi.useRealTimers()
     await flushPromises()
+    expect(wrapper.text()).not.toContain('Mise à jour de la page…')
     expect(get).toHaveBeenCalledExactlyOnceWith('/tmdb/discover/movie', {
       params: {
         genre: 878,

@@ -1,9 +1,26 @@
 import { defineStore } from 'pinia'
+import type { AxiosError } from 'axios'
 import api from '@/plugins/axios'
 
 type User = { id: number; email: string; nickname: string | null }
 
 const inForm = { errorInForm: true }
+
+const SESSION_RETRY_MS = 1000
+
+// An API that is restarting must not send a logged in user to the login page. Only the last
+// failure is worth a toast.
+async function fetchSession(retries = 3): Promise<User | null> {
+  try {
+    const { data } = await api.get<{ user: User | null }>('/auth/me', { errorInForm: retries > 0 })
+    return data.user
+  } catch (err) {
+    const status = (err as AxiosError).response?.status ?? 500
+    if (!retries || status < 500) throw err
+    await new Promise((resolve) => setTimeout(resolve, SESSION_RETRY_MS))
+    return fetchSession(retries - 1)
+  }
+}
 
 export const useAuthStore = defineStore('auth', {
   state: () => ({
@@ -18,10 +35,9 @@ export const useAuthStore = defineStore('auth', {
     // The session cookie is out of reach of the scripts, so only the API knows who is logged in.
     // Called before every navigation, but only asks once.
     initAuth() {
-      this.pendingInit ??= api
-        .get<{ user: User | null }>('/auth/me')
-        .then((res) => {
-          this.user = res.data.user
+      this.pendingInit ??= fetchSession()
+        .then((user) => {
+          this.user = user
         })
         .catch(() => this.clearSession())
       return this.pendingInit
