@@ -9,6 +9,7 @@ import api from '@/plugins/axios'
 import { useWatchlistStore } from '@/stores/watchlistStore'
 import { formatDuration } from '@/utils/date'
 import { DRAW_TYPES, DURATIONS, getCandidates, type DrawFilters } from '@/utils/draw'
+import { getGenreName } from '@/utils/genres'
 import { getEntryRoute } from '@/utils/media'
 import { Dices } from '@lucide/vue'
 
@@ -26,7 +27,8 @@ const load = async () => {
   loading.value = true
   failed.value = false
   try {
-    picks.value = (await api.get<WatchlistPick[]>('/watchlist/picks')).data
+    const { data } = await api.get<WatchlistPick[]>('/watchlist/picks')
+    picks.value = data.map((pick) => ({ ...pick, genres: pick.genres.map(getGenreName) }))
   } catch {
     failed.value = true
   } finally {

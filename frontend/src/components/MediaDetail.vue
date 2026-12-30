@@ -4,6 +4,7 @@ import MediaBackdrop from '@/components/MediaBackdrop.vue'
 import MediaPoster from '@/components/MediaPoster.vue'
 import RetryError from '@/components/RetryError.vue'
 import { formatDuration } from '@/utils/date'
+import { getGenreName } from '@/utils/genres'
 import { getTitle, getVote, getYear, isMovie } from '@/utils/media'
 import { Star } from '@lucide/vue'
 
@@ -56,7 +57,7 @@ const emit = defineEmits<{
               :to="{ name: isMovie(media) ? 'Movies' : 'TvShow', query: { genre: genre.id } }"
               class="bg-raised hover:bg-line inline-block rounded-full px-3 py-1 text-[0.9375rem] transition-colors"
             >
-              {{ genre.name }}
+              {{ getGenreName(genre.name) }}
             </RouterLink>
           </li>
         </ul>

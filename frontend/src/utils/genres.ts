@@ -4,6 +4,20 @@ export interface Genre {
   name: string
 }
 
+// The French answers of TMDB keep some genres of shows in English, or with English capitals
+const FRENCH_NAMES: Record<string, string> = {
+  'Action & Adventure': 'Action et aventure',
+  Kids: 'Jeunesse',
+  News: 'Actualités',
+  Reality: 'Télé-réalité',
+  'Science-Fiction': 'Science-fiction',
+  'Science-Fiction & Fantastique': 'Science-fiction et fantastique',
+  Soap: 'Feuilleton',
+  Talk: 'Talk-show',
+  'War & Politics': 'Guerre et politique',
+}
+export const getGenreName = (name: string) => FRENCH_NAMES[name] ?? name
+
 export const GENRES: Record<'movie' | 'tv', Genre[]> = {
   movie: [
     { id: 28, name: 'Action' },
@@ -28,6 +42,7 @@ export const GENRES: Record<'movie' | 'tv', Genre[]> = {
   ],
   tv: [
     { id: 10759, name: 'Action et aventure' },
+    { id: 10763, name: 'Actualités' },
     { id: 16, name: 'Animation' },
     { id: 35, name: 'Comédie' },
     { id: 80, name: 'Crime' },
@@ -41,6 +56,7 @@ export const GENRES: Record<'movie' | 'tv', Genre[]> = {
     // Not a genre of TMDB for shows: the API looks for the keyword instead
     { id: 10749, name: 'Romance' },
     { id: 10765, name: 'Science-fiction et fantastique' },
+    { id: 10767, name: 'Talk-show' },
     { id: 10764, name: 'Télé-réalité' },
     { id: 37, name: 'Western' },
   ],
