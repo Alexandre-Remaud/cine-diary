@@ -1,9 +1,13 @@
 import { defineStore } from 'pinia'
 import api from '@/plugins/axios'
 import { useAuthStore } from '@/stores/authStore'
+import { useWatchlistStore } from '@/stores/watchlistStore'
 import type { DiaryEntry, DiaryTarget } from '@shared/types/diary.d.ts'
 
-type DiaryInput = Omit<DiaryEntry, 'firstWatchedAt' | 'lastWatchedAt'>
+// A rating or a comment left out is not changed
+type DiaryInput = DiaryTarget &
+  Pick<DiaryEntry, 'title' | 'posterPath'> &
+  Partial<Pick<DiaryEntry, 'rating' | 'comment'>>
 
 const isSameTarget = (a: DiaryTarget, b: DiaryTarget) =>
   a.mediaType === b.mediaType && a.tmdbId === b.tmdbId && a.seasonNumber === b.seasonNumber
@@ -11,10 +15,15 @@ const isSameTarget = (a: DiaryTarget, b: DiaryTarget) =>
 const getUrl = ({ mediaType, tmdbId, seasonNumber }: DiaryTarget) =>
   `/diary/${mediaType}/${tmdbId}` + (seasonNumber === null ? '' : `/season/${seasonNumber}`)
 
+// Only the latest request counts, and none does once an entry has changed in the meantime
+let latestRequest = 0
+
 export const useDiaryStore = defineStore('diary', {
   state: () => ({
     entries: [] as DiaryEntry[],
     loading: false,
+    // Whether `entries` are really the ones of the user
+    loaded: false,
     userId: null as number | null,
     error: null as string | null,
   }),
@@ -29,36 +38,54 @@ export const useDiaryStore = defineStore('diary', {
       // Kept from the previous visit, so that the page can restore its scroll position,
       // but never shown to another user
       const userId = useAuthStore().user?.id ?? null
-      if (userId !== this.userId) this.entries = []
+      if (userId === this.userId && this.loading) return
+      if (userId !== this.userId) {
+        this.entries = []
+        this.loaded = false
+      }
       this.userId = userId
+      const request = ++latestRequest
       this.loading = true
       this.error = null
       try {
         const res = await api.get<DiaryEntry[]>('/diary')
+        if (request !== latestRequest) return
         this.entries = res.data
+        this.loaded = true
       } catch {
+        if (request !== latestRequest) return
         this.error = 'Erreur lors du chargement du journal'
       } finally {
-        this.loading = false
+        if (request === latestRequest) this.loading = false
       }
+    },
+
+    dropLoad() {
+      latestRequest++
+      this.loading = false
     },
 
     async save(input: DiaryInput) {
       const { title, posterPath, rating, comment } = input
       const body = { title, posterPath, rating, comment }
       const res = await api.put<DiaryEntry>(getUrl(input), body)
+      this.dropLoad()
       const index = this.entries.findIndex((entry) => isSameTarget(entry, input))
       if (index === -1) this.entries.unshift(res.data)
       else this.entries[index] = res.data
+      // The API does the same
+      if (input.seasonNumber === null) useWatchlistStore().forget(input.mediaType, input.tmdbId)
     },
 
     async rewatch(target: DiaryTarget) {
       const res = await api.post<DiaryEntry>(`${getUrl(target)}/rewatch`)
+      this.dropLoad()
       this.entries = this.entries.map((entry) => (isSameTarget(entry, target) ? res.data : entry))
     },
 
     async remove(target: DiaryTarget) {
       await api.delete(getUrl(target))
+      this.dropLoad()
       this.entries = this.entries.filter((entry) => !isSameTarget(entry, target))
     },
   },

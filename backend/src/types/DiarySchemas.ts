@@ -15,6 +15,7 @@ export const diaryParamsSchema = z
     message: 'Un film n’a pas de saison',
   })
 
+// A rating or a comment left out is not changed, unlike a null one
 export const diaryEntrySchema = z.object({
   title: z.string().trim().min(1, 'Le titre est requis').max(500),
   posterPath: z
@@ -27,14 +28,13 @@ export const diaryEntrySchema = z.object({
     .int()
     .min(1, 'La note doit être comprise entre 1 et 10')
     .max(10, 'La note doit être comprise entre 1 et 10')
-    .nullish()
-    .transform((value) => value ?? null),
+    .nullish(),
   comment: z
     .string()
     .trim()
     .max(2000, 'Le commentaire ne doit pas dépasser 2000 caractères')
     .nullish()
-    .transform((value) => value || null),
+    .transform((value) => (value === undefined ? undefined : value || null)),
 })
 
 export type DiaryParams = z.infer<typeof diaryParamsSchema>

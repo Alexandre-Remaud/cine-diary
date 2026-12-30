@@ -2,6 +2,9 @@
 @import '@fontsource-variable/sofia-sans';
 @import '@fontsource-variable/sofia-sans-extra-condensed';
 
+@custom-variant mouse (@media (hover: hover));
+@custom-variant touch (@media (hover: none));
+
 @theme {
   --color-ground: #170c11;
   --color-surface: #24141b;

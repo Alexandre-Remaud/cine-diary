@@ -4,10 +4,15 @@ import { useAuthStore } from '@/stores/authStore'
 import type { DiaryMediaType } from '@shared/types/diary.d.ts'
 import type { WatchlistEntry } from '@shared/types/watchlist.d.ts'
 
+// Only the latest request counts, and none does once an entry has changed in the meantime
+let latestRequest = 0
+
 export const useWatchlistStore = defineStore('watchlist', {
   state: () => ({
     entries: [] as WatchlistEntry[],
     loading: false,
+    // Whether `entries` are really the ones of the user
+    loaded: false,
     userId: null as number | null,
     error: null as string | null,
   }),
@@ -22,17 +27,25 @@ export const useWatchlistStore = defineStore('watchlist', {
       // Kept from the previous visit, so that the page can restore its scroll position,
       // but never shown to another user
       const userId = useAuthStore().user?.id ?? null
-      if (userId !== this.userId) this.entries = []
+      if (userId === this.userId && this.loading) return
+      if (userId !== this.userId) {
+        this.entries = []
+        this.loaded = false
+      }
       this.userId = userId
+      const request = ++latestRequest
       this.loading = true
       this.error = null
       try {
         const res = await api.get<WatchlistEntry[]>('/watchlist')
+        if (request !== latestRequest) return
         this.entries = res.data
+        this.loaded = true
       } catch {
+        if (request !== latestRequest) return
         this.error = 'Erreur lors du chargement de la liste à voir'
       } finally {
-        this.loading = false
+        if (request === latestRequest) this.loading = false
       }
     },
 
@@ -49,6 +62,8 @@ export const useWatchlistStore = defineStore('watchlist', {
 
     // Without a request: the API already takes a title out of the list once it is watched
     forget(mediaType: DiaryMediaType, tmdbId: number) {
+      latestRequest++
+      this.loading = false
       this.entries = this.entries.filter(
         (entry) => entry.mediaType !== mediaType || entry.tmdbId !== tmdbId,
       )

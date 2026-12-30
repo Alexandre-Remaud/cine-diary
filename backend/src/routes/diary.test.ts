@@ -79,6 +79,16 @@ describe('diary routes', () => {
     ])
   })
 
+  it('keeps the rating and the comment when they are left out, and clears them when null', async () => {
+    const title = 'Fight Club'
+    await client.put('/diary/movie/550').send({ title, rating: 9, comment: 'Superbe' })
+    const res = await client.put('/diary/movie/550').send({ title })
+    expect(res.body).toMatchObject({ rating: 9, comment: 'Superbe' })
+
+    const cleared = await client.put('/diary/movie/550').send({ title, rating: null, comment: '' })
+    expect(cleared.body).toMatchObject({ rating: null, comment: null })
+  })
+
   it('keeps a show and each of its seasons apart, special episodes included', async () => {
     await client.put('/diary/tv/1396').send({ title: 'Breaking Bad', rating: 9 })
     await client.put('/diary/tv/1396/season/0').send({ title: 'Breaking Bad', rating: 5 })
