@@ -45,18 +45,25 @@ const matchesRating = ({ rating }: DiaryEntry, filter: DiaryFilters['rating']) =
   return filter === 'none' ? rating === null : rating !== null && rating >= Number(filter)
 }
 
-export const filterEntries = (
-  entries: DiaryEntry[],
-  { type, rating, text }: Omit<DiaryFilters, 'sort'>,
-): DiaryEntry[] => {
+export const filterByTitle = <T extends Pick<DiaryEntry, 'mediaType' | 'title'>>(
+  entries: T[],
+  { type, text }: Pick<DiaryFilters, 'type' | 'text'>,
+): T[] => {
   const search = normalize(text)
   return entries.filter(
     (entry) =>
-      (type === 'all' || entry.mediaType === type) &&
-      matchesRating(entry, rating) &&
-      normalize(entry.title).includes(search),
+      (type === 'all' || entry.mediaType === type) && normalize(entry.title).includes(search),
   )
 }
+
+export const filterEntries = (
+  entries: DiaryEntry[],
+  { type, rating, text }: Omit<DiaryFilters, 'sort'>,
+): DiaryEntry[] =>
+  filterByTitle(entries, { type, text }).filter((entry) => matchesRating(entry, rating))
+
+export const compareTitles = (a: { title: string }, b: { title: string }) =>
+  a.title.localeCompare(b.title, 'fr', { numeric: true })
 
 // The entries come with the latest viewing first and the unknown dates last. Sorting is stable, so
 // that order remains between equal entries.
@@ -73,9 +80,7 @@ const sortEntries = (entries: DiaryEntry[], sort: DiaryFilters['sort']): DiaryEn
       return [...entries].sort((a, b) => (b.rating ?? 0) - (a.rating ?? 0))
     case 'title':
       return [...entries].sort(
-        (a, b) =>
-          a.title.localeCompare(b.title, 'fr', { numeric: true }) ||
-          (a.seasonNumber ?? -1) - (b.seasonNumber ?? -1),
+        (a, b) => compareTitles(a, b) || (a.seasonNumber ?? -1) - (b.seasonNumber ?? -1),
       )
   }
 }

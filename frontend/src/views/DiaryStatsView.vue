@@ -3,6 +3,7 @@ import { computed, onMounted, ref } from 'vue'
 import { storeToRefs } from 'pinia'
 import BarChart from '@/components/BarChart.vue'
 import BaseButton from '@/components/BaseButton.vue'
+import BaseSelect from '@/components/BaseSelect.vue'
 import DiaryFigures from '@/components/DiaryFigures.vue'
 import LoadState from '@/components/LoadState.vue'
 import { useDiaryStore } from '@/stores/diaryStore'
@@ -13,7 +14,9 @@ const diaryStore = useDiaryStore()
 const { entries } = storeToRefs(diaryStore)
 
 const year = ref(new Date().getFullYear())
-const years = computed(() => getYears(entries.value))
+const years = computed(() =>
+  getYears(entries.value).map((value) => ({ value, label: String(value) })),
+)
 
 const months = computed(() =>
   countByMonth(entries.value, year.value).map((value, month) => {
@@ -60,13 +63,7 @@ onMounted(() => diaryStore.load())
         <section class="bg-surface rounded-xl p-5 md:p-7">
           <div class="flex flex-wrap items-center justify-between gap-3">
             <h2 class="title text-3xl">Visionnages par mois</h2>
-            <select
-              v-model="year"
-              aria-label="Année"
-              class="bg-raised hover:bg-line min-h-11 cursor-pointer rounded-full border-r-12 border-transparent pl-4 font-semibold transition-colors"
-            >
-              <option v-for="option in years" :key="option" :value="option">{{ option }}</option>
-            </select>
+            <BaseSelect v-model="year" :options="years" aria-label="Année" />
           </div>
           <p class="text-muted mt-2 mb-6">
             {{ viewingCount }} en {{ year }}, sans les dates inconnues
