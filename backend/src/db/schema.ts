@@ -93,6 +93,8 @@ export const showProgress = sqliteTable(
     // null for the whole season
     episodeNumber: integer('episode_number'),
     updatedAt: integer('updated_at', { mode: 'timestamp_ms' }).notNull(),
+    // null while the show is followed. The episode is kept, to go on from there one day.
+    abandonedAt: integer('abandoned_at', { mode: 'timestamp_ms' }),
   },
   (table) => [uniqueIndex('show_progress_target_idx').on(table.userId, table.tmdbId)],
 )

@@ -17,7 +17,16 @@ const lists = ref<TmdbMedia[][]>([])
 const loading = ref(false)
 const error = ref<string | null>(null)
 
-const seeds = computed(() => (diaryStore.loaded ? pickSeeds(diaryStore.entries) : []))
+// Known together, so that the suggestions are only asked once
+const isReady = computed(() => diaryStore.loaded && (progressStore.loaded || !!progressStore.error))
+const seeds = computed(() =>
+  isReady.value
+    ? pickSeeds(
+        diaryStore.entries,
+        progressStore.abandoned.map(({ tmdbId }) => tmdbId),
+      )
+    : [],
+)
 const seedKeys = computed(() =>
   seeds.value.map(({ mediaType, tmdbId }) => `${mediaType}/${tmdbId}`).join(),
 )
@@ -65,7 +74,7 @@ const suggestions = computed(() =>
     :retry="load"
     :icon="Sparkles"
   />
-  <section v-else-if="diaryStore.loaded && !seeds.length" class="gutter">
+  <section v-else-if="isReady && !seeds.length" class="gutter">
     <h2 class="title flex items-center gap-2.5 text-3xl md:text-4xl">
       <Sparkles class="text-accent size-6 shrink-0" />Pour vous
     </h2>

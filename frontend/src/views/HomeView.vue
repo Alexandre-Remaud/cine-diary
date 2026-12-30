@@ -33,7 +33,9 @@ const { homeRails, loading, error } = storeToRefs(tmdbStore)
 const isWaiting = computed(() => !progressStore.loaded && !progressStore.error)
 
 const shows = computed(() => {
-  const current = progressStore.entries.filter(({ status }) => status !== 'finished')
+  const current = progressStore.entries.filter(
+    ({ status }) => status !== 'finished' && status !== 'abandoned',
+  )
   return [
     ...current.filter(({ status }) => status === 'available'),
     ...current.filter(({ status }) => status !== 'available'),

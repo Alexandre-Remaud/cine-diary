@@ -12,6 +12,7 @@ import DiaryPanel from '@/components/DiaryPanel.vue'
 import MediaDetail from '@/components/MediaDetail.vue'
 import SeasonList from '@/components/SeasonList.vue'
 import Rail from '@/components/TmdbRail.vue'
+import ShowFollowing from '@/components/ShowFollowing.vue'
 import WatchProviders from '@/components/WatchProviders.vue'
 import WatchlistButton from '@/components/WatchlistButton.vue'
 import { usePageTitle } from '@/composables/usePageTitle'
@@ -60,6 +61,7 @@ onMounted(() => {
     <div v-if="tmdbStore.currentMedia" class="flex flex-wrap items-end gap-3">
       <DiaryPanel :media="tmdbStore.currentMedia" />
       <WatchlistButton :media="tmdbStore.currentMedia" />
+      <ShowFollowing v-if="type === 'tv'" :tmdb-id="id" />
       <BaseButton
         v-if="tmdbStore.currentMedia.trailerUrl"
         :href="tmdbStore.currentMedia.trailerUrl"

@@ -16,6 +16,9 @@ describe('suggestions', () => {
       3, 5, 1,
     ])
     expect(pickSeeds([entry(2, 6)])).toEqual([])
+    const liked = { ...entry(4, 9), mediaType: 'tv' as const }
+    expect(pickSeeds([liked])).toHaveLength(1)
+    expect(pickSeeds([liked], [4])).toEqual([])
   })
 
   it('takes from each list in turn, without what is already known', () => {

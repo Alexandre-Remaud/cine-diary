@@ -6,7 +6,7 @@ import { useAuthStore } from '@/stores/authStore'
 import { useDiaryStore } from '@/stores/diaryStore'
 import { useProgressStore } from '@/stores/progressStore'
 import { useWatchlistStore } from '@/stores/watchlistStore'
-import { Bookmark, BookmarkCheck, BookmarkPlus, Eye, Plus, Tv } from '@lucide/vue'
+import { Bookmark, BookmarkCheck, BookmarkPlus, CirclePause, Eye, Plus, Tv } from '@lucide/vue'
 
 // The entries of the stores are passed whole
 defineOptions({ inheritAttrs: false })
@@ -58,6 +58,9 @@ const badge = computed(() => {
       text: rating ? `${rating}/10` : 'Vu',
       label: rating ? 'Vu, ma note\u00a0:' : '',
     }
+  }
+  if (progress.value?.status === 'abandoned') {
+    return { icon: CirclePause, text: 'Abandonnée', label: '' }
   }
   if (seasonCount.value) {
     const text = seasonCount.value > 1 ? `${seasonCount.value} saisons` : '1 saison'

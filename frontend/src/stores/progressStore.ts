@@ -24,10 +24,14 @@ export const useProgressStore = defineStore('progress', {
   getters: {
     findEntry: (state) => (tmdbId: number) =>
       state.entries.find((entry) => entry.tmdbId === tmdbId),
-    // In the middle of a season. Whole seasons do not count: marking one as watched keeps the show
-    // in the watchlist.
+    // In the middle of a season, or abandoned. Whole seasons do not count: marking one as watched
+    // keeps the show in the watchlist.
     isStarted: (state) => (tmdbId: number) =>
-      state.entries.some((entry) => entry.tmdbId === tmdbId && !!entry.episodeNumber),
+      state.entries.some(
+        (entry) =>
+          entry.tmdbId === tmdbId && (!!entry.episodeNumber || entry.status === 'abandoned'),
+      ),
+    abandoned: (state) => state.entries.filter(({ status }) => status === 'abandoned'),
   },
 
   actions: {
@@ -63,8 +67,28 @@ export const useProgressStore = defineStore('progress', {
     },
 
     // Puts back an entry as it was, to undo a change
-    async restore({ tmdbId, title, posterPath, seasonNumber, episodeNumber }: ProgressEntry) {
+    async restore({
+      tmdbId,
+      title,
+      posterPath,
+      seasonNumber,
+      episodeNumber,
+      status,
+    }: ProgressEntry) {
       await this.save({ tmdbId, title, posterPath, seasonNumber, episodeNumber })
+      if (status === 'abandoned') await this.abandon(tmdbId)
+    },
+
+    async abandon(tmdbId: number) {
+      const res = await api.put<ProgressEntry>(`/progress/${tmdbId}/abandoned`)
+      this.forget(tmdbId)
+      this.entries.unshift(res.data)
+    },
+
+    async resume(tmdbId: number) {
+      const res = await api.delete<ProgressEntry>(`/progress/${tmdbId}/abandoned`)
+      this.forget(tmdbId)
+      this.entries.unshift(res.data)
     },
 
     async remove(tmdbId: number) {

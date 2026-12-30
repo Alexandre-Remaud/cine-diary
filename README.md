@@ -38,6 +38,8 @@ There is one entry per movie, show or season, with the dates of the first and la
 
 The last episode watched of a show is kept, all the previous ones being counted as watched. It is set from the list of episodes, or from the home page with the next episode to watch. Adding a season to the diary moves the show to the end of that season, and marking the whole show as watched ends it. The other way round, the last episode of a season offers to add that season to the diary, or the whole show at its very end. Without any progress, the episodes of a show in the diary count as watched, except the ones out since. An episode ticked by mistake from the home page can be undone from its confirmation, as can a title removed from the watchlist or marked as watched from its poster. A show with nothing left to watch leaves the home page, until TMDB announces a new episode.
 
+A show can be abandoned from its card on the home page or from its own page. It then leaves the shows in progress, the banner, the watchlist and the draw, and TMDB is no longer asked about it, but its last episode is kept: resuming it, or ticking another episode, goes on from there. The type filter of the diary lists the abandoned shows. They do not count in the stats, unlike their seasons marked as watched, and suggest nothing.
+
 The home page starts with these shows, the watchlist and the last viewings. Above them, a banner offers the next episode: with several shows to watch, it slides between up to five of them, with arrows, dots, the arrow keys or a swipe, and never on its own.
 
 ## Watchlist

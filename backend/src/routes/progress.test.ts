@@ -124,7 +124,39 @@ describe('progress routes', async () => {
     expect(await getProgress()).toEqual([])
   })
 
+  it('keeps the episode of an abandoned show, without asking TMDB, until it is resumed', async () => {
+    await watch(1, 1)
+    get.mockClear()
+    const { body } = await client.put('/progress/1396/abandoned')
+    expect(body).toMatchObject({ seasonNumber: 1, episodeNumber: 1, status: 'abandoned' })
+    expect(await getProgress()).toEqual([body])
+    expect(get).not.toHaveBeenCalled()
+
+    const resumed = await client.delete('/progress/1396/abandoned')
+    expect(resumed.body).toMatchObject({ status: 'available', next: { episodeNumber: 2 } })
+    await client.put('/progress/1396/abandoned')
+    await watch(1, 2)
+    expect(await getProgress()).toMatchObject([{ episodeNumber: 2, status: 'available' }])
+  })
+
+  it('only abandons the shows in progress of the user', async () => {
+    await watch(1, 1)
+    const other = createClient(app, 'other@example.com')
+    expect((await other.put('/progress/1396/abandoned')).status).toBe(404)
+    expect((await other.delete('/progress/1396/abandoned')).status).toBe(404)
+    expect(await getProgress()).toMatchObject([{ status: 'available' }])
+  })
+
   describe('with the diary', () => {
+    it('lets an abandoned season be rated, and resumes with a later one', async () => {
+      await watch(1, 1)
+      await client.put('/progress/1396/abandoned')
+      await client.put('/diary/tv/1396/season/1').send({ ...SHOW, rating: 3 })
+      expect(await getProgress()).toMatchObject([{ episodeNumber: 1, status: 'abandoned' }])
+      await client.put('/diary/tv/1396/season/2').send(SHOW)
+      expect(await getProgress()).toMatchObject([{ seasonNumber: 2, status: 'finished' }])
+    })
+
     it('moves on when a season is added, and never back', async () => {
       await client.put('/diary/tv/1396/season/2').send(SHOW)
       expect(await getProgress()).toMatchObject([{ seasonNumber: 2, episodeNumber: null }])

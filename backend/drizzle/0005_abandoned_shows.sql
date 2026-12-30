@@ -1,0 +1,1 @@
+ALTER TABLE `show_progress` ADD `abandoned_at` integer;
