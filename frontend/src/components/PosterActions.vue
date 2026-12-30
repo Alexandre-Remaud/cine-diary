@@ -4,8 +4,9 @@ import type { DiaryMediaType } from '@shared/types/diary.d.ts'
 import { useSaving } from '@/composables/useSaving'
 import { useAuthStore } from '@/stores/authStore'
 import { useDiaryStore } from '@/stores/diaryStore'
+import { useProgressStore } from '@/stores/progressStore'
 import { useWatchlistStore } from '@/stores/watchlistStore'
-import { Bookmark, BookmarkCheck, BookmarkPlus, Eye, Plus } from '@lucide/vue'
+import { Bookmark, BookmarkCheck, BookmarkPlus, Eye, Plus, Tv } from '@lucide/vue'
 
 // The entries of the stores are passed whole
 defineOptions({ inheritAttrs: false })
@@ -21,6 +22,7 @@ const props = defineProps<{
 
 const authStore = useAuthStore()
 const diaryStore = useDiaryStore()
+const progressStore = useProgressStore()
 const watchlistStore = useWatchlistStore()
 const { saving, run } = useSaving()
 
@@ -41,6 +43,9 @@ const seasonCount = computed(
         mediaType === props.mediaType && tmdbId === props.tmdbId && seasonNumber !== null,
     ).length,
 )
+const progress = computed(() =>
+  props.mediaType === 'tv' ? progressStore.findEntry(props.tmdbId) : undefined,
+)
 const isListed = computed(() => watchlistStore.includes(props.mediaType, props.tmdbId))
 
 const badge = computed(() => {
@@ -56,6 +61,12 @@ const badge = computed(() => {
   if (seasonCount.value) {
     const text = seasonCount.value > 1 ? `${seasonCount.value} saisons` : '1 saison'
     return { icon: Eye, text, label: 'Vu\u00a0:' }
+  }
+  // Followed episode by episode, without anything in the diary
+  if (progress.value) {
+    return progress.value.status === 'finished'
+      ? { icon: Eye, text: 'Vu', label: '' }
+      : { icon: Tv, text: 'En cours', label: '' }
   }
   return isListed.value ? { icon: Bookmark, text: 'À voir', label: '' } : null
 })

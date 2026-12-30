@@ -8,21 +8,24 @@ import ToastContainer from './components/ToastContainer.vue'
 import AppFooter from './components/AppFooter.vue'
 import { useAuthStore } from './stores/authStore'
 import { useDiaryStore } from './stores/diaryStore'
+import { useProgressStore } from './stores/progressStore'
 import { useWatchlistStore } from './stores/watchlistStore'
 
 const router = useRouter()
 const authStore = useAuthStore()
 const diaryStore = useDiaryStore()
+const progressStore = useProgressStore()
 const watchlistStore = useWatchlistStore()
 // Not uiStore.isLoading: hiding the view during a login would empty its form
 const isStarting = ref(true)
 
-// Every poster shows whether the title is watched or listed
+// Every poster shows whether the title is watched, in progress or listed
 watch(
   () => authStore.user?.id,
   (userId) => {
     if (!userId) return
     diaryStore.load()
+    progressStore.load()
     watchlistStore.load()
   },
   { immediate: true },

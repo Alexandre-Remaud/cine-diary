@@ -5,8 +5,10 @@ import PosterActions from '../PosterActions.vue'
 import api from '@/plugins/axios'
 import { useAuthStore } from '@/stores/authStore'
 import { useDiaryStore } from '@/stores/diaryStore'
+import { useProgressStore } from '@/stores/progressStore'
 import { useWatchlistStore } from '@/stores/watchlistStore'
 import type { DiaryEntry } from '@shared/types/diary.d.ts'
+import type { ProgressEntry } from '@shared/types/progress.d.ts'
 
 const show = { mediaType: 'tv' as const, tmdbId: 1396, title: 'Breaking Bad', posterPath: null }
 const watched = { ...show, seasonNumber: null, rating: null } as DiaryEntry
@@ -53,6 +55,14 @@ describe('PosterActions', () => {
     const wrapper = mountActions(entries)
     expect(wrapper.findAll('p').map((badge) => badge.text())).toEqual(badges)
     expect(wrapper.find('button').exists()).toBe(hasButtons)
+  })
+
+  it.each([
+    ['available', 'En cours'],
+    ['finished', 'Vu'],
+  ] as const)('tells a show followed by episode (%s)', (status, badge) => {
+    useProgressStore().entries = [{ tmdbId: 1396, status } as ProgressEntry]
+    expect(mountActions().get('p').text()).toBe(badge)
   })
 
   it('lists the title, then marks it as watched, which takes it out of the list', async () => {
