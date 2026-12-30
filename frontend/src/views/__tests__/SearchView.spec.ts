@@ -71,7 +71,7 @@ describe('SearchView', () => {
   it('reads the search from the URL and can narrow it to the shows', async () => {
     get.mockResolvedValue(answer([]))
     const { router, wrapper } = await mountView('/recherche?q=alien')
-    expect(wrapper.text()).toContain('Aucun résultat pour « alien »')
+    expect(wrapper.text()).toContain('Aucun résultat pour «\u00a0alien\u00a0»')
 
     await wrapper.get('input[value=tv]').setValue()
     await flushPromises()

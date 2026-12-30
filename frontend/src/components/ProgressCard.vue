@@ -22,7 +22,7 @@ const subtitle = computed(() => {
   if (!next) {
     return episodeNumber === null
       ? `Saison ${seasonNumber} vue`
-      : `Vu : S${seasonNumber} É${episodeNumber}`
+      : `Vu\u00a0: S${seasonNumber} É${episodeNumber}`
   }
   const code = `S${next.seasonNumber} É${next.episodeNumber}`
   if (status === 'available') return `${code} · ${next.name}`
@@ -32,13 +32,16 @@ const subtitle = computed(() => {
 const remove = async () => {
   const { title, tmdbId } = props.entry
   const confirmed = await confirmStore.ask({
-    title: 'Retirer des séries en cours ?',
-    message: `« ${title} » ne sera plus suivie et votre avancée dans la série sera effacée.`,
+    title: 'Retirer des séries en cours\u00a0?',
+    message: `«\u00a0${title}\u00a0» ne sera plus suivie et votre avancée dans la série sera effacée.`,
     confirmLabel: 'Retirer la série',
     danger: true,
   })
   if (!confirmed) return
-  return run(() => progressStore.remove(tmdbId), `« ${title} » retiré des séries en cours`)
+  return run(
+    () => progressStore.remove(tmdbId),
+    `«\u00a0${title}\u00a0» retiré des séries en cours`,
+  )
 }
 
 const buttonClasses =
@@ -53,7 +56,7 @@ const buttonClasses =
         class="top-2 right-2"
         :class="buttonClasses"
         :disabled="saving"
-        :aria-label="`Retirer « ${entry.title} » des séries en cours`"
+        :aria-label="`Retirer «&nbsp;${entry.title}&nbsp;» des séries en cours`"
         title="Retirer des séries en cours"
         @click="remove"
       >
@@ -65,7 +68,7 @@ const buttonClasses =
         class="right-2 bottom-2"
         :class="buttonClasses"
         :disabled="saving"
-        :aria-label="`Marquer l’épisode suivant de « ${entry.title} » comme vu`"
+        :aria-label="`Marquer l’épisode suivant de «&nbsp;${entry.title}&nbsp;» comme vu`"
         title="Épisode vu"
         @click="watchNext(entry)"
       >

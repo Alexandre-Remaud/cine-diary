@@ -17,6 +17,6 @@ import BaseButton from '@/components/BaseButton.vue'
         <BaseButton to="/login" variant="ghost" size="lg">Se connecter</BaseButton>
       </div>
     </div>
-    <img src="/favicon.svg" alt="" class="hidden w-96 shrink -rotate-12 lg:block" />
+    <img src="/favicon.svg?v=2" alt="" class="hidden w-96 shrink -rotate-12 lg:block" />
   </section>
 </template>

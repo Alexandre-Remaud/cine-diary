@@ -27,7 +27,7 @@ const images = computed(() => ({
       <p class="text-xl font-semibold">À suivre</p>
       <h1 class="title mt-2 text-6xl md:text-8xl">{{ entry.title }}</h1>
       <p v-if="entry.next" class="mt-4 text-lg font-semibold">
-        Saison {{ entry.next.seasonNumber }}, épisode {{ entry.next.episodeNumber }} :
+        Saison {{ entry.next.seasonNumber }}, épisode {{ entry.next.episodeNumber }}&nbsp;:
         {{ entry.next.name }}
       </p>
       <div class="mt-6 flex flex-wrap gap-3">

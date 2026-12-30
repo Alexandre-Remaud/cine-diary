@@ -38,14 +38,14 @@ describe('PosterActions', () => {
 
   it.each([
     [[watched], ['Vu'], false],
-    [[{ ...watched, rating: 8 }], ['Vu, ma note : 8/10'], false],
-    [[{ ...watched, seasonNumber: 1 }], ['Vu : 1 saison'], true],
+    [[{ ...watched, rating: 8 }], ['Vu, ma note\u00a0: 8/10'], false],
+    [[{ ...watched, seasonNumber: 1 }], ['Vu\u00a0: 1 saison'], true],
     [
       [
         { ...watched, seasonNumber: 1 },
         { ...watched, seasonNumber: 2 },
       ],
-      ['Vu : 2 saisons'],
+      ['Vu\u00a0: 2 saisons'],
       true,
     ],
     [[{ ...watched, tmdbId: 1 }], [], true],

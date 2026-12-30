@@ -47,11 +47,15 @@ const badge = computed(() => {
   if (props.pinned) return null
   if (entry.value) {
     const { rating } = entry.value
-    return { icon: Eye, text: rating ? `${rating}/10` : 'Vu', label: rating ? 'Vu, ma note :' : '' }
+    return {
+      icon: Eye,
+      text: rating ? `${rating}/10` : 'Vu',
+      label: rating ? 'Vu, ma note\u00a0:' : '',
+    }
   }
   if (seasonCount.value) {
     const text = seasonCount.value > 1 ? `${seasonCount.value} saisons` : '1 saison'
-    return { icon: Eye, text, label: 'Vu :' }
+    return { icon: Eye, text, label: 'Vu\u00a0:' }
   }
   return isListed.value ? { icon: Bookmark, text: 'À voir', label: '' } : null
 })
@@ -68,18 +72,18 @@ const media = computed(() => ({
 
 const markAsWatched = async () => {
   const save = () => diaryStore.save({ ...media.value, seasonNumber: null })
-  if (await run(save, `« ${props.title} » ajouté au journal`)) open.value = false
+  if (await run(save, `«\u00a0${props.title}\u00a0» ajouté au journal`)) open.value = false
 }
 
 const toggleWatchlist = async () => {
   const done = isListed.value
     ? await run(
         () => watchlistStore.remove(props.mediaType, props.tmdbId),
-        `« ${props.title} » retiré de la liste à voir`,
+        `«\u00a0${props.title}\u00a0» retiré de la liste à voir`,
       )
     : await run(
         () => watchlistStore.add(media.value),
-        `« ${props.title} » ajouté à la liste à voir`,
+        `«\u00a0${props.title}\u00a0» ajouté à la liste à voir`,
       )
   if (done) open.value = false
 }
@@ -113,7 +117,7 @@ const buttonClasses =
           type="button"
           :class="buttonClasses"
           :disabled="saving"
-          :aria-label="`Marquer « ${title} » comme vu`"
+          :aria-label="`Marquer «&nbsp;${title}&nbsp;» comme vu`"
           title="Marquer comme vu"
           @click="markAsWatched"
         >
@@ -124,7 +128,7 @@ const buttonClasses =
           :class="buttonClasses"
           :disabled="saving"
           :aria-pressed="isListed"
-          :aria-label="`« ${title} » dans la liste à voir`"
+          :aria-label="`«&nbsp;${title}&nbsp;» dans la liste à voir`"
           :title="isListed ? 'Retirer de la liste à voir' : 'À voir plus tard'"
           @click="toggleWatchlist"
         >
@@ -140,7 +144,7 @@ const buttonClasses =
         type="button"
         :class="[buttonClasses, 'mouse:hidden']"
         :aria-expanded="open"
-        :aria-label="`Ajouter « ${title} »`"
+        :aria-label="`Ajouter «&nbsp;${title}&nbsp;»`"
         @click="open = !open"
       >
         <Plus class="size-5 transition-transform" :class="{ 'rotate-45': open }" />

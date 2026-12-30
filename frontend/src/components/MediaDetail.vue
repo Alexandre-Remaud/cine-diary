@@ -37,8 +37,8 @@ defineProps<{
           </span>
           <span v-if="isMovie(media)">{{ media.runtime }} min</span>
           <template v-else>
-            <span>Saisons : {{ media.number_of_seasons }}</span>
-            <span>Épisodes : {{ media.number_of_episodes }}</span>
+            <span>Saisons&nbsp;: {{ media.number_of_seasons }}</span>
+            <span>Épisodes&nbsp;: {{ media.number_of_episodes }}</span>
           </template>
         </p>
         <ul v-if="media.genres?.length" class="mt-4 flex flex-wrap gap-2">
