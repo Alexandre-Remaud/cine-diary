@@ -3,8 +3,9 @@ import { computed, onMounted, ref } from 'vue'
 import { storeToRefs } from 'pinia'
 import BarChart from '@/components/BarChart.vue'
 import BaseButton from '@/components/BaseButton.vue'
+import DiaryFigures from '@/components/DiaryFigures.vue'
 import { useDiaryStore } from '@/stores/diaryStore'
-import { countByMonth, countByRating, getSummary, getYears } from '@/utils/diaryStats'
+import { countByMonth, countByRating, getYears } from '@/utils/diaryStats'
 import { ArrowLeft } from '@lucide/vue'
 
 const diaryStore = useDiaryStore()
@@ -12,20 +13,6 @@ const { entries, loading, error } = storeToRefs(diaryStore)
 
 const year = ref(new Date().getFullYear())
 const years = computed(() => getYears(entries.value))
-
-const figures = computed(() => {
-  const { movies, shows, seasons, rewatched, averageRating } = getSummary(entries.value)
-  return [
-    { label: movies > 1 ? 'Films' : 'Film', value: movies },
-    { label: shows > 1 ? 'Séries' : 'Série', value: shows },
-    { label: seasons > 1 ? 'Saisons' : 'Saison', value: seasons },
-    { label: rewatched > 1 ? 'Titres revus' : 'Titre revu', value: rewatched },
-    {
-      label: 'Note moyenne',
-      value: averageRating?.toLocaleString('fr-FR', { maximumFractionDigits: 1 }) ?? '—',
-    },
-  ]
-})
 
 const months = computed(() =>
   countByMonth(entries.value, year.value).map((value, month) => {
@@ -66,12 +53,7 @@ onMounted(() => diaryStore.load())
       Rien pour l’instant. Le bilan se remplira avec votre journal.
     </p>
     <template v-else>
-      <dl class="mt-10 grid grid-cols-2 gap-x-6 gap-y-8 sm:grid-cols-3 lg:grid-cols-5">
-        <div v-for="{ label, value } in figures" :key="label" class="flex flex-col-reverse">
-          <dt class="text-muted mt-1">{{ label }}</dt>
-          <dd class="title text-6xl">{{ value }}</dd>
-        </div>
-      </dl>
+      <DiaryFigures :entries="entries" class="mt-10" />
       <div class="mt-12 grid gap-6 lg:grid-cols-2">
         <section class="bg-surface rounded-xl p-5 md:p-7">
           <div class="flex flex-wrap items-center justify-between gap-3">

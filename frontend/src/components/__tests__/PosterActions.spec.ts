@@ -21,7 +21,7 @@ describe('PosterActions', () => {
   beforeEach(() => {
     vi.restoreAllMocks()
     setActivePinia(createPinia())
-    useAuthStore().user = { id: 1, email: 'test@example.com' }
+    useAuthStore().user = { id: 1, email: 'test@example.com', nickname: null }
   })
 
   it('shows nothing to guests, nor before the diary is known', async () => {

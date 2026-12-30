@@ -44,7 +44,7 @@ describe('DiaryPanel', () => {
   })
 
   it('marks a show as watched in one click, then saves the rating and the comment', async () => {
-    useAuthStore().user = { id: 1, email: 'test@example.com' }
+    useAuthStore().user = { id: 1, email: 'test@example.com', nickname: null }
     const put = vi.spyOn(api, 'put').mockResolvedValueOnce({ data: entry })
     const wrapper = mountPanel()
 
@@ -71,7 +71,7 @@ describe('DiaryPanel', () => {
 
   it('keeps a season apart from its show', async () => {
     vi.spyOn(api, 'get').mockResolvedValue({ data: [] })
-    useAuthStore().user = { id: 1, email: 'test@example.com' }
+    useAuthStore().user = { id: 1, email: 'test@example.com', nickname: null }
     useDiaryStore().entries = [entry]
     const put = vi.spyOn(api, 'put').mockResolvedValueOnce({ data: { ...entry, seasonNumber: 2 } })
     const wrapper = mountPanel({ season })
@@ -88,7 +88,7 @@ describe('DiaryPanel', () => {
   })
 
   it('moves the last viewing on a rewatch without losing the unsaved comment', async () => {
-    useAuthStore().user = { id: 1, email: 'test@example.com' }
+    useAuthStore().user = { id: 1, email: 'test@example.com', nickname: null }
     useDiaryStore().entries = [entry]
     const post = vi
       .spyOn(api, 'post')
@@ -110,7 +110,7 @@ describe('DiaryPanel', () => {
   })
 
   it('removes the entry only once confirmed', async () => {
-    useAuthStore().user = { id: 1, email: 'test@example.com' }
+    useAuthStore().user = { id: 1, email: 'test@example.com', nickname: null }
     vi.spyOn(api, 'put').mockResolvedValue({ data: entry })
     const del = vi.spyOn(api, 'delete').mockResolvedValue({})
     const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false)
@@ -130,7 +130,7 @@ describe('DiaryPanel', () => {
   })
 
   it('warns before leaving only while a rating is not saved', async () => {
-    useAuthStore().user = { id: 1, email: 'test@example.com' }
+    useAuthStore().user = { id: 1, email: 'test@example.com', nickname: null }
     useDiaryStore().entries = [entry]
     const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false)
     const router = createRouter({

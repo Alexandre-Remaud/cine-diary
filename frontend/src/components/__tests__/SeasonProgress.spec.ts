@@ -49,7 +49,7 @@ describe('progress in a season', () => {
 
   beforeEach(() => {
     setActivePinia(createPinia())
-    useAuthStore().user = { id: 1, email: 'test@example.com' }
+    useAuthStore().user = { id: 1, email: 'test@example.com', nickname: null }
     vi.spyOn(api, 'get').mockResolvedValue({ data: { episodes } })
     put.mockReset().mockImplementation(async (_, body) => ({
       data: { tmdbId: 1396, ...(body as object) },

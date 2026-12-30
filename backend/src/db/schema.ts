@@ -4,6 +4,7 @@ import { check, index, integer, sqliteTable, text, uniqueIndex } from 'drizzle-o
 export const users = sqliteTable('users', {
   id: integer().primaryKey(),
   email: text().notNull().unique(),
+  nickname: text(),
   passwordHash: text('password_hash').notNull(),
   createdAt: integer('created_at', { mode: 'timestamp_ms' }).notNull(),
 })

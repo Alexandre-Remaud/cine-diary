@@ -1,9 +1,28 @@
 import express from 'express'
 import authMiddleware from '@middlewares/authMiddleware'
 import { validate } from '@middlewares/validate'
-import { loginRateLimiter, registerRateLimiter } from '@middlewares/rateLimiters'
-import { login, register, getMe, logout, logoutAll } from '@controllers/authController'
-import { loginSchema, registerSchema } from '@shared-types/AuthSchemas'
+import {
+  loginRateLimiter,
+  passwordRateLimiter,
+  registerRateLimiter,
+} from '@middlewares/rateLimiters'
+import {
+  login,
+  register,
+  getMe,
+  logout,
+  logoutAll,
+  updateMe,
+  updatePassword,
+  deleteMe,
+} from '@controllers/authController'
+import {
+  changePasswordSchema,
+  deleteAccountSchema,
+  loginSchema,
+  profileSchema,
+  registerSchema,
+} from '@shared-types/AuthSchemas'
 
 const router = express.Router()
 
@@ -16,5 +35,17 @@ router.post('/logout', logout)
 router.post('/logout-all', authMiddleware, logoutAll)
 
 router.get('/me', getMe)
+
+router.patch('/me', authMiddleware, validate(profileSchema), updateMe)
+
+router.delete('/me', passwordRateLimiter, authMiddleware, validate(deleteAccountSchema), deleteMe)
+
+router.put(
+  '/password',
+  passwordRateLimiter,
+  authMiddleware,
+  validate(changePasswordSchema),
+  updatePassword,
+)
 
 export default router

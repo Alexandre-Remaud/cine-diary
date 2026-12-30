@@ -2,6 +2,10 @@
 
 A small side project to track movies and tv show I watched
 
+## Account
+
+The `/profile` page sums up the diary, and changes the account: a nickname, shown in the menu instead of the email, and the password. Deleting the account asks for the password, and erases everything it holds for good.
+
 ## Search
 
 The `/recherche` page searches every movie and TV show of TMDB, by French or original title. The search is kept in the URL (`?q=` and `?type=movie` or `tv`).
@@ -80,7 +84,7 @@ Do not copy the database file by hand while the API is running, as the last chan
 
 ## Sessions
 
-Logging in sets a cookie that scripts can't read. The database only keeps a hash of it, so a leaked copy opens no session. A session ends on logout, or after 30 days without a visit.
+Logging in sets a cookie that scripts can't read. The database only keeps a hash of it, so a leaked copy opens no session. A session ends on logout, or after 30 days without a visit. Changing the password also ends the ones of the other devices.
 
 ## Commands
 

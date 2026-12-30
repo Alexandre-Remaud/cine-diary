@@ -15,3 +15,13 @@ it.each([
 
   expect(statuses).toEqual([...Array(limit).fill(400), 429])
 })
+
+it('limits the password guesses of a logged in user, whatever the route', async () => {
+  const statuses = [
+    (await request(app).delete('/auth/me')).status,
+    (await request(app).delete('/auth/me')).status,
+  ]
+  for (let i = 0; i < 4; i++) statuses.push((await request(app).put('/auth/password')).status)
+
+  expect(statuses).toEqual([...Array(5).fill(401), 429])
+})

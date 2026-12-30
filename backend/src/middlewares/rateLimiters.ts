@@ -26,6 +26,13 @@ export const registerRateLimiter = createRateLimiter(
   'Trop d’inscriptions, réessayez plus tard',
 )
 
+// Shared by every route that asks a logged in user for their password again
+export const passwordRateLimiter = createRateLimiter(
+  5,
+  MINUTE_MS,
+  'Trop de tentatives, réessayez dans une minute',
+)
+
 export const tmdbRateLimiter = createRateLimiter(
   200,
   MINUTE_MS,
