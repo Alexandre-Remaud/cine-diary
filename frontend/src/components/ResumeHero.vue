@@ -118,7 +118,7 @@ const arrowClasses =
 <template>
   <section
     ref="section"
-    class="gutter relative isolate -mt-14 flex min-h-[72svh] items-end pt-32 pb-10 md:-mt-16 md:min-h-[78svh] md:pb-16"
+    class="gutter max-md:mouse:pb-14 relative isolate -mt-14 flex min-h-[72svh] items-end pt-32 pb-10 md:-mt-16 md:min-h-[78svh] md:pb-16"
     :class="{ 'touch-pan-y touch-pinch-zoom': slides.length > 1 }"
     aria-label="À suivre"
     @pointerdown="onPointerDown"
@@ -185,7 +185,7 @@ const arrowClasses =
     <!-- Out of the flow: the banner is the same with a single show -->
     <div
       v-if="slides.length > 1"
-      class="absolute inset-x-0 bottom-2 flex items-center justify-center gap-3 md:right-(--gutter) md:bottom-5 md:left-auto"
+      class="absolute inset-x-0 bottom-2 flex items-center justify-center gap-3 md:bottom-3"
     >
       <button type="button" :class="arrowClasses" aria-label="Série précédente" @click="move(-1)">
         <ChevronLeft class="size-5" />
