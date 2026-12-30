@@ -4,14 +4,14 @@ import cookieParser from 'cookie-parser'
 import express from 'express'
 import request from 'supertest'
 import { db } from '@db/client'
-import { sessions, users } from '@db/schema'
+import { diaryEntries, sessions, showProgress, users, watchlistEntries } from '@db/schema'
 import errorHandler from '@middlewares/errorHandler'
 import auth from './auth'
 
 // The limiters count the calls of the whole file, and have their own tests
 vi.mock('@middlewares/rateLimiters', () => {
   const pass = (req: unknown, res: unknown, next: () => void) => next()
-  return { loginRateLimiter: pass, registerRateLimiter: pass }
+  return { loginRateLimiter: pass, registerRateLimiter: pass, passwordRateLimiter: pass }
 })
 
 const DAY = 24 * 60 * 60 * 1000
@@ -38,7 +38,9 @@ describe('auth routes', () => {
   it('opens a session on register, and only exposes the public fields of the user', async () => {
     const { client, res, cookie } = await register()
 
-    expect(res.body).toEqual({ user: { id: expect.any(Number), email: credentials.email } })
+    expect(res.body).toEqual({
+      user: { id: expect.any(Number), email: credentials.email, nickname: null },
+    })
     expect(cookie).toMatch(/HttpOnly/)
     expect(cookie).toMatch(/SameSite=Strict/)
     expect(await getUser(client)).toEqual(res.body.user)
@@ -127,6 +129,82 @@ describe('auth routes', () => {
     expect((await client.post('/auth/logout-all')).status).toBe(204)
     expect(await getUser(otherDevice)).toBeNull()
     expect((await request(app).post('/auth/logout-all')).status).toBe(401)
+  })
+
+  it('sets the nickname, and removes it when emptied', async () => {
+    const { client } = await register()
+    const setNickname = (nickname: string) => client.patch('/auth/me').send({ nickname })
+
+    expect((await setNickname('  Alex ')).body.user).toMatchObject({ nickname: 'Alex' })
+    expect(await getUser(client)).toMatchObject({ nickname: 'Alex' })
+    expect((await setNickname('a'.repeat(31))).status).toBe(400)
+    expect((await setNickname('  ')).body.user).toMatchObject({ nickname: null })
+    expect((await request(app).patch('/auth/me').send({ nickname: 'Alex' })).status).toBe(401)
+  })
+
+  it('changes the password, and only keeps this device logged in', async () => {
+    const { client, cookie } = await register()
+    const otherDevice = request.agent(app)
+    await otherDevice.post('/auth/login').send(credentials)
+    const login = (password: string) =>
+      request(app)
+        .post('/auth/login')
+        .send({ ...credentials, password })
+
+    const body = { currentPassword: credentials.password, newPassword: 'another-password-2' }
+    expect((await client.put('/auth/password').send(body)).status).toBe(204)
+
+    expect(await getUser(client)).not.toBeNull()
+    expect(await getUser(otherDevice)).toBeNull()
+    const replayed = await request(app).get('/auth/me').set('Cookie', cookie)
+    expect(replayed.body).toEqual({ user: null })
+    expect((await login(credentials.password)).status).toBe(401)
+    expect((await login('another-password-2')).status).toBe(200)
+  })
+
+  it('refuses to change the password without the current one, or for a weak one', async () => {
+    const { client } = await register()
+    const change = (currentPassword: string, newPassword: string) =>
+      client.put('/auth/password').send({ currentPassword, newPassword })
+
+    // Not a 401, which the front-end reads as the end of the session
+    expect((await change('wrong', 'another-password-2')).status).toBe(400)
+    expect((await change(credentials.password, 'no-digit-here')).status).toBe(400)
+    expect((await request(app).post('/auth/login').send(credentials)).status).toBe(200)
+  })
+
+  it('deletes the account and all its data, only with the password', async () => {
+    const { client, res } = await register()
+    const other = db
+      .insert(users)
+      .values({ email: 'other@example.com', passwordHash: 'unused', createdAt: new Date() })
+      .returning()
+      .get()
+    for (const userId of [res.body.user.id, other.id]) {
+      const title = { userId, tmdbId: 1, title: 'Title' }
+      db.insert(diaryEntries)
+        .values({ ...title, mediaType: 'tv' })
+        .run()
+      db.insert(watchlistEntries)
+        .values({ ...title, mediaType: 'tv', addedAt: new Date() })
+        .run()
+      db.insert(showProgress)
+        .values({ ...title, seasonNumber: 1, updatedAt: new Date() })
+        .run()
+    }
+
+    expect((await client.delete('/auth/me').send({ password: 'wrong' })).status).toBe(400)
+    expect(await getUser(client)).not.toBeNull()
+
+    const deleted = await client.delete('/auth/me').send({ password: credentials.password })
+    expect(deleted.status).toBe(204)
+    expect(await getUser(client)).toBeNull()
+    expect(db.select().from(users).all()).toEqual([other])
+    expect(db.select().from(sessions).all()).toEqual([])
+    for (const table of [diaryEntries, watchlistEntries, showProgress]) {
+      expect(db.select().from(table).all()).toMatchObject([{ userId: other.id }])
+    }
+    expect((await request(app).post('/auth/login').send(credentials)).status).toBe(401)
   })
 
   it('keeps a used session alive, and drops one left unused for 30 days', async () => {

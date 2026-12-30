@@ -1,7 +1,7 @@
 import { defineStore } from 'pinia'
 import api from '@/plugins/axios'
 
-type User = { id: number; email: string }
+type User = { id: number; email: string; nickname: string | null }
 
 export const useAuthStore = defineStore('auth', {
   state: () => ({
@@ -10,6 +10,7 @@ export const useAuthStore = defineStore('auth', {
   }),
   getters: {
     isAuthenticated: (state) => !!state.user,
+    displayName: (state) => state.user?.nickname ?? state.user?.email,
   },
   actions: {
     // The session cookie is out of reach of the scripts, so only the API knows who is logged in.
@@ -36,6 +37,20 @@ export const useAuthStore = defineStore('auth', {
 
     async logout() {
       await api.post('/auth/logout')
+      this.clearSession()
+    },
+
+    async setNickname(nickname: string) {
+      const res = await api.patch<{ user: User }>('/auth/me', { nickname })
+      this.user = res.data.user
+    },
+
+    async changePassword(currentPassword: string, newPassword: string) {
+      await api.put('/auth/password', { currentPassword, newPassword })
+    },
+
+    async deleteAccount(password: string) {
+      await api.delete('/auth/me', { data: { password } })
       this.clearSession()
     },
 

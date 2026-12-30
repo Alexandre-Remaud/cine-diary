@@ -10,6 +10,8 @@ const props = defineProps<{
   // Red border without a message, when the hint already says what is wrong
   invalid?: boolean
   disabled?: boolean
+  autocomplete?: string
+  maxlength?: number
   icon?: Component
 }>()
 
@@ -72,6 +74,8 @@ const classes = computed(() => [
         :type="type || 'text'"
         :placeholder="placeholder"
         :disabled="disabled"
+        :autocomplete="autocomplete"
+        :maxlength="maxlength"
         :class="classes"
         :aria-invalid="!!error || invalid"
         :aria-describedby="describedBy"

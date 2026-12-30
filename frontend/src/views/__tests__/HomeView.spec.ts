@@ -43,7 +43,7 @@ describe('HomeView', () => {
   beforeEach(() => {
     vi.restoreAllMocks()
     setActivePinia(createPinia())
-    useAuthStore().user = { id: 1, email: 'test@example.com' }
+    useAuthStore().user = { id: 1, email: 'test@example.com', nickname: null }
   })
 
   it('shows the trending movie to guests, without asking for their progress', async () => {

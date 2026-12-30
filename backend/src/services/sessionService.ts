@@ -2,6 +2,7 @@ import { createHash, randomBytes } from 'node:crypto'
 import { eq, lt } from 'drizzle-orm'
 import { db } from '@db/client'
 import { sessions, users } from '@db/schema'
+import { publicUser } from '@services/authService'
 import { PublicUser } from '@shared-types/AuthLocals'
 
 const DAY = 24 * 60 * 60 * 1000
@@ -26,7 +27,7 @@ export const createSession = (userId: number): string => {
 export const readSession = (token: string): { user: PublicUser; renewed: boolean } | null => {
   const tokenHash = hash(token)
   const session = db
-    .select({ id: users.id, email: users.email, expiresAt: sessions.expiresAt })
+    .select({ user: publicUser, expiresAt: sessions.expiresAt })
     .from(sessions)
     .innerJoin(users, eq(users.id, sessions.userId))
     .where(eq(sessions.tokenHash, tokenHash))
@@ -41,7 +42,7 @@ export const readSession = (token: string): { user: PublicUser; renewed: boolean
       .where(eq(sessions.tokenHash, tokenHash))
       .run()
   }
-  return { user: { id: session.id, email: session.email }, renewed }
+  return { user: session.user, renewed }
 }
 
 export const deleteSession = (token: string): void => {

@@ -1,5 +1,7 @@
 <script setup lang="ts">
 import tmdbLogo from '@/assets/tmdb.svg'
+
+const year = new Date().getFullYear()
 </script>
 
 <template>
@@ -14,6 +16,6 @@ import tmdbLogo from '@/assets/tmdb.svg'
         approved by TMDB.
       </p>
     </div>
-    <p>© 2025 CineDiary — Tous droits réservés.</p>
+    <p>© {{ year }} CineDiary — Tous droits réservés.</p>
   </footer>
 </template>

@@ -10,6 +10,8 @@ const newPassword = z
   .regex(/\d/, 'Le mot de passe doit contenir un chiffre')
   .regex(/[^\p{L}\p{M}\p{N}\s]/u, 'Le mot de passe doit contenir un caractère spécial')
 
+const currentPassword = z.string().min(1, 'Le mot de passe est requis')
+
 export const registerSchema = z.object({
   email,
   password: newPassword,
@@ -17,8 +19,24 @@ export const registerSchema = z.object({
 
 export const loginSchema = z.object({
   email,
-  password: z.string().min(1, 'Le mot de passe est requis'),
+  password: currentPassword,
 })
+
+export const profileSchema = z.object({
+  // Emptied to go back to the email
+  nickname: z
+    .string()
+    .trim()
+    .max(30, 'Le pseudo ne doit pas dépasser 30 caractères')
+    .transform((nickname) => nickname || null),
+})
+
+export const changePasswordSchema = z.object({ currentPassword, newPassword })
+
+export const deleteAccountSchema = z.object({ password: currentPassword })
 
 export type RegisterInput = z.infer<typeof registerSchema>
 export type LoginInput = z.infer<typeof loginSchema>
+export type ProfileInput = z.infer<typeof profileSchema>
+export type ChangePasswordInput = z.infer<typeof changePasswordSchema>
+export type DeleteAccountInput = z.infer<typeof deleteAccountSchema>

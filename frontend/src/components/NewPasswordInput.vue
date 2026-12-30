@@ -24,6 +24,7 @@ const isRefused = computed(() => !!props.error && !meetsPasswordRules(password.v
     type="password"
     v-model="password"
     :placeholder="placeholder"
+    autocomplete="new-password"
     :icon="Lock"
     :error="password ? null : error"
     :invalid="isRefused"

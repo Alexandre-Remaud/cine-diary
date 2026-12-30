@@ -1,5 +1,11 @@
 import { Request, Response } from 'express'
-import { checkCredentials, createUser } from '@services/authService'
+import {
+  changePassword,
+  checkCredentials,
+  createUser,
+  deleteUser,
+  setNickname,
+} from '@services/authService'
 import {
   createSession,
   deleteSession,
@@ -7,7 +13,13 @@ import {
   readSession,
 } from '@services/sessionService'
 import { AuthLocals } from '@shared-types/AuthLocals'
-import { LoginInput, RegisterInput } from '@shared-types/AuthSchemas'
+import {
+  ChangePasswordInput,
+  DeleteAccountInput,
+  LoginInput,
+  ProfileInput,
+  RegisterInput,
+} from '@shared-types/AuthSchemas'
 import { clearSessionCookie, getSessionToken, setSessionCookie } from '@utils/sessionCookie'
 
 export const register = async (
@@ -47,4 +59,34 @@ export const getMe = (req: Request, res: Response) => {
   const session = token ? readSession(token) : null
   if (token && session?.renewed) setSessionCookie(res, token)
   res.json({ user: session?.user ?? null })
+}
+
+type LoggedInRequest<Body> = Request<Record<string, string>, unknown, Body>
+
+export const updateMe = (
+  req: LoggedInRequest<ProfileInput>,
+  res: Response<unknown, AuthLocals>,
+) => {
+  res.json({ user: setNickname(res.locals.user.id, req.body.nickname) })
+}
+
+// Closes the sessions of the other devices, and replaces the one of this device
+export const updatePassword = async (
+  req: LoggedInRequest<ChangePasswordInput>,
+  res: Response<unknown, AuthLocals>,
+) => {
+  const { id } = res.locals.user
+  await changePassword(id, req.body.currentPassword, req.body.newPassword)
+  deleteUserSessions(id)
+  setSessionCookie(res, createSession(id))
+  res.status(204).end()
+}
+
+export const deleteMe = async (
+  req: LoggedInRequest<DeleteAccountInput>,
+  res: Response<unknown, AuthLocals>,
+) => {
+  await deleteUser(res.locals.user.id, req.body.password)
+  clearSessionCookie(res)
+  res.status(204).end()
 }

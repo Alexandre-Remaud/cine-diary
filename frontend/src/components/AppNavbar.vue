@@ -48,7 +48,7 @@ const linkClasses =
             class="text-muted hover:text-ink aria-[current=page]:text-ink flex min-w-0 items-center gap-2 px-2 transition-colors"
           >
             <User class="size-5 shrink-0" />
-            <span class="max-w-56 truncate">{{ authStore.user?.email }}</span>
+            <span class="max-w-56 truncate">{{ authStore.displayName }}</span>
           </RouterLink>
           <BaseButton variant="text" size="sm" :icon="LogOut" @click="logout">
             Déconnexion
