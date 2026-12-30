@@ -15,7 +15,10 @@ export function useSeasonEnd() {
   const { run } = useSaving()
 
   // Given the progress just saved. Resolves to false when there was nothing to offer.
-  const offerDiary = async (progress: ProgressEntry): Promise<boolean> => {
+  const offerDiary = async (
+    progress: ProgressEntry,
+    seasonPoster?: string | null,
+  ): Promise<boolean> => {
     const { tmdbId, title, posterPath, seasonNumber, episodeNumber, status, next } = progress
     const isSeasonOver = status !== 'unknown' && next?.seasonNumber !== seasonNumber
     if (!isSeasonOver || !diaryStore.loaded) return false
@@ -40,7 +43,11 @@ export function useSeasonEnd() {
     const season = isShow ? null : seasonNumber
     const target = { mediaType: 'tv' as const, tmdbId, seasonNumber: season }
     const saved = await run(async () => {
-      await diaryStore.save({ ...target, title, posterPath })
+      await diaryStore.save({
+        ...target,
+        title,
+        posterPath: (!isShow && seasonPoster) || posterPath,
+      })
       // The API forgets the progress of a show marked as watched. Kept here, at its end, so that
       // the show comes back on the home page with its next season.
       if (isShow)

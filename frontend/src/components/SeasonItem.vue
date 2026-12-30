@@ -146,7 +146,7 @@ const toggleEpisode = async (episode: TmdbEpisode, index: number) => {
       async () => void (saved = await saveProgress(props.season.season_number, number)),
       `Vu jusqu’à l’épisode ${number}`,
     )
-    return saved && offerDiary(saved)
+    return saved && offerDiary(saved, props.season.poster_path)
   }
   const isFurther = !progress.value || progress.value.seasonNumber > props.season.season_number
   if (isFurther) {
