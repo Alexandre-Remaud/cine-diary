@@ -1,4 +1,4 @@
-import { createRouter, createWebHistory } from 'vue-router'
+import { createRouter, createWebHistory, type RouteLocationNormalized } from 'vue-router'
 import { useAuthStore } from '@/stores/authStore'
 import { getLoginRoute } from '@/utils/loginRedirect'
 import type { MediaDetailRoute } from '@shared/types/router'
@@ -70,7 +70,7 @@ const routes = [
     name: 'Person',
     component: () => import('@/views/PersonView.vue'),
     meta: { requiresAuth: true },
-    props: (route) => ({ id: Number(route.params.id) }),
+    props: (route: RouteLocationNormalized) => ({ id: Number(route.params.id) }),
   },
   {
     path: '/movies',

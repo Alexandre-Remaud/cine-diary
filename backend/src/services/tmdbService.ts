@@ -128,7 +128,10 @@ async function requestTmdb<T>(path: string, params: object): Promise<T> {
   } catch (err) {
     const status = axios.isAxiosError(err) ? err.response?.status : undefined
     if (status === 404) {
-      throw new AppError(path.startsWith('/person/') ? 'Personne introuvable' : 'Titre introuvable', 404)
+      throw new AppError(
+        path.startsWith('/person/') ? 'Personne introuvable' : 'Titre introuvable',
+        404,
+      )
     }
     // Never log the error itself: its request config holds the API key
     console.error(`TMDB request failed: ${path}`, status ?? (err as Error).message)

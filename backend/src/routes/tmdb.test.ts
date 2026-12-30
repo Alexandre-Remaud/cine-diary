@@ -27,13 +27,16 @@ describe('tmdb routes', async () => {
     vi.restoreAllMocks()
   })
 
-  it.each(['/movie/trending', '/search?query=alien', '/tv/1396', '/tv/1396/season/1', '/person/287'])(
-    'refuses guests, without calling TMDB: %s',
-    async (path) => {
-      expect((await request(app).get(`/tmdb${path}`)).status).toBe(401)
-      expect(get).not.toHaveBeenCalled()
-    },
-  )
+  it.each([
+    '/movie/trending',
+    '/search?query=alien',
+    '/tv/1396',
+    '/tv/1396/season/1',
+    '/person/287',
+  ])('refuses guests, without calling TMDB: %s', async (path) => {
+    expect((await request(app).get(`/tmdb${path}`)).status).toBe(401)
+    expect(get).not.toHaveBeenCalled()
+  })
 
   it('searches movies and shows together, without the people', async () => {
     const movie = { id: 1, media_type: 'movie', title: 'Alien' }
