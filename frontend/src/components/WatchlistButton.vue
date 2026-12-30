@@ -1,11 +1,10 @@
 <script setup lang="ts">
-import { computed, onMounted, ref, watch } from 'vue'
-import type { AxiosError } from 'axios'
+import { computed, onMounted } from 'vue'
 import type { TmdbMedia } from '@shared/types/tmdb.d.ts'
 import BaseButton from '@/components/BaseButton.vue'
+import { useSaving } from '@/composables/useSaving'
 import { useAuthStore } from '@/stores/authStore'
 import { useDiaryStore } from '@/stores/diaryStore'
-import { useUiStore } from '@/stores/uiStore'
 import { useWatchlistStore } from '@/stores/watchlistStore'
 import { getTitle, isMovie } from '@/utils/media'
 import { BookmarkCheck, BookmarkPlus } from '@lucide/vue'
@@ -16,7 +15,6 @@ const props = defineProps<{
 
 const authStore = useAuthStore()
 const diaryStore = useDiaryStore()
-const uiStore = useUiStore()
 const watchlistStore = useWatchlistStore()
 
 const mediaType = computed(() => (isMovie(props.media) ? 'movie' : 'tv'))
@@ -36,34 +34,20 @@ const isReady = computed(
     !watchlistStore.loading &&
     !watchlistStore.error,
 )
-const saving = ref(false)
+const { saving, run } = useSaving()
 
-const toggle = async () => {
-  saving.value = true
-  try {
-    if (isListed.value) {
-      await watchlistStore.remove(mediaType.value, props.media.id)
-      uiStore.addToast('success', 'Retiré de la liste à voir')
-    } else {
-      await watchlistStore.add({
-        mediaType: mediaType.value,
-        tmdbId: props.media.id,
-        title: getTitle(props.media),
-        posterPath: props.media.poster_path,
-      })
-      uiStore.addToast('success', 'Ajouté à la liste à voir')
-    }
-  } catch (e) {
-    // The axios plugin already shows a toast when the server answered
-    if (!(e as AxiosError).response) uiStore.addToast('error', 'Erreur lors de l’enregistrement')
-  } finally {
-    saving.value = false
-  }
-}
+const add = () =>
+  watchlistStore.add({
+    mediaType: mediaType.value,
+    tmdbId: props.media.id,
+    title: getTitle(props.media),
+    posterPath: props.media.poster_path,
+  })
 
-watch(isWatched, (watched) => {
-  if (watched) watchlistStore.forget(mediaType.value, props.media.id)
-})
+const toggle = () =>
+  isListed.value
+    ? run(() => watchlistStore.remove(mediaType.value, props.media.id), 'Retiré de la liste à voir')
+    : run(add, 'Ajouté à la liste à voir')
 
 onMounted(() => {
   if (authStore.isAuthenticated) watchlistStore.load()

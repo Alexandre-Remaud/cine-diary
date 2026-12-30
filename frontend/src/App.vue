@@ -2,13 +2,30 @@
 import { RouterView, useRouter } from 'vue-router'
 import AppNavbar from './components/AppNavbar.vue'
 import AppTabBar from './components/AppTabBar.vue'
-import { onMounted, ref } from 'vue'
+import { onMounted, ref, watch } from 'vue'
 import ToastContainer from './components/ToastContainer.vue'
 import AppFooter from './components/AppFooter.vue'
+import { useAuthStore } from './stores/authStore'
+import { useDiaryStore } from './stores/diaryStore'
+import { useWatchlistStore } from './stores/watchlistStore'
 
 const router = useRouter()
+const authStore = useAuthStore()
+const diaryStore = useDiaryStore()
+const watchlistStore = useWatchlistStore()
 // Not uiStore.isLoading: hiding the view during a login would empty its form
 const isStarting = ref(true)
+
+// Every poster shows whether the title is watched or listed
+watch(
+  () => authStore.user?.id,
+  (userId) => {
+    if (!userId) return
+    diaryStore.load()
+    watchlistStore.load()
+  },
+  { immediate: true },
+)
 
 onMounted(async () => {
   try {

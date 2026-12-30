@@ -14,7 +14,7 @@ There is one entry per movie, show or season, with the dates of the first and la
 
 ## Watchlist
 
-A title can be kept for later from its detail page, and `/a-voir` lists them. Marking it as watched takes it out of the list, but marking a single season keeps the show in it.
+A title can be kept for later from its detail page, and `/a-voir` lists them. Both can also be done straight from a poster, which shows what is watched, with the rating of the user, or listed. Marking it as watched takes it out of the list, but marking a single season keeps the show in it.
 
 ## TMDB
 

@@ -1,30 +1,12 @@
 <script setup lang="ts">
-import { onMounted, ref } from 'vue'
-import type { AxiosError } from 'axios'
+import { onMounted } from 'vue'
 import { storeToRefs } from 'pinia'
-import type { WatchlistEntry } from '@shared/types/watchlist.d.ts'
 import MediaPoster from '@/components/MediaPoster.vue'
-import { useUiStore } from '@/stores/uiStore'
+import PosterActions from '@/components/PosterActions.vue'
 import { useWatchlistStore } from '@/stores/watchlistStore'
-import { X } from '@lucide/vue'
 
-const uiStore = useUiStore()
 const watchlistStore = useWatchlistStore()
 const { entries, loading, error } = storeToRefs(watchlistStore)
-const removing = ref(false)
-
-const remove = async ({ mediaType, tmdbId, title }: WatchlistEntry) => {
-  removing.value = true
-  try {
-    await watchlistStore.remove(mediaType, tmdbId)
-    uiStore.addToast('success', `« ${title} » retiré de la liste`)
-  } catch (e) {
-    // The axios plugin already shows a toast when the server answered
-    if (!(e as AxiosError).response) uiStore.addToast('error', 'Erreur lors de l’enregistrement')
-  } finally {
-    removing.value = false
-  }
-}
 
 onMounted(() => watchlistStore.load())
 </script>
@@ -62,15 +44,13 @@ onMounted(() => watchlistStore.load())
             {{ entry.mediaType === 'movie' ? 'Film' : 'Série' }}
           </p>
         </RouterLink>
-        <button
-          type="button"
-          class="bg-ground/80 hover:bg-ground absolute top-2 right-2 flex size-11 items-center justify-center rounded-full transition-colors"
-          :disabled="removing"
-          :aria-label="`Retirer ${entry.title} de la liste`"
-          @click="remove(entry)"
-        >
-          <X class="size-5" />
-        </button>
+        <PosterActions
+          :media-type="entry.mediaType"
+          :tmdb-id="entry.tmdbId"
+          :title="entry.title"
+          :poster-path="entry.posterPath"
+          pinned
+        />
       </li>
     </ul>
   </div>

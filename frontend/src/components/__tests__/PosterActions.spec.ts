@@ -1,0 +1,89 @@
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { flushPromises, mount } from '@vue/test-utils'
+import { createPinia, setActivePinia } from 'pinia'
+import PosterActions from '../PosterActions.vue'
+import api from '@/plugins/axios'
+import { useAuthStore } from '@/stores/authStore'
+import { useDiaryStore } from '@/stores/diaryStore'
+import { useWatchlistStore } from '@/stores/watchlistStore'
+import type { DiaryEntry } from '@shared/types/diary.d.ts'
+
+const show = { mediaType: 'tv' as const, tmdbId: 1396, title: 'Breaking Bad', posterPath: null }
+const watched = { ...show, seasonNumber: null, rating: null } as DiaryEntry
+
+const mountActions = (entries: DiaryEntry[] = []) => {
+  useDiaryStore().$patch({ entries, loaded: true })
+  useWatchlistStore().$patch({ loaded: true })
+  return mount(PosterActions, { props: show })
+}
+
+describe('PosterActions', () => {
+  beforeEach(() => {
+    vi.restoreAllMocks()
+    setActivePinia(createPinia())
+    useAuthStore().user = { id: 1, email: 'test@example.com' }
+  })
+
+  it('shows nothing to guests, nor before the diary is known', async () => {
+    const wrapper = mountActions()
+    expect(wrapper.find('button').exists()).toBe(true)
+    useDiaryStore().loaded = false
+    await flushPromises()
+    expect(wrapper.find('button').exists()).toBe(false)
+    useDiaryStore().loaded = true
+    useAuthStore().user = null
+    await flushPromises()
+    expect(wrapper.find('button').exists()).toBe(false)
+  })
+
+  it.each([
+    [[watched], ['Vu'], false],
+    [[{ ...watched, rating: 8 }], ['Vu, ma note : 8/10'], false],
+    [[{ ...watched, seasonNumber: 1 }], ['Vu : 1 saison'], true],
+    [
+      [
+        { ...watched, seasonNumber: 1 },
+        { ...watched, seasonNumber: 2 },
+      ],
+      ['Vu : 2 saisons'],
+      true,
+    ],
+    [[{ ...watched, tmdbId: 1 }], [], true],
+  ])('sums up the diary', (entries, badges, hasButtons) => {
+    const wrapper = mountActions(entries)
+    expect(wrapper.findAll('p').map((badge) => badge.text())).toEqual(badges)
+    expect(wrapper.find('button').exists()).toBe(hasButtons)
+  })
+
+  it('lists the title, then marks it as watched, which takes it out of the list', async () => {
+    const put = vi.spyOn(api, 'put').mockResolvedValueOnce({ data: show })
+    const wrapper = mountActions()
+    const body = { title: 'Breaking Bad', posterPath: null }
+
+    await wrapper.get('[title="À voir plus tard"]').trigger('click')
+    await flushPromises()
+    expect(put).toHaveBeenLastCalledWith('/watchlist/tv/1396', body)
+    expect(wrapper.get('p').text()).toBe('À voir')
+
+    put.mockResolvedValueOnce({ data: watched })
+    await wrapper.get('[title="Marquer comme vu"]').trigger('click')
+    await flushPromises()
+    expect(put).toHaveBeenLastCalledWith('/diary/tv/1396', body)
+    expect(wrapper.get('p').text()).toBe('Vu')
+    expect(useWatchlistStore().entries).toEqual([])
+  })
+
+  it('is not undone by a slower load started before the change', async () => {
+    let answer: (res: { data: DiaryEntry[] }) => void = () => {}
+    vi.spyOn(api, 'get').mockReturnValue(new Promise((resolve) => (answer = resolve)))
+    vi.spyOn(api, 'put').mockResolvedValue({ data: watched })
+    const wrapper = mountActions()
+    useDiaryStore().userId = 1
+    const loading = useDiaryStore().load()
+    await wrapper.get('[title="Marquer comme vu"]').trigger('click')
+    await flushPromises()
+    answer({ data: [] })
+    await loading
+    expect(wrapper.get('p').text()).toBe('Vu')
+  })
+})
