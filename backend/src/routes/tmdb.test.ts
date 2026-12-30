@@ -123,13 +123,9 @@ describe('tmdb routes', async () => {
     })
   })
 
-  it('keeps only the countries of the chosen origins, each of them once', async () => {
-    await discover('movie', { genre: 878, origin: 'anglophone,europe' })
-    const countries = get.mock.calls[0]![1].params.with_origin_country.split('|')
-
-    expect(countries).toEqual(expect.arrayContaining(['US', 'GB', 'FR']))
-    expect(new Set(countries).size).toBe(countries.length)
-    for (const country of ['TR', 'CN', 'JP']) expect(countries).not.toContain(country)
+  it('keeps only the titles of the chosen countries', async () => {
+    await discover('movie', { genre: 878, origin: 'US,KR,FR,KR' })
+    expect(get.mock.calls[0]![1].params.with_origin_country).toBe('FR|KR|US')
   })
 
   it.each([
@@ -142,17 +138,20 @@ describe('tmdb routes', async () => {
     ['tv/airing-today', 'tv'],
     ['tv/on-the-air', 'tv'],
   ])('filters a ready-made list by origin, in a single request: %s', async (path, type) => {
-    await client.get(`/tmdb/${path}`).query({ origin: 'asia' })
+    await client.get(`/tmdb/${path}`).query({ origin: 'JP,KR' })
     expect(get).toHaveBeenCalledExactlyOnceWith(`/discover/${type}`, {
-      params: expect.objectContaining({ with_origin_country: expect.stringContaining('JP|KR') }),
+      params: expect.objectContaining({ with_origin_country: 'JP|KR' }),
     })
   })
 
-  it('refuses an unknown origin', async () => {
-    expect((await client.get('/tmdb/movie/trending?origin=mars')).status).toBe(400)
-    expect((await discover('movie', { genre: 18, origin: 'europe,mars' })).status).toBe(400)
-    expect(get).not.toHaveBeenCalled()
-  })
+  it.each(['', 'mars', 'fr', 'FR,', 'FR|KR', 'FR,'.repeat(400) + 'FR'])(
+    'refuses an invalid origin: %s',
+    async (origin) => {
+      expect((await client.get('/tmdb/movie/trending').query({ origin })).status).toBe(400)
+      expect((await discover('movie', { genre: 18, origin })).status).toBe(400)
+      expect(get).not.toHaveBeenCalled()
+    },
+  )
 
   const refuse = (status: number) => {
     const config = { params: { api_key: 'test-key' } } as InternalAxiosRequestConfig

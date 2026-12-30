@@ -11,12 +11,18 @@ defineProps<{
   panelClass?: string
 }>()
 
+const emit = defineEmits<{ (e: 'open'): void }>()
+
 const panelId = useId()
 const route = useRoute()
 const open = ref(false)
 const root = ref<HTMLElement | null>(null)
 const button = ref<HTMLButtonElement | null>(null)
 
+const toggle = () => {
+  open.value = !open.value
+  if (open.value) emit('open')
+}
 const onEscape = () => {
   if (!open.value) return
   open.value = false
@@ -50,7 +56,7 @@ onBeforeUnmount(() => {
       :class="active ? 'text-accent ring-accent' : 'ring-line'"
       :aria-expanded="open"
       :aria-controls="panelId"
-      @click="open = !open"
+      @click="toggle"
     >
       <span
         ><span class="sr-only">{{ label }}&nbsp;: </span>{{ text }}</span

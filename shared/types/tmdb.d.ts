@@ -111,6 +111,3 @@ export interface TmdbSearchPage {
   page: number
   totalPages: number
 }
-
-// The countries behind each of them are in the API
-export type TmdbOrigin = 'anglophone' | 'europe' | 'asia'
