@@ -27,6 +27,12 @@ const routes = [
     meta: { requiresAuth: true },
   },
   {
+    path: '/journal',
+    name: 'Diary',
+    component: () => import('@/views/DiaryView.vue'),
+    meta: { requiresAuth: true },
+  },
+  {
     path: '/:catchAll(.*)',
     name: 'NotFound',
     component: () => import('@/views/NotFound.vue'),

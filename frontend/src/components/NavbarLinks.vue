@@ -3,7 +3,7 @@ import { useAuthStore } from '@/stores/authStore'
 import { useUiStore } from '@/stores/uiStore'
 import { storeToRefs } from 'pinia'
 import { useRouter } from 'vue-router'
-import { User, LogOut, LogIn } from 'lucide-vue-next'
+import { BookOpen, User, LogOut, LogIn } from 'lucide-vue-next'
 import BaseButton from '@/components/BaseButton.vue'
 
 const props = defineProps<{
@@ -42,6 +42,16 @@ const handleLinkClick = () => {
     </template>
 
     <template v-else>
+      <BaseButton
+        v-if="isMobile"
+        to="/journal"
+        type="button"
+        variant="text"
+        :icon="BookOpen"
+        @click="handleLinkClick"
+      >
+        Journal
+      </BaseButton>
       <BaseButton to="/profile" type="button" variant="text" :icon="User" @click="handleLinkClick">
         {{ authStore.user?.email }}
       </BaseButton>

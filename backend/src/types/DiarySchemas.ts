@@ -1,0 +1,31 @@
+import { z } from 'zod'
+
+export const diaryParamsSchema = z.object({
+  mediaType: z.enum(['movie', 'tv']),
+  tmdbId: z.coerce.number().int().positive(),
+})
+
+export const diaryEntrySchema = z.object({
+  title: z.string().trim().min(1, 'Le titre est requis').max(500),
+  posterPath: z
+    .string()
+    .regex(/^\/[\w-]+\.\w+$/, 'Affiche invalide')
+    .nullish()
+    .transform((value) => value ?? null),
+  rating: z
+    .number()
+    .int()
+    .min(1, 'La note doit être comprise entre 1 et 10')
+    .max(10, 'La note doit être comprise entre 1 et 10')
+    .nullish()
+    .transform((value) => value ?? null),
+  comment: z
+    .string()
+    .trim()
+    .max(2000, 'Le commentaire ne doit pas dépasser 2000 caractères')
+    .nullish()
+    .transform((value) => value || null),
+})
+
+export type DiaryParams = z.infer<typeof diaryParamsSchema>
+export type DiaryEntryInput = z.infer<typeof diaryEntrySchema>
