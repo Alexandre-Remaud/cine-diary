@@ -20,6 +20,8 @@
     "format": "prettier --write src/"
   },
   "dependencies": {
+    "@fontsource-variable/sofia-sans": "^6.0.0",
+    "@fontsource-variable/sofia-sans-extra-condensed": "^6.0.0",
     "axios": "^1.23.0",
     "lucide-vue-next": "^0.544.0",
     "pinia": "^3.0.4",

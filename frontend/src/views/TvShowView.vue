@@ -13,7 +13,8 @@ onMounted(async () => {
 </script>
 
 <template>
-  <div class="w-full space-y-8 py-8">
+  <h1 class="title gutter pt-10 text-7xl md:pt-14 md:text-9xl">Séries</h1>
+  <div class="flex flex-col gap-10 py-8 md:gap-14">
     <Rail
       v-for="rail in tvShowRails"
       :key="rail.title"

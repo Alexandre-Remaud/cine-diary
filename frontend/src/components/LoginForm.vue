@@ -48,7 +48,7 @@ const handleForm = async () => {
 </script>
 
 <template>
-  <form class="flex flex-col w-full max-w-md gap-4 px-4" @submit.prevent="handleForm" novalidate>
+  <form class="flex flex-col gap-5" @submit.prevent="handleForm" novalidate>
     <BaseInput
       label="Email"
       type="email"
@@ -68,11 +68,14 @@ const handleForm = async () => {
       @blur="errors.password = validatePassword(password)"
     />
 
-    <BaseButton aria-label="Se connecter" type="submit" :loading="isLoading" variant="primary">
+    <BaseButton aria-label="Se connecter" type="submit" size="lg" :loading="isLoading">
       Se connecter
     </BaseButton>
   </form>
-  <div class="p-2">
-    <BaseButton to="/register" variant="text">Pas encore inscrit ? → S’inscrire</BaseButton>
-  </div>
+  <p class="text-muted mt-6">
+    Pas encore inscrit ?
+    <RouterLink to="/register" class="text-ink font-semibold underline underline-offset-4">
+      S’inscrire
+    </RouterLink>
+  </p>
 </template>

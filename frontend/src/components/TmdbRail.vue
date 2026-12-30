@@ -1,90 +1,111 @@
 <script setup lang="ts">
-import type { TmdbMovie, TmdbTvShow, TmdbMedia } from '@shared/types/tmdb.d.ts'
-import { type Component } from 'vue'
+import { nextTick, onBeforeUnmount, onMounted, ref, watch, type Component } from 'vue'
+import type { TmdbMedia } from '@shared/types/tmdb.d.ts'
+import MediaPoster from '@/components/MediaPoster.vue'
+import { getRoute, getTitle, getVote, getYear } from '@/utils/media'
+import { ChevronLeft, ChevronRight, Star } from 'lucide-vue-next'
 
-defineProps<{
+const props = defineProps<{
   title: string
-  items: (TmdbMovie | TmdbTvShow)[]
+  items: TmdbMedia[]
   loading?: boolean
   error?: string | null
   icon?: Component
 }>()
 
-const isMovie = (m: TmdbMedia): m is TmdbMovie => 'title' in m
+const track = ref<HTMLElement | null>(null)
+const canScrollBack = ref(false)
+const canScrollForward = ref(false)
 
-const getPosterUrl = (path: string | null) => {
-  if (!path) return 'https://via.placeholder.com/154x231/1f2937/6b7280?text=No+Poster'
-  return `https://image.tmdb.org/t/p/w154${path}`
+const updateArrows = () => {
+  const el = track.value
+  canScrollBack.value = !!el && el.scrollLeft > 1
+  canScrollForward.value = !!el && el.scrollLeft + el.clientWidth < el.scrollWidth - 1
 }
 
-const getItemTitle = (item: TmdbMovie | TmdbTvShow): string =>
-  ('title' in item ? item.title : item.name) || '—'
-
-const getItemYear = (item: TmdbMovie | TmdbTvShow): string => {
-  const date = 'release_date' in item ? item.release_date : item.first_air_date
-  if (!date) return '—'
-  const year = date.split('-')[0]
-  return year || '—'
+const scroll = (direction: 1 | -1) => {
+  const el = track.value
+  el?.scrollBy({ left: direction * el.clientWidth * 0.8, behavior: 'smooth' })
 }
 
-const getItemRating = (item: TmdbMovie | TmdbTvShow): string => {
-  const n = Number(item.vote_average)
-  if (Number.isFinite(n)) return n.toFixed(1)
-  return '—'
-}
+watch(
+  () => [props.items, props.loading],
+  () => nextTick(updateArrows),
+)
+
+onMounted(() => {
+  updateArrows()
+  window.addEventListener('resize', updateArrows)
+})
+
+onBeforeUnmount(() => window.removeEventListener('resize', updateArrows))
+
+const itemClasses = 'w-36 shrink-0 snap-start sm:w-44 lg:w-52'
+const arrowClasses =
+  'bg-raised hover:bg-line flex size-10 items-center justify-center rounded-full transition-colors disabled:opacity-40'
 </script>
 
 <template>
-  <div class="space-y-4">
-    <h2 class="text-xl font-bold text-zinc-100 flex items-center gap-2">
-      <component v-if="icon" :is="icon" class="w-5 h-5" />{{ title }}
-    </h2>
-
-    <div v-if="loading" class="flex h-64 items-center justify-center">
-      <div class="text-zinc-400">Chargement...</div>
-    </div>
-
-    <div v-else-if="error" class="flex h-64 items-center justify-center">
-      <div class="text-red-400">{{ error }}</div>
-    </div>
-    <div
-      v-else-if="items && items.length"
-      class="flex gap-3 overflow-x-auto pb-4 scrollbar-thin scrollbar-track-zinc-800 scrollbar-thumb-zinc-600 hover:scrollbar-thumb-zinc-500"
-    >
-      <div v-for="item in items" :key="item.id" class="group flex-shrink-0">
-        <router-link
-          :to="{
-            name: 'MediaDetail',
-            params: { id: item.id, type: isMovie(item) ? 'movie' : 'tv' },
-          }"
-          class="block"
+  <section>
+    <div class="gutter flex items-center justify-between gap-4">
+      <h2 class="title flex items-center gap-2.5 text-3xl md:text-4xl">
+        <component v-if="icon" :is="icon" class="text-accent size-6 shrink-0" />{{ title }}
+      </h2>
+      <div v-if="canScrollBack || canScrollForward" class="hidden gap-2 md:flex">
+        <button
+          type="button"
+          :class="arrowClasses"
+          :disabled="!canScrollBack"
+          :aria-label="`${title} : précédents`"
+          @click="scroll(-1)"
         >
-          <div
-            class="relative h-[231px] w-[154px] overflow-hidden rounded-lg border border-zinc-800 bg-zinc-900"
-          >
-            <div class="h-full w-full transition-transform duration-300 group-hover:scale-105">
-              <img
-                :src="getPosterUrl(item.poster_path)"
-                :alt="getItemTitle(item)"
-                class="h-full w-full object-cover"
-                loading="lazy"
-              />
-            </div>
-            <div
-              class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-zinc-950/80 to-transparent p-2 text-white"
-            >
-              <p class="text-xs font-semibold line-clamp-1">{{ getItemTitle(item) }}</p>
-              <p class="text-[10px] text-zinc-300">{{ getItemYear(item) }}</p>
-            </div>
-            <div
-              class="absolute right-1 top-1 rounded bg-zinc-950/70 px-1.5 py-0.5 text-[10px] font-semibold text-white backdrop-blur-sm"
-            >
-              {{ getItemRating(item) }}
-            </div>
-          </div>
-        </router-link>
+          <ChevronLeft class="size-5" />
+        </button>
+        <button
+          type="button"
+          :class="arrowClasses"
+          :disabled="!canScrollForward"
+          :aria-label="`${title} : suivants`"
+          @click="scroll(1)"
+        >
+          <ChevronRight class="size-5" />
+        </button>
       </div>
     </div>
-    <div v-else class="flex h-32 items-center justify-center text-zinc-500">Aucun élément</div>
-  </div>
+
+    <div v-if="loading" class="gutter mt-4 flex gap-4 overflow-hidden" aria-busy="true">
+      <p class="sr-only">Chargement...</p>
+      <div v-for="n in 10" :key="n" :class="itemClasses">
+        <div class="bg-surface aspect-2/3 animate-pulse rounded-md"></div>
+      </div>
+    </div>
+
+    <p v-else-if="error" class="gutter text-danger mt-4">{{ error }}</p>
+
+    <ul
+      v-else-if="items.length"
+      ref="track"
+      class="gutter no-scrollbar mt-1 flex snap-x scroll-px-(--gutter) gap-4 overflow-x-auto py-3 lg:gap-5"
+      @scroll.passive="updateArrows"
+    >
+      <li v-for="item in items" :key="item.id" :class="itemClasses">
+        <RouterLink :to="getRoute(item)" class="group block rounded-md">
+          <MediaPoster
+            :path="item.poster_path"
+            :title="getTitle(item)"
+            class="group-hover:ring-ink ring-2 ring-transparent transition-shadow"
+          />
+          <p class="mt-3 truncate leading-snug font-semibold">{{ getTitle(item) }}</p>
+          <p class="text-muted flex items-center gap-2 text-[0.9375rem]">
+            {{ getYear(item) }}
+            <span class="flex items-center gap-1">
+              <Star class="fill-accent text-accent size-3.5" />{{ getVote(item) }}
+            </span>
+          </p>
+        </RouterLink>
+      </li>
+    </ul>
+
+    <p v-else class="gutter text-muted mt-4">Aucun élément</p>
+  </section>
 </template>

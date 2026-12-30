@@ -34,15 +34,19 @@ watch(internalValue, (val) => {
 })
 
 const baseClasses =
-  'block w-full rounded border px-3 py-2 transition-colors focus:outline-none disabled:opacity-50 disabled:cursor-not-allowed pl-10'
-const errorClasses = 'border-red-500 focus:border-red-500 focus:ring-red-200'
-const normalClasses = 'border-gray-300 focus:border-blue-500 focus:ring-blue-200'
+  'bg-surface placeholder:text-muted/70 block min-h-12 w-full rounded-lg border px-4 transition-colors disabled:cursor-not-allowed disabled:opacity-50'
+const errorClasses = 'border-danger'
+const normalClasses = 'border-line hover:border-muted'
 
-const classes = computed(() => [baseClasses, props.error ? errorClasses : normalClasses])
+const classes = computed(() => [
+  baseClasses,
+  props.icon ? 'pl-12' : '',
+  props.error ? errorClasses : normalClasses,
+])
 </script>
 
 <template>
-  <div class="flex flex-col gap-1 relative">
+  <div class="flex flex-col gap-1.5">
     <label v-if="label" :for="inputId" class="font-semibold">
       {{ label }}
     </label>
@@ -51,7 +55,7 @@ const classes = computed(() => [baseClasses, props.error ? errorClasses : normal
       <component
         v-if="icon"
         :is="icon"
-        class="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400"
+        class="text-muted pointer-events-none absolute top-1/2 left-4 size-5 -translate-y-1/2"
       />
       <input
         :id="inputId"
@@ -59,6 +63,8 @@ const classes = computed(() => [baseClasses, props.error ? errorClasses : normal
         :placeholder="placeholder"
         :disabled="disabled"
         :class="classes"
+        :aria-invalid="!!error"
+        :aria-describedby="error ? `${inputId}-error` : undefined"
         v-model="internalValue"
         @input="(e) => emit('input', e)"
         @focus="(e) => emit('focus', e)"
@@ -66,6 +72,6 @@ const classes = computed(() => [baseClasses, props.error ? errorClasses : normal
       />
     </div>
 
-    <p v-if="error" class="text-red-500 text-sm mt-1">{{ error }}</p>
+    <p v-if="error" :id="`${inputId}-error`" class="text-danger text-sm">{{ error }}</p>
   </div>
 </template>

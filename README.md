@@ -12,6 +12,7 @@ There is one entry per title: rewatches and individual episodes are not tracked.
 
 - `backend/`: Express 5 + Mongoose API (auth, TMDB proxy, diary)
 - `frontend/`: Vue 3 + Pinia + Tailwind 4 app, built with Vite
+  - the colours, fonts and layout utilities of the design are in `src/assets/styles/tailwind.css`
 - `shared/types/`: types used by both
 
 Each of `backend/` and `frontend/` is its own pnpm project, there is no root workspace.

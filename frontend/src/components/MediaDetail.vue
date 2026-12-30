@@ -1,53 +1,60 @@
 <script setup lang="ts">
-import type { TmdbMedia, TmdbMovie } from '@shared/types/tmdb'
+import type { TmdbMedia } from '@shared/types/tmdb.d.ts'
+import MediaBackdrop from '@/components/MediaBackdrop.vue'
+import MediaPoster from '@/components/MediaPoster.vue'
+import { getTitle, getVote, getYear, isMovie } from '@/utils/media'
+import { Star } from 'lucide-vue-next'
 
 defineProps<{
   media: TmdbMedia | null
   loading: boolean
 }>()
-
-const isMovie = (m: TmdbMedia): m is TmdbMovie => 'title' in m
 </script>
 
 <template>
-  <div v-if="loading">Chargement...</div>
-  <div v-else-if="media" class="max-w-4xl mx-auto p-6">
-    <div class="flex flex-col gap-6 md:flex-row">
-      <img
-        :src="`https://image.tmdb.org/t/p/w500${media.poster_path}`"
-        class="w-64 rounded-lg shadow-lg"
+  <p v-if="loading" class="text-muted m-auto animate-pulse py-32">Chargement...</p>
+  <article
+    v-else-if="media"
+    class="gutter relative isolate -mt-14 pt-[26svh] pb-12 md:-mt-16 md:pt-[28svh]"
+  >
+    <div class="absolute inset-x-0 top-0 -z-10 h-[52svh] md:h-[76svh]">
+      <MediaBackdrop :media="media" />
+    </div>
+    <div class="grid gap-x-12 gap-y-6 md:grid-cols-[16rem_minmax(0,1fr)] lg:grid-cols-[21rem_1fr]">
+      <MediaPoster
+        :path="media.poster_path"
+        :title="getTitle(media)"
+        :alt="`Affiche de ${getTitle(media)}`"
+        size="w500"
+        class="w-36 self-start shadow-2xl shadow-black/60 md:w-full"
       />
-      <div class="flex-1">
-        <h1 class="text-3xl font-bold">
-          {{ isMovie(media) ? media.title : media.name }}
-        </h1>
-        <p class="text-gray-500">
-          {{
-            isMovie(media) ? media.release_date.split('-')[0] : media.first_air_date.split('-')[0]
-          }}
-          • {{ media.vote_average.toFixed(1) }} / 10
+      <div class="min-w-0">
+        <h1 class="title text-6xl lg:text-8xl">{{ getTitle(media) }}</h1>
+        <p class="mt-4 flex flex-wrap items-center gap-x-4 gap-y-1 font-semibold">
+          <span>{{ getYear(media) }}</span>
+          <span class="flex items-center gap-1.5">
+            <Star class="fill-accent text-accent size-4" />{{ getVote(media) }} / 10
+          </span>
+          <span v-if="isMovie(media)">{{ media.runtime }} min</span>
+          <template v-else>
+            <span>Saisons : {{ media.number_of_seasons }}</span>
+            <span>Épisodes : {{ media.number_of_episodes }}</span>
+          </template>
         </p>
-        <div class="inline-flex flex-wrap gap-2 mt-2">
-          <span
+        <ul v-if="media.genres?.length" class="mt-4 flex flex-wrap gap-2">
+          <li
             v-for="genre in media.genres"
             :key="genre.id"
-            class="px-3 py-1 text-xs font-medium text-white bg-blue-600/20 rounded-full"
+            class="bg-raised rounded-full px-3 py-1 text-[0.9375rem]"
           >
             {{ genre.name }}
-          </span>
-        </div>
-        <p class="mt-4 italic">{{ media.tagline }}</p>
-        <p class="mt-4">{{ media.overview }}</p>
-
-        <div class="mt-6">
-          <p v-if="isMovie(media)">Durée : {{ media.runtime }} min</p>
-          <p v-else>
-            Saisons : {{ media.number_of_seasons }} • Épisodes : {{ media.number_of_episodes }}
-          </p>
-        </div>
+          </li>
+        </ul>
+        <p v-if="media.tagline" class="mt-8 text-xl font-semibold">{{ media.tagline }}</p>
+        <p class="mt-4 max-w-[65ch] text-lg">{{ media.overview }}</p>
         <slot />
       </div>
     </div>
-  </div>
-  <div v-else class="text-center text-gray-500">Film/Série non trouvé</div>
+  </article>
+  <p v-else class="text-muted m-auto py-32">Film/Série non trouvé</p>
 </template>
