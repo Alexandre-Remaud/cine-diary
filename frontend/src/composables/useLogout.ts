@@ -1,3 +1,4 @@
+import { AxiosError } from 'axios'
 import { useRouter } from 'vue-router'
 import { useAuthStore } from '@/stores/authStore'
 import { useUiStore } from '@/stores/uiStore'
@@ -7,12 +8,15 @@ export function useLogout() {
   const uiStore = useUiStore()
   const router = useRouter()
 
-  return () => {
+  return async () => {
     uiStore.startLoading()
     try {
-      authStore.logout()
+      await authStore.logout()
       uiStore.addToast('info', 'Déconnexion réussie 👋')
       router.push('/')
+    } catch (e) {
+      // The axios plugin already shows a toast when the server answered
+      if (!(e as AxiosError).response) uiStore.addToast('error', 'Erreur lors de la déconnexion')
     } finally {
       uiStore.stopLoading()
     }

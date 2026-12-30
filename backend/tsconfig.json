@@ -14,17 +14,16 @@
     "paths": {
       "@middlewares/*": ["middlewares/*"],
       "@shared-types/*": ["types/*"],
-      "@models/*": ["models/*"],
+      "@db/*": ["db/*"],
       "@services/*": ["services/*"],
       "@utils/*": ["utils/*"],
       "@routes/*": ["routes/*"],
       "@controllers/*": ["controllers/*"],
-      "@constants/*": ["constants/*"],
       "@shared/*": ["../../shared/*"]
     },
     "types": ["node"],
     "typeRoots": ["./node_modules/@types", "./src/types"]
   },
   "include": ["src/**/*", "../shared/**/*"],
-  "exclude": ["node_modules", "dist", "src/**/*.test.ts"]
+  "exclude": ["node_modules", "dist", "src/**/*.test.ts", "src/test"]
 }

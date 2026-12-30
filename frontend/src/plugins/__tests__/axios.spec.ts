@@ -1,5 +1,5 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest'
-import axios, { AxiosError, type InternalAxiosRequestConfig } from 'axios'
+import { beforeEach, describe, expect, it } from 'vitest'
+import { AxiosError, type InternalAxiosRequestConfig } from 'axios'
 import { createPinia, setActivePinia } from 'pinia'
 import api from '../axios'
 import { useAuthStore } from '@/stores/authStore'
@@ -7,76 +7,85 @@ import { useUiStore } from '@/stores/uiStore'
 
 type Reply = { status: number; data: unknown }
 
+const user = { id: 1, email: 'test@example.com' }
 const calls: string[] = []
 
-function mockServer(reply: (path: string, config: InternalAxiosRequestConfig) => Reply) {
-  const adapter = async (config: InternalAxiosRequestConfig) => {
-    const path = new URL(axios.getUri(config)).pathname.replace(/^\/api/, '')
+function mockServer(reply: (path: string) => Reply) {
+  api.defaults.adapter = async (config: InternalAxiosRequestConfig) => {
+    const path = config.url!
     calls.push(path)
-    const response = { ...reply(path, config), statusText: '', headers: {}, config }
+    const response = { ...reply(path), statusText: '', headers: {}, config }
     if (response.status >= 400) {
       throw new AxiosError('Request failed', undefined, config, null, response)
     }
     return response
   }
-  api.defaults.adapter = adapter
-  axios.defaults.adapter = adapter
 }
 
-describe('axios plugin', () => {
-  const removeItem = vi.fn()
+const getToasts = () => useUiStore().toasts.map((toast) => toast.message)
 
+describe('axios plugin', () => {
   beforeEach(() => {
     calls.length = 0
-    removeItem.mockClear()
     setActivePinia(createPinia())
-    vi.stubGlobal('localStorage', { getItem: () => 'expired', setItem: vi.fn(), removeItem })
   })
 
-  it('rejects a refused login without trying to refresh the session', async () => {
-    mockServer(() => ({ status: 401, data: { message: 'Mot de passe incorrect' } }))
+  it('shows why a login is refused', async () => {
+    mockServer(() => ({ status: 401, data: { message: 'Email ou mot de passe incorrect' } }))
 
     await expect(useAuthStore().login('test@example.com', 'wrong')).rejects.toThrow()
 
-    expect(calls).toEqual(['/auth/login'])
-    expect(useUiStore().toasts.map((t) => t.message)).toEqual(['Mot de passe incorrect'])
+    expect(getToasts()).toEqual(['Email ou mot de passe incorrect'])
   })
 
-  it('clears the session once when the refresh is refused, even with parallel requests', async () => {
+  it('clears an expired session and says it once, even with parallel requests', async () => {
     mockServer(() => ({ status: 401, data: {} }))
     const authStore = useAuthStore()
-    authStore.token = 'expired'
+    authStore.user = user
 
     const results = await Promise.allSettled([api.get('/a'), api.get('/b')])
 
-    expect(results.map((r) => r.status)).toEqual(['rejected', 'rejected'])
-    expect(calls.filter((c) => c === '/auth/refresh')).toHaveLength(1)
+    expect(results.map((result) => result.status)).toEqual(['rejected', 'rejected'])
     expect(authStore.isAuthenticated).toBe(false)
-    expect(removeItem).toHaveBeenCalledWith('token')
-    expect(useUiStore().toasts).toHaveLength(1)
+    expect(getToasts()).toEqual(['Session expirée, veuillez vous reconnecter'])
+  })
+})
+
+describe('session', () => {
+  beforeEach(() => {
+    calls.length = 0
+    setActivePinia(createPinia())
   })
 
-  it('starts as a guest when the stored session has expired', async () => {
-    mockServer(() => ({ status: 401, data: {} }))
+  it('is read from the API, only once', async () => {
+    mockServer(() => ({ status: 200, data: { user } }))
     const authStore = useAuthStore()
 
+    await Promise.all([authStore.initAuth(), authStore.initAuth()])
     await authStore.initAuth()
 
-    expect(authStore.isAuthenticated).toBe(false)
+    expect(authStore.user).toEqual(user)
+    expect(calls).toEqual(['/auth/me'])
   })
 
-  it('refreshes once and replays the parallel requests with the new token', async () => {
-    mockServer((path, config) => {
-      if (path === '/auth/refresh') return { status: 200, data: { accessToken: 'fresh' } }
-      return config.headers.Authorization === 'Bearer fresh'
-        ? { status: 200, data: path }
-        : { status: 401, data: {} }
-    })
-    useAuthStore().token = 'expired'
+  it('starts as a guest when nobody is logged in, or when the API is down', async () => {
+    mockServer(() => ({ status: 200, data: { user: null } }))
+    await useAuthStore().initAuth()
+    expect(useAuthStore().isAuthenticated).toBe(false)
 
-    const results = await Promise.all([api.get('/a'), api.get('/b')])
+    setActivePinia(createPinia())
+    mockServer(() => ({ status: 500, data: {} }))
+    await useAuthStore().initAuth()
+    expect(useAuthStore().isAuthenticated).toBe(false)
+  })
 
-    expect(results.map((r) => r.data)).toEqual(['/a', '/b'])
-    expect(calls.filter((c) => c === '/auth/refresh')).toHaveLength(1)
+  it('stays open when the logout fails, as the cookie is still there', async () => {
+    mockServer(() => ({ status: 500, data: {} }))
+    const authStore = useAuthStore()
+    authStore.user = user
+
+    await expect(authStore.logout()).rejects.toThrow()
+
+    expect(authStore.isAuthenticated).toBe(true)
   })
 })

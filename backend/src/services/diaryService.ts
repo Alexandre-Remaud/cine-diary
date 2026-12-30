@@ -1,59 +1,76 @@
-import DiaryEntryModel from '@models/DiaryEntry'
-import IDiaryEntry from '@shared-types/DiaryEntry'
+import { and, desc, eq, isNull } from 'drizzle-orm'
+import { db } from '@db/client'
+import { diaryEntries } from '@db/schema'
+import { removeFromWatchlist } from '@services/watchlistService'
 import { DiaryEntryInput, DiaryParams } from '@shared-types/DiarySchemas'
 import AppError from '@utils/AppError'
 import type { DiaryEntry } from '@shared/types/diary.d.ts'
 
 const NOT_IN_DIARY = 'Ce titre n’est pas dans votre journal'
 
-export const getDiary = async (userId: string): Promise<DiaryEntry[]> => {
-  const entries = await DiaryEntryModel.find({ user: userId }).sort({ lastWatchedAt: -1 })
-  return entries.map(toPublicEntry)
-}
+const isTarget = (userId: number, { mediaType, tmdbId, seasonNumber }: DiaryParams) =>
+  and(
+    eq(diaryEntries.userId, userId),
+    eq(diaryEntries.mediaType, mediaType),
+    eq(diaryEntries.tmdbId, tmdbId),
+    seasonNumber === null
+      ? isNull(diaryEntries.seasonNumber)
+      : eq(diaryEntries.seasonNumber, seasonNumber),
+  )
 
-export const saveDiaryEntry = async (
-  userId: string,
+export const getDiary = (userId: number): DiaryEntry[] =>
+  db
+    .select()
+    .from(diaryEntries)
+    .where(eq(diaryEntries.userId, userId))
+    .orderBy(desc(diaryEntries.lastWatchedAt))
+    .all()
+    .map(toPublicEntry)
+
+export const saveDiaryEntry = (
+  userId: number,
   media: DiaryParams,
   input: DiaryEntryInput,
-): Promise<DiaryEntry> => {
-  // The dates are only set on insert: editing the rating or the comment must not move them
-  const now = new Date()
-  const entry = await DiaryEntryModel.findOneAndUpdate(
-    { user: userId, ...media },
-    { $set: input, $setOnInsert: { firstWatchedAt: now, lastWatchedAt: now } },
-    { upsert: true, new: true, runValidators: true },
-  )
-  return toPublicEntry(entry)
-}
+): DiaryEntry =>
+  db.transaction(() => {
+    // Once watched, a title is no longer to watch, but a single season is not the whole show
+    if (media.seasonNumber === null) removeFromWatchlist(userId, media)
 
-export const rewatchDiaryEntry = async (
-  userId: string,
-  media: DiaryParams,
-): Promise<DiaryEntry> => {
-  const entry = await DiaryEntryModel.findOneAndUpdate(
-    { user: userId, ...media },
-    { $set: { lastWatchedAt: new Date() } },
-    { new: true },
-  )
+    // The dates are only set on insert: editing the rating or the comment must not move them
+    const updated = db
+      .update(diaryEntries)
+      .set(input)
+      .where(isTarget(userId, media))
+      .returning()
+      .get()
+    if (updated) return toPublicEntry(updated)
+
+    const now = new Date()
+    const inserted = db
+      .insert(diaryEntries)
+      .values({ userId, ...media, ...input, firstWatchedAt: now, lastWatchedAt: now })
+      .returning()
+      .get()
+    return toPublicEntry(inserted)
+  })
+
+export const rewatchDiaryEntry = (userId: number, media: DiaryParams): DiaryEntry => {
+  const entry = db
+    .update(diaryEntries)
+    .set({ lastWatchedAt: new Date() })
+    .where(isTarget(userId, media))
+    .returning()
+    .get()
   if (!entry) throw new AppError(NOT_IN_DIARY, 404)
   return toPublicEntry(entry)
 }
 
-export const deleteDiaryEntry = async (userId: string, media: DiaryParams): Promise<void> => {
-  const { deletedCount } = await DiaryEntryModel.deleteOne({ user: userId, ...media })
-  if (!deletedCount) throw new AppError(NOT_IN_DIARY, 404)
+export const deleteDiaryEntry = (userId: number, media: DiaryParams): void => {
+  const { changes } = db.delete(diaryEntries).where(isTarget(userId, media)).run()
+  if (!changes) throw new AppError(NOT_IN_DIARY, 404)
 }
 
-// Entries used to have a single watchedAt date, and an index allowing one entry per title
-export const migrateDiary = async (): Promise<void> => {
-  await DiaryEntryModel.collection.updateMany({ watchedAt: { $exists: true } }, [
-    { $set: { seasonNumber: null, firstWatchedAt: '$watchedAt', lastWatchedAt: '$watchedAt' } },
-    { $unset: 'watchedAt' },
-  ])
-  await DiaryEntryModel.syncIndexes()
-}
-
-function toPublicEntry(entry: IDiaryEntry): DiaryEntry {
+function toPublicEntry(entry: typeof diaryEntries.$inferSelect): DiaryEntry {
   return {
     mediaType: entry.mediaType,
     tmdbId: entry.tmdbId,

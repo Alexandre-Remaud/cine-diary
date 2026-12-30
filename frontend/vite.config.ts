@@ -15,12 +15,7 @@ export default defineConfig({
   },
   server: {
     port: 5173,
-    proxy: {
-      '/api': {
-        target: 'http://localhost:5000',
-        changeOrigin: true,
-        rewrite: (path) => path.replace(/^\/api/, ''),
-      },
-    },
+    // The API must be on the same origin as the app, as it will be once deployed
+    proxy: { '/api': process.env.API_URL ?? 'http://localhost:5001' },
   },
 })

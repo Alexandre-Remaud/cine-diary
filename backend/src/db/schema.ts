@@ -1,0 +1,74 @@
+import { sql } from 'drizzle-orm'
+import { check, index, integer, sqliteTable, text, uniqueIndex } from 'drizzle-orm/sqlite-core'
+
+export const users = sqliteTable('users', {
+  id: integer().primaryKey(),
+  email: text().notNull().unique(),
+  passwordHash: text('password_hash').notNull(),
+  createdAt: integer('created_at', { mode: 'timestamp_ms' }).notNull(),
+})
+
+const userId = () =>
+  integer('user_id')
+    .notNull()
+    .references(() => users.id, { onDelete: 'cascade' })
+
+export const sessions = sqliteTable(
+  'sessions',
+  {
+    // The token itself is only in the cookie, so that a leaked database opens no session
+    tokenHash: text('token_hash').primaryKey(),
+    userId: userId(),
+    expiresAt: integer('expires_at', { mode: 'timestamp_ms' }).notNull(),
+  },
+  (table) => [index('sessions_user_id_idx').on(table.userId)],
+)
+
+export const diaryEntries = sqliteTable(
+  'diary_entries',
+  {
+    id: integer().primaryKey(),
+    userId: userId(),
+    mediaType: text('media_type', { enum: ['movie', 'tv'] }).notNull(),
+    tmdbId: integer('tmdb_id').notNull(),
+    seasonNumber: integer('season_number'),
+    title: text().notNull(),
+    posterPath: text('poster_path'),
+    firstWatchedAt: integer('first_watched_at', { mode: 'timestamp_ms' }).notNull(),
+    lastWatchedAt: integer('last_watched_at', { mode: 'timestamp_ms' }).notNull(),
+    rating: integer(),
+    comment: text(),
+  },
+  (table) => [
+    // Two indexes, as SQLite sees every NULL as different: the first one alone would allow
+    // several entries for the same movie
+    uniqueIndex('diary_entries_season_idx').on(
+      table.userId,
+      table.mediaType,
+      table.tmdbId,
+      table.seasonNumber,
+    ),
+    uniqueIndex('diary_entries_title_idx')
+      .on(table.userId, table.mediaType, table.tmdbId)
+      .where(sql`${table.seasonNumber} is null`),
+    check('diary_entries_media_type_check', sql`${table.mediaType} in ('movie', 'tv')`),
+    check('diary_entries_rating_check', sql`${table.rating} between 1 and 10`),
+  ],
+)
+
+export const watchlistEntries = sqliteTable(
+  'watchlist_entries',
+  {
+    id: integer().primaryKey(),
+    userId: userId(),
+    mediaType: text('media_type', { enum: ['movie', 'tv'] }).notNull(),
+    tmdbId: integer('tmdb_id').notNull(),
+    title: text().notNull(),
+    posterPath: text('poster_path'),
+    addedAt: integer('added_at', { mode: 'timestamp_ms' }).notNull(),
+  },
+  (table) => [
+    uniqueIndex('watchlist_entries_target_idx').on(table.userId, table.mediaType, table.tmdbId),
+    check('watchlist_entries_media_type_check', sql`${table.mediaType} in ('movie', 'tv')`),
+  ],
+)

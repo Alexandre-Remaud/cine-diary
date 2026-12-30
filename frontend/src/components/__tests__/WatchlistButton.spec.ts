@@ -21,11 +21,11 @@ describe('WatchlistButton', () => {
   beforeEach(() => {
     vi.restoreAllMocks()
     setActivePinia(createPinia())
-    useAuthStore().token = 'token'
+    useAuthStore().user = { id: 1, email: 'test@example.com' }
   })
 
   it('is hidden from guests', async () => {
-    useAuthStore().token = null
+    useAuthStore().user = null
     expect((await mountButton()).find('button').exists()).toBe(false)
   })
 
