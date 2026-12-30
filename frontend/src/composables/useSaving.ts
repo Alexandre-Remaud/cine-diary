@@ -9,13 +9,21 @@ export function useSaving() {
   // Only for the requests sent with errorInForm
   const error = ref<string | null>(null)
 
-  // Resolves to false when the action failed
-  const run = async (action: () => Promise<void>, successMessage: string) => {
+  // Resolves to false when the action failed. With `undo`, the confirmation offers to go back.
+  const run = async (
+    action: () => Promise<void>,
+    successMessage: string,
+    undo?: () => Promise<void>,
+  ): Promise<boolean> => {
     saving.value = true
     error.value = null
     try {
       await action()
-      uiStore.addToast('success', successMessage)
+      uiStore.addToast(
+        'success',
+        successMessage,
+        undo && { label: 'Annuler', run: () => run(undo, 'Annulé') },
+      )
       return true
     } catch (e) {
       const { config, response } = e as AxiosError

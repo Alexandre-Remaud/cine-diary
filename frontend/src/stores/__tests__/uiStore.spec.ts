@@ -25,4 +25,13 @@ describe('addToast', () => {
     vi.advanceTimersByTime(1000)
     expect(store.toasts).toHaveLength(0)
   })
+
+  it('leaves the time to use its action', () => {
+    const store = useUiStore()
+    store.addToast('success', 'Retiré', { label: 'Annuler', run: () => {} })
+    vi.advanceTimersByTime(7000)
+    expect(store.toasts).toHaveLength(1)
+    vi.advanceTimersByTime(1000)
+    expect(store.toasts).toHaveLength(0)
+  })
 })

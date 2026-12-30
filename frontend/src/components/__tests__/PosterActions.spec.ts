@@ -6,6 +6,7 @@ import api from '@/plugins/axios'
 import { useAuthStore } from '@/stores/authStore'
 import { useDiaryStore } from '@/stores/diaryStore'
 import { useProgressStore } from '@/stores/progressStore'
+import { useUiStore } from '@/stores/uiStore'
 import { useWatchlistStore } from '@/stores/watchlistStore'
 import type { DiaryEntry } from '@shared/types/diary.d.ts'
 import type { ProgressEntry } from '@shared/types/progress.d.ts'
@@ -81,6 +82,31 @@ describe('PosterActions', () => {
     expect(put).toHaveBeenLastCalledWith('/diary/tv/1396', body)
     expect(wrapper.get('p').text()).toBe('Vu')
     expect(useWatchlistStore().entries).toEqual([])
+  })
+
+  it('puts everything back when marking as watched is undone', async () => {
+    const put = vi.spyOn(api, 'put').mockResolvedValue({ data: { ...show, seasonNumber: null } })
+    const del = vi.spyOn(api, 'delete').mockResolvedValue({})
+    const progress = { ...show, seasonNumber: 2, episodeNumber: 3, status: 'available' }
+    useProgressStore().entries = [progress as unknown as ProgressEntry]
+    useWatchlistStore().entries = [{ ...show, addedAt: '' }]
+    const wrapper = mountActions()
+    await wrapper.get('[title="Marquer comme vu"]').trigger('click')
+    await flushPromises()
+    expect(useProgressStore().entries).toEqual([])
+
+    put.mockImplementation(async (url) => ({ data: url.startsWith('/progress') ? progress : show }))
+    await useUiStore().toasts[0]!.action!.run()
+    expect(del).toHaveBeenCalledWith('/diary/tv/1396')
+    expect(put).toHaveBeenCalledWith('/progress/1396', {
+      title: 'Breaking Bad',
+      posterPath: null,
+      seasonNumber: 2,
+      episodeNumber: 3,
+    })
+    expect(useDiaryStore().entries).toEqual([])
+    expect(useProgressStore().entries).toEqual([progress])
+    expect(useWatchlistStore().entries).toEqual([show])
   })
 
   it('is not undone by a slower load started before the change', async () => {
