@@ -3,6 +3,8 @@ import api from '@/plugins/axios'
 
 type User = { id: number; email: string; nickname: string | null }
 
+const inForm = { errorInForm: true }
+
 export const useAuthStore = defineStore('auth', {
   state: () => ({
     user: null as User | null,
@@ -25,13 +27,16 @@ export const useAuthStore = defineStore('auth', {
       return this.pendingInit
     },
 
+    // The requests below come from a form, which shows why they failed
     async login(email: string, password: string) {
-      const res = await api.post<{ user: User }>('/auth/login', { email, password })
+      const body = { email, password }
+      const res = await api.post<{ user: User }>('/auth/login', body, inForm)
       this.user = res.data.user
     },
 
     async register(email: string, password: string) {
-      const res = await api.post<{ user: User }>('/auth/register', { email, password })
+      const body = { email, password }
+      const res = await api.post<{ user: User }>('/auth/register', body, inForm)
       this.user = res.data.user
     },
 
@@ -41,16 +46,16 @@ export const useAuthStore = defineStore('auth', {
     },
 
     async setNickname(nickname: string) {
-      const res = await api.patch<{ user: User }>('/auth/me', { nickname })
+      const res = await api.patch<{ user: User }>('/auth/me', { nickname }, inForm)
       this.user = res.data.user
     },
 
     async changePassword(currentPassword: string, newPassword: string) {
-      await api.put('/auth/password', { currentPassword, newPassword })
+      await api.put('/auth/password', { currentPassword, newPassword }, inForm)
     },
 
     async deleteAccount(password: string) {
-      await api.delete('/auth/me', { data: { password } })
+      await api.delete('/auth/me', { ...inForm, data: { password } })
       this.clearSession()
     },
 

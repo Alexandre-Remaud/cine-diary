@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, ref, useSlots, watch, type Component } from 'vue'
+import { CircleAlert } from '@lucide/vue'
 
 const props = defineProps<{
   label?: string
@@ -90,6 +91,14 @@ const classes = computed(() => [
       <slot name="hint" />
     </div>
 
-    <p v-if="error" :id="`${inputId}-error`" class="text-danger text-sm">{{ error }}</p>
+    <p
+      v-if="error"
+      :id="`${inputId}-error`"
+      role="alert"
+      class="text-danger flex items-center gap-2 text-sm"
+    >
+      <CircleAlert class="size-4 shrink-0" aria-hidden="true" />
+      {{ error }}
+    </p>
   </div>
 </template>

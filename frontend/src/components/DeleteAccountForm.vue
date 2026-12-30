@@ -1,13 +1,15 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import BaseButton from '@/components/BaseButton.vue'
 import BaseInput from '@/components/BaseInput.vue'
+import FormError from '@/components/FormError.vue'
 import { useSaving } from '@/composables/useSaving'
 import { useAuthStore } from '@/stores/authStore'
 import { useDiaryStore } from '@/stores/diaryStore'
 import { useProgressStore } from '@/stores/progressStore'
 import { useWatchlistStore } from '@/stores/watchlistStore'
+import { focusInvalidField } from '@/utils/focusInvalidField'
 import { Lock, Trash2 } from '@lucide/vue'
 
 const router = useRouter()
@@ -15,7 +17,7 @@ const authStore = useAuthStore()
 const diaryStore = useDiaryStore()
 const progressStore = useProgressStore()
 const watchlistStore = useWatchlistStore()
-const { saving, run } = useSaving()
+const { saving, error: requestError, run } = useSaving()
 
 const isConfirming = ref(false)
 const password = ref('')
@@ -25,11 +27,14 @@ const cancel = () => {
   isConfirming.value = false
   password.value = ''
   error.value = null
+  requestError.value = null
 }
 
-const deleteAccount = async () => {
+watch(password, () => (requestError.value = null))
+
+const deleteAccount = async (event: Event) => {
   error.value = password.value ? null : 'Veuillez saisir votre mot de passe'
-  if (error.value) return
+  if (error.value) return focusInvalidField(event.target)
   if (!(await run(() => authStore.deleteAccount(password.value), 'Compte supprimé'))) return
   // The next account created may get the same id, and would briefly see these entries
   diaryStore.$reset()
@@ -63,6 +68,7 @@ const deleteAccount = async () => {
         :error="error"
         class="w-full"
       />
+      <FormError :message="requestError" />
       <div class="flex flex-wrap gap-3">
         <BaseButton type="submit" variant="danger" :loading="saving">
           Supprimer définitivement

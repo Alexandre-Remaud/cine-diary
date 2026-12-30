@@ -1,6 +1,5 @@
 <script setup lang="ts">
-import { ref } from 'vue'
-import { AxiosError } from 'axios'
+import { ref, watch } from 'vue'
 import { storeToRefs } from 'pinia'
 import { useAuthStore } from '@/stores/authStore'
 import { useUiStore } from '@/stores/uiStore'
@@ -8,6 +7,9 @@ import { useRouter } from 'vue-router'
 import { validateEmail, validateCurrentPassword } from '@/utils/validation'
 import BaseButton from '@/components/BaseButton.vue'
 import BaseInput from '@/components/BaseInput.vue'
+import FormError from '@/components/FormError.vue'
+import { formErrorMessage } from '@/plugins/axios'
+import { focusInvalidField } from '@/utils/focusInvalidField'
 import { Mail, Lock } from '@lucide/vue'
 
 const router = useRouter()
@@ -23,14 +25,18 @@ const errors = ref<{
   email: null,
   password: null,
 })
-const handleForm = async () => {
+const formError = ref<string | null>(null)
+// Stays until the user changes what was refused
+watch([email, password], () => (formError.value = null))
+
+const handleForm = async (event: Event) => {
+  formError.value = null
   errors.value = { email: null, password: null }
   errors.value.email = validateEmail(email.value)
   errors.value.password = validateCurrentPassword(password.value)
 
   if (errors.value.email || errors.value.password) {
-    uiStore.addToast('error', 'Veuillez corriger les erreurs dans le formulaire')
-    return
+    return focusInvalidField(event.target)
   }
 
   uiStore.startLoading()
@@ -39,8 +45,7 @@ const handleForm = async () => {
     uiStore.addToast('success', 'Connexion réussie 🎉')
     router.push('/')
   } catch (e) {
-    // The axios plugin already shows a toast when the server answered
-    if (!(e as AxiosError).response) uiStore.addToast('error', 'Erreur lors de la connexion')
+    formError.value = formErrorMessage(e)
   } finally {
     uiStore.stopLoading()
   }
@@ -68,6 +73,7 @@ const handleForm = async () => {
       @blur="errors.password = validateCurrentPassword(password)"
     />
 
+    <FormError :message="formError" />
     <BaseButton aria-label="Se connecter" type="submit" size="lg" :loading="isLoading">
       Se connecter
     </BaseButton>

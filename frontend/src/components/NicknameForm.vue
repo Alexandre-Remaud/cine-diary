@@ -1,17 +1,20 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, ref, watch } from 'vue'
 import BaseButton from '@/components/BaseButton.vue'
 import BaseInput from '@/components/BaseInput.vue'
+import FormError from '@/components/FormError.vue'
 import { useSaving } from '@/composables/useSaving'
 import { useAuthStore } from '@/stores/authStore'
 import { User } from '@lucide/vue'
 
 const authStore = useAuthStore()
-const { saving, run } = useSaving()
+const { saving, error, run } = useSaving()
 
 const saved = computed(() => authStore.user?.nickname ?? '')
 const nickname = ref(saved.value)
 const isUnchanged = computed(() => nickname.value.trim() === saved.value)
+
+watch(nickname, () => (error.value = null))
 
 const save = async () => {
   if (isUnchanged.value) return
@@ -32,6 +35,7 @@ const save = async () => {
       :icon="User"
       class="w-full"
     />
+    <FormError :message="error" />
     <BaseButton type="submit" :loading="saving" :disabled="isUnchanged">Enregistrer</BaseButton>
   </form>
 </template>
