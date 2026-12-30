@@ -4,6 +4,7 @@ import { storeToRefs } from 'pinia'
 import BaseButton from '@/components/BaseButton.vue'
 import DeleteAccountForm from '@/components/DeleteAccountForm.vue'
 import DiaryFigures from '@/components/DiaryFigures.vue'
+import LoadState from '@/components/LoadState.vue'
 import NicknameForm from '@/components/NicknameForm.vue'
 import PasswordForm from '@/components/PasswordForm.vue'
 import { useLogout } from '@/composables/useLogout'
@@ -13,7 +14,7 @@ import { ChartColumn, LogOut } from '@lucide/vue'
 
 const authStore = useAuthStore()
 const diaryStore = useDiaryStore()
-const { entries, loading, error } = storeToRefs(diaryStore)
+const { entries } = storeToRefs(diaryStore)
 const logout = useLogout()
 
 onMounted(() => diaryStore.load())
@@ -42,12 +43,14 @@ onMounted(() => diaryStore.load())
           Voir le bilan
         </BaseButton>
       </div>
-      <p v-if="loading && !entries.length" class="text-muted mt-6 animate-pulse">Chargement...</p>
-      <p v-else-if="error" class="text-danger mt-6">{{ error }}</p>
-      <p v-else-if="!entries.length" class="text-muted mt-6 max-w-prose text-lg">
-        Rien pour l’instant. Ils se rempliront avec votre journal.
-      </p>
-      <DiaryFigures v-else :entries="entries" class="mt-6" />
+      <LoadState :store="diaryStore">
+        <template #empty>
+          <p class="text-muted mt-6 max-w-prose text-lg">
+            Rien pour l’instant. Ils se rempliront avec votre journal.
+          </p>
+        </template>
+        <DiaryFigures :entries="entries" class="mt-6" />
+      </LoadState>
     </section>
 
     <h2 class="title mt-14 text-4xl">Mon compte</h2>

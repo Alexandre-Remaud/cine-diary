@@ -10,6 +10,7 @@ import type { DiaryDates as Dates, DiaryTarget } from '@shared/types/diary.d.ts'
 import type { TmdbMedia, TmdbTvSeason } from '@shared/types/tmdb.d.ts'
 import BaseButton from '@/components/BaseButton.vue'
 import DiaryDates from '@/components/DiaryDates.vue'
+import RetryError from '@/components/RetryError.vue'
 import { Eye, RotateCcw } from '@lucide/vue'
 
 const props = defineProps<{
@@ -104,8 +105,12 @@ const ratingClasses = (n: number) => [
     class="mt-8 max-w-2xl scroll-mt-24"
     :aria-label="label"
   >
-    <p v-if="diaryStore.loading && !diaryStore.loaded" class="text-muted">Chargement...</p>
-    <p v-else-if="diaryStore.error" class="text-danger">{{ diaryStore.error }}</p>
+    <RetryError
+      v-if="diaryStore.error && !diaryStore.loaded"
+      :message="diaryStore.error"
+      @retry="diaryStore.load()"
+    />
+    <p v-else-if="diaryStore.loading && !diaryStore.loaded" class="text-muted">Chargement...</p>
     <BaseButton
       v-else-if="!entry"
       size="lg"

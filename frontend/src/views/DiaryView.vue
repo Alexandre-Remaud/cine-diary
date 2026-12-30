@@ -6,6 +6,7 @@ import type { DiaryEntry } from '@shared/types/diary.d.ts'
 import BaseButton from '@/components/BaseButton.vue'
 import DiaryRow from '@/components/DiaryRow.vue'
 import EntryCard from '@/components/EntryCard.vue'
+import LoadState from '@/components/LoadState.vue'
 import { useDiaryStore } from '@/stores/diaryStore'
 import { filterEntries, groupEntries, RATINGS, SORTS, TYPES } from '@/utils/diaryFilters'
 import { getEntryKind } from '@/utils/media'
@@ -17,7 +18,7 @@ const TYPING_PAUSE_MS = 300
 const route = useRoute()
 const router = useRouter()
 const diaryStore = useDiaryStore()
-const { entries, loading, error } = storeToRefs(diaryStore)
+const { entries } = storeToRefs(diaryStore)
 
 // The URL holds the filters, so that they survive a reload and the back button
 const setQuery = (name: string, value: string, defaultValue: string) =>
@@ -94,12 +95,16 @@ onMounted(() => diaryStore.load())
       </BaseButton>
     </div>
 
-    <p v-if="loading && !entries.length" class="text-muted mt-8 animate-pulse">Chargement...</p>
-    <p v-else-if="error" class="text-danger mt-8">{{ error }}</p>
-    <p v-else-if="!entries.length" class="text-muted mt-8 max-w-prose text-lg">
-      Rien pour l’instant. Ouvrez la fiche d’un film ou d’une série et marquez-le comme vu.
-    </p>
-    <template v-else>
+    <LoadState :store="diaryStore">
+      <template #empty>
+        <p class="text-muted mt-8 max-w-prose text-lg">
+          Rien pour l’instant. Ouvrez la fiche d’un film ou d’une série et marquez-le comme vu.
+        </p>
+        <BaseButton to="/recherche" :icon="Search" class="mt-6 self-start">
+          Chercher un titre
+        </BaseButton>
+      </template>
+
       <form role="search" class="mt-8 flex flex-wrap gap-2" @submit.prevent>
         <div class="relative w-full sm:w-64">
           <Search
@@ -171,6 +176,6 @@ onMounted(() => diaryStore.load())
           </li>
         </ul>
       </section>
-    </template>
+    </LoadState>
   </div>
 </template>

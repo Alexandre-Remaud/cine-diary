@@ -54,7 +54,7 @@ const handleRegister = async (event: Event) => {
   try {
     await authStore.register(email.value, password.value)
     uiStore.addToast('success', 'Inscription réussie 🎉')
-    router.push(getRedirect(route.query) ?? '/profile')
+    router.push(getRedirect(route.query) ?? '/')
   } catch (e) {
     formError.value = formErrorMessage(e)
   } finally {
