@@ -14,7 +14,6 @@ const props = defineProps<{
   variant?: 'primary' | 'secondary' | 'danger' | 'text' | 'ghost'
   size?: 'sm' | 'md' | 'lg'
   icon?: Component
-  iconPosition?: 'left' | 'right'
 }>()
 
 const emit = defineEmits<{
@@ -81,11 +80,9 @@ const classes = computed(() => [
     </span>
 
     <template v-else>
-      <component v-if="icon && iconPosition !== 'right'" :is="icon" class="w-5 h-5" />
+      <component v-if="icon" :is="icon" class="w-5 h-5" />
 
       <slot />
-
-      <component v-if="icon && iconPosition === 'right'" :is="icon" class="w-5 h-5" />
     </template>
   </component>
 </template>

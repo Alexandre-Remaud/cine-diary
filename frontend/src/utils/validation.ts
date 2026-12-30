@@ -11,7 +11,7 @@ export const PASSWORD_RULES = [
 export const meetsPasswordRules = (password: string) =>
   PASSWORD_RULES.every((rule) => rule.test(password))
 
-export const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
 export function validateEmail(email: string): string | null {
   if (!email) return 'Veuillez saisir un email'

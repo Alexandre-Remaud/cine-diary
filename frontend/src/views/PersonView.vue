@@ -77,9 +77,6 @@ const filter = computed(() => {
 const selectFilter = (value: string) =>
   router.replace({ query: { ...route.query, vu: value === 'all' ? undefined : value } })
 
-const gridClasses =
-  'grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 lg:gap-x-5 xl:grid-cols-6'
-
 const load = async () => {
   if (person.value) return
   error.value = null
@@ -173,7 +170,7 @@ onMounted(() => {
 
     <section v-if="upcoming.length && filter.value === 'all'" class="mt-8">
       <h3 class="title text-3xl">À venir</h3>
-      <ul class="mt-4" :class="gridClasses">
+      <ul class="poster-grid mt-4">
         <li v-for="media in upcoming" :key="getMediaKey(media)" class="min-w-0">
           <MediaCard :media="media" />
         </li>
@@ -186,7 +183,7 @@ onMounted(() => {
     >
       Déjà sortis
     </h3>
-    <ul v-if="filter.items.length" class="mt-6" :class="gridClasses">
+    <ul v-if="filter.items.length" class="poster-grid mt-6">
       <li v-for="media in filter.items" :key="getMediaKey(media)" class="min-w-0">
         <MediaCard :media="media" />
       </li>
