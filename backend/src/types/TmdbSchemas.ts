@@ -14,6 +14,10 @@ export const mediaParamsSchema = z.object({
   id: z.coerce.number().int().positive(),
 })
 
+export const personParamsSchema = z.object({
+  id: z.coerce.number().int().positive(),
+})
+
 export const seasonParamsSchema = z.object({
   id: z.coerce.number().int().positive(),
   seasonNumber: z.coerce.number().int().min(0),

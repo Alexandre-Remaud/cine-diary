@@ -33,5 +33,7 @@ export const getEntryKind = ({
   return seasonNumber === null ? 'Série' : getSeasonLabel(seasonNumber)
 }
 
-export const imageUrl = (path: string, size: 'w154' | 'w300' | 'w342' | 'w500' | 'w1280'): string =>
-  `https://image.tmdb.org/t/p/${size}${path}`
+export const imageUrl = (
+  path: string,
+  size: 'w154' | 'w185' | 'w300' | 'w342' | 'w500' | 'w1280',
+): string => `https://image.tmdb.org/t/p/${size}${path}`

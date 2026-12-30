@@ -13,8 +13,14 @@ import {
   getSeasonDetails,
   getRecommendations,
   searchMedia,
+  getPerson,
 } from '@services/tmdbService'
-import { mediaParamsSchema, searchQuerySchema, seasonParamsSchema } from '@shared-types/TmdbSchemas'
+import {
+  mediaParamsSchema,
+  personParamsSchema,
+  searchQuerySchema,
+  seasonParamsSchema,
+} from '@shared-types/TmdbSchemas'
 
 export const getTrendingMoviesController = async (
   req: Request,
@@ -133,6 +139,14 @@ export const getSeasonDetailsController = async (
   try {
     const { id, seasonNumber } = seasonParamsSchema.parse(req.params)
     return res.json(await getSeasonDetails(id, seasonNumber))
+  } catch (err) {
+    next(err)
+  }
+}
+
+export const getPersonController = async (req: Request, res: Response, next: NextFunction) => {
+  try {
+    return res.json(await getPerson(personParamsSchema.parse(req.params).id))
   } catch (err) {
     next(err)
   }
