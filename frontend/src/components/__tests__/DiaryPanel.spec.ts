@@ -118,7 +118,7 @@ describe('DiaryPanel', () => {
     const removeButton = wrapper.findAll('button').find((b) => b.text() === 'Retirer du journal')!
     await removeButton.trigger('click')
     await flushPromises()
-    expect(confirm.mock.lastCall?.[0].message).toContain('« Breaking Bad »')
+    expect(confirm.mock.lastCall?.[0].message).toContain('«\u00a0Breaking Bad\u00a0»')
     expect(del).not.toHaveBeenCalled()
 
     confirm.mockResolvedValue(true)

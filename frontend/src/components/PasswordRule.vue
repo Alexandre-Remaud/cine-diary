@@ -21,7 +21,7 @@ const state = computed(() => {
   <p class="flex items-center gap-2 text-sm" :class="state.color" aria-live="polite">
     <component :is="state.icon" class="size-4 shrink-0" aria-hidden="true" />
     <span>
-      {{ label }}<span class="sr-only"> : {{ state.status }}</span>
+      {{ label }}<span class="sr-only">&nbsp;: {{ state.status }}</span>
     </span>
   </p>
 </template>

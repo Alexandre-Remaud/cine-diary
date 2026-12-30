@@ -72,7 +72,7 @@ const saveDates = (dates: Dates) =>
 
 const rewatch = async () => {
   const confirmed = await confirmStore.ask({
-    title: 'Nouveau visionnage ?',
+    title: 'Nouveau visionnage\u00a0?',
     message: 'La date du dernier visionnage sera remplacée par celle d’aujourd’hui.',
     confirmLabel: 'Remplacer la date',
   })
@@ -83,8 +83,8 @@ const rewatch = async () => {
 const remove = async () => {
   const season = props.season ? ` (${getSeasonLabel(props.season.season_number)})` : ''
   const confirmed = await confirmStore.ask({
-    title: 'Retirer du journal ?',
-    message: `Vous allez retirer « ${getTitle(props.media)} »${season} du journal. La note, le commentaire et les dates de visionnage seront effacés.`,
+    title: 'Retirer du journal\u00a0?',
+    message: `Vous allez retirer «\u00a0${getTitle(props.media)}\u00a0»${season} du journal. La note, le commentaire et les dates de visionnage seront effacés.`,
     confirmLabel: 'Retirer du journal',
     danger: true,
   })

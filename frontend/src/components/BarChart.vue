@@ -11,7 +11,7 @@ const max = computed(() => Math.max(1, ...props.bars.map(({ value }) => value)))
 <template>
   <ol class="flex h-52">
     <li v-for="bar in bars" :key="bar.name" class="flex min-w-0 flex-1 flex-col items-center">
-      <span class="sr-only">{{ bar.name }} : {{ bar.value }}</span>
+      <span class="sr-only">{{ bar.name }}&nbsp;: {{ bar.value }}</span>
       <div
         class="border-line flex w-full flex-1 flex-col items-center justify-end border-b px-0.5"
         aria-hidden="true"

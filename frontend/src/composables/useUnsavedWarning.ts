@@ -22,7 +22,7 @@ const watchPage = (router: Router): Watcher => {
   const removeGuard = router.beforeEach((to, from) => {
     if (to.path === from.path || !hasUnsavedChanges()) return true
     return confirmStore.ask({
-      title: 'Quitter la page ?',
+      title: 'Quitter la page\u00a0?',
       message: 'Vos modifications ne sont pas enregistrées, elles seront perdues.',
       confirmLabel: 'Quitter la page',
       cancelLabel: 'Rester',

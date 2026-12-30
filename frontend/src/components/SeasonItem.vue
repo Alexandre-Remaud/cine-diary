@@ -112,8 +112,8 @@ const toggleEpisode = async ({ episode_number: number }: TmdbEpisode, index: num
   const isOlderSeason = progress.value!.seasonNumber > props.season.season_number
   if (isOlderSeason) {
     const confirmed = await confirmStore.ask({
-      title: 'Revenir en arrière ?',
-      message: `La série reprendra à l’épisode ${number} (${label.value}) : cet épisode et tous les suivants repasseront à voir.`,
+      title: 'Revenir en arrière\u00a0?',
+      message: `La série reprendra à l’épisode ${number} (${label.value})\u00a0: cet épisode et tous les suivants repasseront à voir.`,
       confirmLabel: 'Reprendre ici',
     })
     if (!confirmed) return
@@ -142,7 +142,7 @@ const toggleEpisode = async ({ episode_number: number }: TmdbEpisode, index: num
           <span class="title block text-3xl md:text-4xl">{{ label }}</span>
           <span class="text-muted mt-1 flex flex-wrap gap-x-4">
             <span v-if="season.name && season.name !== label">{{ season.name }}</span>
-            <span>Épisodes : {{ season.episode_count }}</span>
+            <span>Épisodes&nbsp;: {{ season.episode_count }}</span>
             <span v-if="progressLabel" class="text-ink">{{ progressLabel }}</span>
             <span v-if="season.air_date">{{ season.air_date.split('-')[0] }}</span>
           </span>

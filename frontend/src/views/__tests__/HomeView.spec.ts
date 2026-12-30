@@ -64,7 +64,7 @@ describe('HomeView', () => {
       progress({ tmdbId: 8, title: 'Chernobyl', status: 'finished', next: null }),
     ])
     expect(wrapper.get('h1').text()).toBe('Breaking Bad')
-    expect(wrapper.text()).toContain('Saison 2, épisode 1 : Traqués')
+    expect(wrapper.text()).toContain('Saison 2, épisode 1\u00a0: Traqués')
     expect(wrapper.text()).toContain('Severance')
     expect(wrapper.text()).not.toContain('Chernobyl')
 

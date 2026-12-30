@@ -38,6 +38,11 @@
     overflow: hidden;
   }
 
+  /* Short texts: no word left alone on the last line */
+  p {
+    text-wrap: pretty;
+  }
+
   button:not(:disabled) {
     cursor: pointer;
   }

@@ -3,7 +3,7 @@ export const PASSWORD_RULES = [
   { label: 'Au moins 8 caractères', test: (password: string) => password.length >= 8 },
   { label: 'Un chiffre', test: (password: string) => /\d/.test(password) },
   {
-    label: 'Un caractère spécial (! ? @ # …)',
+    label: 'Un caractère spécial (!\u00a0?\u00a0@\u00a0#\u00a0…)',
     test: (password: string) => /[^\p{L}\p{M}\p{N}\s]/u.test(password),
   },
 ]

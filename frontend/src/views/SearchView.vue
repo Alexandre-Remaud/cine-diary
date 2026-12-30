@@ -140,7 +140,8 @@ onBeforeUnmount(() => clearTimeout(typingTimer))
       role="status"
       class="text-muted mt-10 max-w-prose text-lg break-words"
     >
-      Aucun résultat pour « {{ query }} ». Vérifiez l’orthographe ou essayez le titre d’origine.
+      Aucun résultat pour «&nbsp;{{ query }}&nbsp;». Vérifiez l’orthographe ou essayez le titre
+      d’origine.
     </p>
 
     <BaseButton

@@ -54,7 +54,7 @@ const arrowClasses =
           type="button"
           :class="arrowClasses"
           :disabled="!canScrollBack"
-          :aria-label="`${title} : précédents`"
+          :aria-label="`${title}&nbsp;: précédents`"
           @click="scroll(-1)"
         >
           <ChevronLeft class="size-5" />
@@ -63,7 +63,7 @@ const arrowClasses =
           type="button"
           :class="arrowClasses"
           :disabled="!canScrollForward"
-          :aria-label="`${title} : suivants`"
+          :aria-label="`${title}&nbsp;: suivants`"
           @click="scroll(1)"
         >
           <ChevronRight class="size-5" />

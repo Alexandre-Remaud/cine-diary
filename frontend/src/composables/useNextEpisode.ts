@@ -15,8 +15,9 @@ export function useNextEpisode() {
     await run(async () => {
       const episode = { tmdbId, title, posterPath, seasonNumber, episodeNumber }
       status = (await progressStore.save(episode)).status
-    }, `« ${title} » : saison ${seasonNumber}, épisode ${episodeNumber} vu`)
-    if (status === 'finished') uiStore.addToast('info', `« ${title} » : vous avez tout vu`)
+    }, `«\u00a0${title}\u00a0»\u00a0: saison ${seasonNumber}, épisode ${episodeNumber} vu`)
+    if (status === 'finished')
+      uiStore.addToast('info', `«\u00a0${title}\u00a0»\u00a0: vous avez tout vu`)
   }
 
   return { saving, run, watchNext }

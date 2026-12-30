@@ -66,7 +66,7 @@ const getDates = (): DiaryDates | null => {
 const submit = async () => {
   const dates = getDates()
   if (!dates) {
-    error.value = 'Choisissez une date, ou cochez « Je ne sais plus ».'
+    error.value = 'Choisissez une date, ou cochez «\u00a0Je ne sais plus\u00a0».'
     return
   }
   const { firstWatchedAt, lastWatchedAt } = dates

@@ -98,7 +98,7 @@ const handleRegister = async (event: Event) => {
     </BaseButton>
   </form>
   <p class="text-muted mt-6">
-    Déjà un compte ?
+    Déjà un compte&nbsp;?
     <RouterLink
       :to="{ path: '/login', query: $route.query }"
       class="text-ink font-semibold underline underline-offset-4"

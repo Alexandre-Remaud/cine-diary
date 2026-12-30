@@ -81,7 +81,7 @@ const handleForm = async (event: Event) => {
     </BaseButton>
   </form>
   <p class="text-muted mt-6">
-    Pas encore inscrit ?
+    Pas encore inscrit&nbsp;?
     <RouterLink
       :to="{ path: '/register', query: $route.query }"
       class="text-ink font-semibold underline underline-offset-4"
