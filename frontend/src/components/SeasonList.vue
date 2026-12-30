@@ -6,6 +6,7 @@ import SeasonItem from '@/components/SeasonItem.vue'
 const props = defineProps<{
   show: TmdbTvShow
   seasons: TmdbTvSeason[]
+  linkedSeason?: number | null
 }>()
 
 // Season 0 holds the special episodes: TMDB lists it first
@@ -19,7 +20,13 @@ const sortedSeasons = computed(() => [
   <section class="gutter py-8">
     <h2 class="title text-4xl md:text-5xl">Saisons et épisodes</h2>
     <ul class="divide-line border-line mt-5 divide-y border-y">
-      <SeasonItem v-for="season in sortedSeasons" :key="season.id" :show="show" :season="season" />
+      <SeasonItem
+        v-for="season in sortedSeasons"
+        :key="season.id"
+        :show="show"
+        :season="season"
+        :linked="season.season_number === linkedSeason"
+      />
     </ul>
   </section>
 </template>

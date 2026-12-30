@@ -155,7 +155,7 @@ onMounted(() => diaryStore.load())
           class="mt-5 grid grid-cols-3 gap-x-3 gap-y-5 sm:grid-cols-5 md:grid-cols-6 lg:grid-cols-8 xl:grid-cols-10"
         >
           <li v-for="entry in group.entries" :key="getKey(entry)" class="min-w-0">
-            <EntryCard :entry="entry" :subtitle="getEntryKind(entry)">
+            <EntryCard :entry="entry" :season="entry.seasonNumber" :subtitle="getEntryKind(entry)">
               <p
                 v-if="entry.rating"
                 class="bg-ground/85 pointer-events-none absolute top-1.5 left-1.5 flex items-center gap-1 rounded-full px-2 text-[0.9375rem] font-bold"

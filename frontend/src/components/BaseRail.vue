@@ -1,5 +1,6 @@
 <script setup lang="ts" generic="T">
 import { nextTick, onBeforeUnmount, onMounted, ref, watch, type Component } from 'vue'
+import RetryError from '@/components/RetryError.vue'
 import { ChevronLeft, ChevronRight } from '@lucide/vue'
 
 const props = defineProps<{
@@ -9,6 +10,8 @@ const props = defineProps<{
   loading?: boolean
   error?: string | null
   icon?: Component
+  // Offered with the error
+  retry?: () => void
 }>()
 
 const track = ref<HTMLElement | null>(null)
@@ -94,7 +97,10 @@ const arrowClasses =
       </li>
     </ul>
 
-    <p v-else-if="error" class="gutter text-danger mt-4">{{ error }}</p>
+    <template v-else-if="error">
+      <RetryError v-if="retry" :message="error" class="gutter mt-4" @retry="retry" />
+      <p v-else class="gutter text-danger mt-4">{{ error }}</p>
+    </template>
 
     <p v-else class="gutter text-muted mt-4">Aucun élément</p>
   </section>

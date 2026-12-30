@@ -4,6 +4,9 @@ import { createPinia, setActivePinia } from 'pinia'
 import { createMemoryHistory, createRouter } from 'vue-router'
 import PersonView from '../PersonView.vue'
 import api from '@/plugins/axios'
+import { useDiaryStore } from '@/stores/diaryStore'
+import { useProgressStore } from '@/stores/progressStore'
+import type { DiaryEntry } from '@shared/types/diary.d.ts'
 
 const person = {
   name: 'Bryan Cranston',
@@ -58,9 +61,41 @@ describe('PersonView', () => {
   })
 
   it('does not ask again for a person already seen', async () => {
-    await mountView(3)
-    await mountView(3)
+    await mountView(99)
+    await mountView(99)
 
     expect(get).toHaveBeenCalledTimes(1)
+  })
+
+  it('filters what has been seen, and keeps the titles to come apart', async () => {
+    const movie = (id: number, release_date: string) => ({
+      id,
+      title: `Movie ${id}`,
+      release_date,
+      poster_path: null,
+      vote_count: release_date ? 10 : 0,
+    })
+    const movies = [
+      movie(3, '2999-01-01'),
+      movie(1, '2011-09-15'),
+      movie(2, '2000-01-01'),
+      movie(4, ''),
+    ]
+    get.mockResolvedValue({ data: { ...person, movies } })
+    const diary = useDiaryStore()
+    diary.entries = [{ mediaType: 'movie', tmdbId: 1, seasonNumber: null } as DiaryEntry]
+    diary.loaded = true
+    useProgressStore().loaded = true
+    const { router, wrapper } = await mountView(123)
+    const links = () => wrapper.findAll('a[href^="/movie/"]').map((a) => a.attributes('href'))
+
+    expect(wrapper.find('section h3').text()).toBe('À venir')
+    expect(links()).toEqual(['/movie/4', '/movie/3', '/movie/1', '/movie/2'])
+
+    await router.replace({ query: { vu: 'seen' } })
+    expect(links()).toEqual(['/movie/1'])
+
+    await router.replace({ query: { vu: 'unseen' } })
+    expect(links()).toEqual(['/movie/2'])
   })
 })

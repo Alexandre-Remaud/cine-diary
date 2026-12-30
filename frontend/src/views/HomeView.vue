@@ -95,7 +95,7 @@ onMounted(() => {
         :item-key="getEntryKey"
         :icon="BookOpen"
       >
-        <EntryCard :entry="item" :subtitle="getViewing(item)" />
+        <EntryCard :entry="item" :season="item.seasonNumber" :subtitle="getViewing(item)" />
       </BaseRail>
       <Rail
         v-for="rail in homeRails"
@@ -104,6 +104,7 @@ onMounted(() => {
         :items="rail.items"
         :loading="loading"
         :error="error"
+        :retry="tmdbStore.loadHomeRails"
         :icon="rail.icon"
       />
     </div>

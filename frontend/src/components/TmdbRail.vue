@@ -11,6 +11,7 @@ defineProps<{
   loading?: boolean
   error?: string | null
   icon?: Component
+  retry?: () => void
 }>()
 </script>
 

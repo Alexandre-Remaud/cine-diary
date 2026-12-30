@@ -18,8 +18,24 @@ export const getRoute = (media: TmdbMedia) => ({
   params: { id: media.id, type: isMovie(media) ? 'movie' : 'tv' },
 })
 
+// The page of a saved title, opened on its season if the entry is about one
+export const getEntryRoute = (
+  { mediaType, tmdbId }: Pick<DiaryTarget, 'mediaType' | 'tmdbId'>,
+  season?: number | null,
+) => ({
+  name: 'MediaDetail',
+  params: { type: mediaType, id: tmdbId },
+  ...(season != null && { query: { saison: season } }),
+})
+
 export const getMediaKey = (media: TmdbMedia): string =>
   `${isMovie(media) ? 'movie' : 'tv'}-${media.id}`
+
+// Out later, or announced without a date: nobody has rated it yet
+export const isUpcoming = (media: TmdbMedia, today: string): boolean => {
+  const date = isMovie(media) ? media.release_date : media.first_air_date
+  return date ? date > today : !media.vote_count
+}
 
 export const getSeasonLabel = (seasonNumber: number): string =>
   seasonNumber === 0 ? 'Épisodes spéciaux' : `Saison ${seasonNumber}`
