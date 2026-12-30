@@ -3,6 +3,7 @@ import { computed, onMounted } from 'vue'
 import { storeToRefs } from 'pinia'
 import { useAuthStore } from '@/stores/authStore'
 import { useDiaryStore } from '@/stores/diaryStore'
+import { useProgressStore } from '@/stores/progressStore'
 import { useTmdbStore } from '@/stores/tmdbStore'
 import DiaryPanel from '@/components/DiaryPanel.vue'
 import MediaDetail from '@/components/MediaDetail.vue'
@@ -18,6 +19,7 @@ const props = defineProps<{
 
 const authStore = useAuthStore()
 const diaryStore = useDiaryStore()
+const progressStore = useProgressStore()
 const tmdbStore = useTmdbStore()
 const { recommendationsRail, error } = storeToRefs(tmdbStore)
 
@@ -27,7 +29,10 @@ const show = computed(() => {
 })
 
 onMounted(async () => {
-  if (authStore.isAuthenticated) diaryStore.load()
+  if (authStore.isAuthenticated) {
+    diaryStore.load()
+    if (props.type === 'tv') progressStore.load()
+  }
   await tmdbStore.loadMediaDetail(props.id, props.type)
 })
 </script>

@@ -1,6 +1,7 @@
 import { and, desc, eq, isNull } from 'drizzle-orm'
 import { db } from '@db/client'
 import { diaryEntries } from '@db/schema'
+import { completeSeason, removeProgress } from '@services/progressService'
 import { removeFromWatchlist } from '@services/watchlistService'
 import { DiaryDatesInput, DiaryEntryInput, DiaryParams } from '@shared-types/DiarySchemas'
 import AppError from '@utils/AppError'
@@ -17,6 +18,9 @@ const isTarget = (userId: number, { mediaType, tmdbId, seasonNumber }: DiaryPara
       ? isNull(diaryEntries.seasonNumber)
       : eq(diaryEntries.seasonNumber, seasonNumber),
   )
+
+const isInDiary = (userId: number, media: DiaryParams) =>
+  !!db.select({ id: diaryEntries.id }).from(diaryEntries).where(isTarget(userId, media)).get()
 
 export const getDiary = (userId: number): DiaryEntry[] =>
   db
@@ -35,7 +39,10 @@ export const saveDiaryEntry = (
 ): DiaryEntry =>
   db.transaction(() => {
     // Once watched, a title is no longer to watch, but a single season is not the whole show
-    if (media.seasonNumber === null) removeFromWatchlist(userId, media)
+    if (media.seasonNumber === null) {
+      removeFromWatchlist(userId, media)
+      if (media.mediaType === 'tv') removeProgress(userId, media.tmdbId)
+    }
 
     // The dates are only set on insert: editing the rating or the comment must not move them
     const updated = db
@@ -45,6 +52,11 @@ export const saveDiaryEntry = (
       .returning()
       .get()
     if (updated) return toPublicEntry(updated)
+
+    // Only when added: rating an old season again does not resume the show
+    if (media.seasonNumber && !isInDiary(userId, { ...media, seasonNumber: null })) {
+      completeSeason(userId, media.tmdbId, { ...input, seasonNumber: media.seasonNumber })
+    }
 
     const now = new Date()
     const inserted = db

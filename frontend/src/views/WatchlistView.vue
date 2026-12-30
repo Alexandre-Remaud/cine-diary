@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { onMounted } from 'vue'
 import { storeToRefs } from 'pinia'
-import MediaPoster from '@/components/MediaPoster.vue'
+import EntryCard from '@/components/EntryCard.vue'
 import PosterActions from '@/components/PosterActions.vue'
 import { useWatchlistStore } from '@/stores/watchlistStore'
 
@@ -25,32 +25,10 @@ onMounted(() => watchlistStore.load())
       v-else
       class="mt-10 grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 lg:gap-x-5 xl:grid-cols-6"
     >
-      <li
-        v-for="entry in entries"
-        :key="`${entry.mediaType}-${entry.tmdbId}`"
-        class="relative min-w-0"
-      >
-        <RouterLink
-          :to="{ name: 'MediaDetail', params: { type: entry.mediaType, id: entry.tmdbId } }"
-          class="group block rounded-md"
-        >
-          <MediaPoster
-            :path="entry.posterPath"
-            :title="entry.title"
-            class="group-hover:ring-ink ring-2 ring-transparent transition-shadow"
-          />
-          <p class="mt-3 truncate leading-snug font-semibold">{{ entry.title }}</p>
-          <p class="text-muted text-[0.9375rem]">
-            {{ entry.mediaType === 'movie' ? 'Film' : 'Série' }}
-          </p>
-        </RouterLink>
-        <PosterActions
-          :media-type="entry.mediaType"
-          :tmdb-id="entry.tmdbId"
-          :title="entry.title"
-          :poster-path="entry.posterPath"
-          pinned
-        />
+      <li v-for="entry in entries" :key="`${entry.mediaType}-${entry.tmdbId}`" class="min-w-0">
+        <EntryCard :entry="entry" :subtitle="entry.mediaType === 'movie' ? 'Film' : 'Série'">
+          <PosterActions v-bind="entry" pinned />
+        </EntryCard>
       </li>
     </ul>
   </div>

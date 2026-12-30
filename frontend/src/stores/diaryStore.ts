@@ -1,6 +1,7 @@
 import { defineStore } from 'pinia'
 import api from '@/plugins/axios'
 import { useAuthStore } from '@/stores/authStore'
+import { useProgressStore } from '@/stores/progressStore'
 import { useWatchlistStore } from '@/stores/watchlistStore'
 import type { DiaryDates, DiaryEntry, DiaryTarget } from '@shared/types/diary.d.ts'
 
@@ -75,6 +76,9 @@ export const useDiaryStore = defineStore('diary', {
       else this.entries[index] = res.data
       // The API does the same
       if (input.seasonNumber === null) useWatchlistStore().forget(input.mediaType, input.tmdbId)
+      if (input.mediaType === 'movie') return
+      if (input.seasonNumber === null) useProgressStore().forget(input.tmdbId)
+      else if (index === -1) useProgressStore().load()
     },
 
     async rewatch(target: DiaryTarget) {

@@ -5,7 +5,7 @@ import type { DiaryEntry } from '@shared/types/diary.d.ts'
 import MediaPoster from '@/components/MediaPoster.vue'
 import { useDiaryStore } from '@/stores/diaryStore'
 import { formatDate, formatMonth } from '@/utils/date'
-import { getSeasonLabel } from '@/utils/media'
+import { getEntryKind } from '@/utils/media'
 import { Star } from '@lucide/vue'
 
 const diaryStore = useDiaryStore()
@@ -19,11 +19,6 @@ const months = computed(() => {
   }
   return groups
 })
-
-const getKind = ({ mediaType, seasonNumber }: DiaryEntry) => {
-  if (mediaType === 'movie') return 'Film'
-  return seasonNumber === null ? 'Série' : getSeasonLabel(seasonNumber)
-}
 
 onMounted(() => diaryStore.load())
 </script>
@@ -55,7 +50,7 @@ onMounted(() => diaryStore.load())
             />
             <div class="min-w-0 flex-1">
               <h3 class="title text-4xl md:text-5xl">{{ entry.title }}</h3>
-              <p class="mt-2 font-semibold">{{ getKind(entry) }}</p>
+              <p class="mt-2 font-semibold">{{ getEntryKind(entry) }}</p>
               <p v-if="entry.lastWatchedAt" class="text-muted">
                 <template v-if="entry.firstWatchedAt === entry.lastWatchedAt">
                   Visionnage le {{ formatDate(entry.lastWatchedAt) }}

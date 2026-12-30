@@ -4,7 +4,7 @@ import type { TmdbMedia } from '@shared/types/tmdb.d.ts'
 import { imageUrl } from '@/utils/media'
 
 const props = defineProps<{
-  media: TmdbMedia
+  media: Pick<TmdbMedia, 'backdrop_path' | 'poster_path'>
 }>()
 
 const image = computed(() => {
