@@ -12,6 +12,10 @@ The `/profile` page sums up the diary, and changes the account: a nickname, show
 
 The `/recherche` page searches every movie and TV show of TMDB, by French or original title. The search is kept in the URL (`?q=` and `?type=movie` or `tv`).
 
+## Cast
+
+The page of a movie or a show lists its main actors, read by the same TMDB request as the rest of the page. `/personne/:id` shows one of them with their filmography, movies and shows apart, most recent first. News and talk shows are left out of it.
+
 ## Diary
 
 A movie, a whole TV show or a single season can be marked as watched from the detail page. A rating (1 to 10) and a comment can then be added, both optional. The `/journal` page lists everything watched, most recent viewing first. It can be filtered, sorted and shown as a grid of posters, and `/journal/bilan` sums it up by month and by rating.

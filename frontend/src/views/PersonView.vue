@@ -1,3 +1,8 @@
+<script lang="ts">
+// The people already seen, so that the back button finds the page whole, at the same scroll
+const seen = new Map<number, TmdbPerson>()
+</script>
+
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
@@ -16,7 +21,7 @@ const props = defineProps<{
 const route = useRoute()
 const router = useRouter()
 
-const person = ref<TmdbPerson | null>(null)
+const person = ref<TmdbPerson | null>(seen.get(props.id) ?? null)
 const error = ref<string | null>(null)
 const expanded = ref(false)
 
@@ -34,8 +39,10 @@ const tab = computed(() => {
 const selectTab = (type: string) => router.replace({ query: { type } })
 
 onMounted(async () => {
+  if (person.value) return
   try {
     person.value = (await api.get<TmdbPerson>(`/tmdb/person/${props.id}`)).data
+    seen.set(props.id, person.value)
   } catch (err) {
     const { response } = err as AxiosError<{ message?: string }>
     error.value = response?.data?.message || 'Erreur lors du chargement de la filmographie'
