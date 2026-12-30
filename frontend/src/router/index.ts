@@ -1,7 +1,15 @@
 import { createRouter, createWebHistory, type RouteLocationNormalized } from 'vue-router'
 import { useAuthStore } from '@/stores/authStore'
+import { setPageTitle } from '@/composables/usePageTitle'
 import { getLoginRoute } from '@/utils/loginRedirect'
 import type { MediaDetailRoute } from '@shared/types/router'
+
+declare module 'vue-router' {
+  interface RouteMeta {
+    // Left out when the page sets it itself, or for the home page
+    title?: string
+  }
+}
 
 const routes = [
   {
@@ -13,47 +21,49 @@ const routes = [
     path: '/login',
     name: 'Login',
     component: () => import('@/views/LoginView.vue'),
-    meta: { guest: true },
+    meta: { title: 'Se connecter', guest: true },
   },
   {
     path: '/register',
     name: 'Register',
     component: () => import('@/views/RegisterView.vue'),
-    meta: { guest: true },
+    meta: { title: 'Créer un compte', guest: true },
   },
   {
     path: '/profile',
     name: 'Profile',
     component: () => import('@/views/ProfileView.vue'),
-    meta: { requiresAuth: true },
+    meta: { title: 'Profil', requiresAuth: true },
   },
   {
     path: '/journal',
     name: 'Diary',
     component: () => import('@/views/DiaryView.vue'),
-    meta: { requiresAuth: true },
+    meta: { title: 'Mon journal', requiresAuth: true },
   },
   {
     path: '/journal/bilan',
     name: 'DiaryStats',
     component: () => import('@/views/DiaryStatsView.vue'),
-    meta: { requiresAuth: true },
+    meta: { title: 'Bilan', requiresAuth: true },
   },
   {
     path: '/a-voir',
     name: 'Watchlist',
     component: () => import('@/views/WatchlistView.vue'),
-    meta: { requiresAuth: true },
+    meta: { title: 'À voir', requiresAuth: true },
   },
   {
     path: '/:catchAll(.*)',
     name: 'NotFound',
     component: () => import('@/views/NotFound.vue'),
+    meta: { title: 'Page introuvable' },
   },
   {
     path: '/403',
     name: 'Forbidden',
     component: () => import('@/views/ForbiddenView.vue'),
+    meta: { title: 'Accès refusé' },
   },
   {
     path: '/:type(movie|tv)/:id(\\d+)',
@@ -76,19 +86,19 @@ const routes = [
     path: '/movies',
     name: 'Movies',
     component: () => import('@/views/MoviesView.vue'),
-    meta: { requiresAuth: true },
+    meta: { title: 'Films', requiresAuth: true },
   },
   {
     path: '/tvshow',
     name: 'TvShow',
     component: () => import('@/views/TvShowView.vue'),
-    meta: { requiresAuth: true },
+    meta: { title: 'Séries', requiresAuth: true },
   },
   {
     path: '/recherche',
     name: 'Search',
     component: () => import('@/views/SearchView.vue'),
-    meta: { requiresAuth: true },
+    meta: { title: 'Recherche', requiresAuth: true },
   },
 ]
 
@@ -105,6 +115,11 @@ router.beforeEach(async (to, from, next) => {
   if (to.meta.guest && isAuthenticated) return next({ name: 'Home' })
   if (to.meta.requiresAuth && !isAuthenticated) return next(getLoginRoute(to.fullPath))
   return next()
+})
+
+// Only for a new page: the filters of a list also change the URL
+router.afterEach((to, from) => {
+  if (to.path !== from.path || !from.name) setPageTitle(to.meta.title)
 })
 
 export default router

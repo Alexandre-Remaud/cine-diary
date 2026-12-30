@@ -20,7 +20,7 @@ const getKey = ({ id }: TmdbCastMember) => String(id)
           :title="item.name"
           class="group-hover:ring-ink ring-2 ring-transparent transition-shadow"
         />
-        <p class="mt-3 truncate leading-snug font-semibold">{{ item.name }}</p>
+        <p class="mt-3 truncate leading-snug font-semibold" :title="item.name">{{ item.name }}</p>
         <p class="text-muted truncate text-[0.9375rem]" :title="item.character">
           {{ item.character }}
         </p>

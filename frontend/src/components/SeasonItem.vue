@@ -168,9 +168,13 @@ const toggleEpisode = async ({ episode_number: number }: TmdbEpisode, index: num
       </p>
       <p v-else-if="!episodes?.length" class="text-muted mt-8">Aucun épisode annoncé.</p>
       <ol v-else class="mt-8 grid gap-x-10 gap-y-7 lg:grid-cols-2">
-        <li v-for="(episode, index) in episodes" :key="episode.id" class="flex gap-4 md:gap-5">
+        <li
+          v-for="(episode, index) in episodes"
+          :key="episode.id"
+          class="grid grid-cols-[auto_minmax(0,1fr)_auto] gap-x-4 md:gap-x-5"
+        >
           <div
-            class="bg-raised aspect-video w-28 shrink-0 self-start overflow-hidden rounded-md sm:w-44"
+            class="bg-raised aspect-video w-28 self-start overflow-hidden rounded-md sm:row-span-2 sm:w-44"
           >
             <img
               v-if="episode.still_path"
@@ -180,7 +184,7 @@ const toggleEpisode = async ({ episode_number: number }: TmdbEpisode, index: num
               loading="lazy"
             />
           </div>
-          <div class="min-w-0 flex-1">
+          <div>
             <h4 class="leading-snug font-semibold">
               {{ episode.episode_number }}. {{ episode.name }}
             </h4>
@@ -188,12 +192,11 @@ const toggleEpisode = async ({ episode_number: number }: TmdbEpisode, index: num
               <span v-if="episode.air_date">{{ formatAirDate(episode.air_date) }}</span>
               <span v-if="episode.runtime">{{ episode.runtime }} min</span>
             </p>
-            <p v-if="episode.overview" class="mt-2 text-[0.9375rem]">{{ episode.overview }}</p>
           </div>
           <button
             v-if="isTracked && isOut(episode)"
             type="button"
-            class="flex size-11 shrink-0 items-center justify-center rounded-full transition-colors"
+            class="col-start-3 row-start-1 flex size-11 items-center justify-center rounded-full transition-colors"
             :class="
               isWatched(episode.episode_number)
                 ? 'bg-accent text-ground'
@@ -207,6 +210,13 @@ const toggleEpisode = async ({ episode_number: number }: TmdbEpisode, index: num
           >
             <Check class="size-5" />
           </button>
+          <!-- Under the picture on phones, where the column of the title is too narrow for it -->
+          <p
+            v-if="episode.overview"
+            class="col-span-3 mt-2 text-[0.9375rem] sm:col-span-1 sm:col-start-2"
+          >
+            {{ episode.overview }}
+          </p>
         </li>
       </ol>
     </div>

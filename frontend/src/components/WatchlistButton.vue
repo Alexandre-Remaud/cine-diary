@@ -30,8 +30,8 @@ const isWatched = computed(
 const isReady = computed(
   () =>
     authStore.isAuthenticated &&
-    !diaryStore.loading &&
-    !watchlistStore.loading &&
+    (!diaryStore.loading || diaryStore.loaded) &&
+    (!watchlistStore.loading || watchlistStore.loaded) &&
     !watchlistStore.error,
 )
 const { saving, run } = useSaving()

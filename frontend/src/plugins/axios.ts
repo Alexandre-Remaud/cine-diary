@@ -32,7 +32,9 @@ export function formErrorMessage(error: unknown) {
   const axiosError = error as AxiosError
   if (isSessionExpired(axiosError)) return null
   if (!axiosError.response) return 'Impossible de joindre le serveur, veuillez réessayer'
-  return responseMessage(axiosError.response)
+  // The API names what is wrong with a field next to its general message
+  const data = axiosError.response.data as { details?: { message: string }[] } | null
+  return data?.details?.[0]?.message ?? responseMessage(axiosError.response)
 }
 
 const api = axios.create({ baseURL: '/api' })

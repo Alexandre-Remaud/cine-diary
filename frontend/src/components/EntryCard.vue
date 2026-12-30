@@ -20,7 +20,7 @@ defineProps<{
         :title="entry.title"
         class="group-hover:ring-ink ring-2 ring-transparent transition-shadow"
       />
-      <p class="mt-3 truncate leading-snug font-semibold">{{ entry.title }}</p>
+      <p class="mt-3 truncate leading-snug font-semibold" :title="entry.title">{{ entry.title }}</p>
       <p class="text-muted line-clamp-2 text-[0.9375rem] leading-snug">{{ subtitle }}</p>
     </RouterLink>
     <slot />

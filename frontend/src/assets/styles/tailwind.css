@@ -71,6 +71,8 @@
 @utility title {
   @apply font-display font-extrabold;
   line-height: 0.95;
+  /* A word longer than a phone screen would widen the whole page */
+  overflow-wrap: anywhere;
   text-wrap: balance;
 }
 

@@ -103,12 +103,16 @@ const buttonClasses =
       <span v-if="badge.label" class="sr-only">{{ badge.label }}</span>
       {{ badge.text }}
     </p>
-    <div v-if="!entry" class="absolute right-2 bottom-2 flex gap-1.5">
+    <div
+      v-if="!entry"
+      class="absolute right-2 bottom-2 flex gap-1.5"
+      :class="{ 'touch:right-1 touch:gap-0.5': !pinned }"
+    >
       <div
         class="flex gap-1.5 transition-opacity"
         :class="
           !pinned && [
-            'mouse:opacity-0 mouse:group-hover/card:opacity-100 mouse:focus-within:opacity-100',
+            'touch:gap-0.5 mouse:opacity-0 mouse:group-hover/card:opacity-100 mouse:focus-within:opacity-100',
             { 'touch:hidden': !open },
           ]
         "

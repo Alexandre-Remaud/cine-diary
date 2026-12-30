@@ -11,7 +11,8 @@ import MediaDetail from '@/components/MediaDetail.vue'
 import SeasonList from '@/components/SeasonList.vue'
 import Rail from '@/components/TmdbRail.vue'
 import WatchlistButton from '@/components/WatchlistButton.vue'
-import { isMovie } from '@/utils/media'
+import { usePageTitle } from '@/composables/usePageTitle'
+import { getTitle, isMovie } from '@/utils/media'
 
 const props = defineProps<{
   id: number
@@ -29,17 +30,20 @@ const show = computed(() => {
   return media && !isMovie(media) && !tmdbStore.loadingDetail ? media : null
 })
 
-onMounted(async () => {
+// Not once mounted: a title already seen must be there from the first render, for its scroll
+tmdbStore.loadMediaDetail(props.id, props.type)
+usePageTitle(() => tmdbStore.currentMedia && getTitle(tmdbStore.currentMedia))
+
+onMounted(() => {
   if (authStore.isAuthenticated) {
     diaryStore.load()
     if (props.type === 'tv') progressStore.load()
   }
-  await tmdbStore.loadMediaDetail(props.id, props.type)
 })
 </script>
 
 <template>
-  <MediaDetail :media="tmdbStore.currentMedia" :loading="tmdbStore.loadingDetail">
+  <MediaDetail :media="tmdbStore.currentMedia" :loading="tmdbStore.loadingDetail" :error="error">
     <div v-if="tmdbStore.currentMedia" class="flex flex-wrap items-end gap-3">
       <DiaryPanel :media="tmdbStore.currentMedia" class="only:w-full" />
       <WatchlistButton :media="tmdbStore.currentMedia" />
