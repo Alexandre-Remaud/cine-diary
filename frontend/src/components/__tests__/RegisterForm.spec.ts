@@ -13,29 +13,38 @@ const mountForm = () =>
   })
 
 describe('RegisterForm', () => {
-  it('says whether the password is long enough while it is typed', async () => {
+  it('says which rules the password meets while it is typed', async () => {
     const wrapper = mountForm()
     const input = wrapper.findAll('input[type="password"]')[0]!
-    const rule = () => wrapper.get(`[id="${input.attributes('aria-describedby')}"]`).text()
+    const met = () =>
+      wrapper
+        .get(`[id="${input.attributes('aria-describedby')}"]`)
+        .findAll('li')
+        .map((rule) => !rule.text().includes('non respecté'))
 
-    expect(rule()).toBe('Au moins 6 caractères : non respecté')
-    await input.setValue('12345')
-    expect(rule()).toContain(': non respecté')
-    await input.setValue('123456')
-    expect(rule()).toBe('Au moins 6 caractères : respecté')
+    expect(met()).toEqual([false, false, false])
+    await input.setValue('abcdefgh')
+    expect(met()).toEqual([true, false, false])
+    await input.setValue('abc1')
+    expect(met()).toEqual([false, true, false])
+    // Neither an accent nor a space is a special character
+    await input.setValue('été abc 1')
+    expect(met()).toEqual([true, true, false])
+    await input.setValue('abcdef1!')
+    expect(met()).toEqual([true, true, true])
   })
 
-  it('marks a short password as refused, until it is long enough', async () => {
+  it('marks an incomplete password as refused, until the rules are met', async () => {
     const wrapper = mountForm()
     const input = wrapper.findAll('input[type="password"]')[0]!
 
-    await input.setValue('123')
+    await input.setValue('abc')
     await input.trigger('blur')
     expect(input.attributes('aria-invalid')).toBe('true')
-    // The rule says it already, without a second message
-    expect(wrapper.text()).not.toContain('doit contenir')
+    // The rules say it already, without a second message
+    expect(wrapper.text()).not.toContain('ne respecte pas')
 
-    await input.setValue('123456')
+    await input.setValue('abcdef1!')
     expect(input.attributes('aria-invalid')).toBe('false')
   })
 })

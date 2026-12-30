@@ -5,7 +5,7 @@ import { storeToRefs } from 'pinia'
 import { useAuthStore } from '@/stores/authStore'
 import { useUiStore } from '@/stores/uiStore'
 import { useRouter } from 'vue-router'
-import { validateEmail, validatePassword } from '@/utils/validation'
+import { validateEmail, validateCurrentPassword } from '@/utils/validation'
 import BaseButton from '@/components/BaseButton.vue'
 import BaseInput from '@/components/BaseInput.vue'
 import { Mail, Lock } from '@lucide/vue'
@@ -26,7 +26,7 @@ const errors = ref<{
 const handleForm = async () => {
   errors.value = { email: null, password: null }
   errors.value.email = validateEmail(email.value)
-  errors.value.password = validatePassword(password.value)
+  errors.value.password = validateCurrentPassword(password.value)
 
   if (errors.value.email || errors.value.password) {
     uiStore.addToast('error', 'Veuillez corriger les erreurs dans le formulaire')
@@ -65,7 +65,7 @@ const handleForm = async () => {
       placeholder="Entrez votre mot de passe"
       :icon="Lock"
       :error="errors.password"
-      @blur="errors.password = validatePassword(password)"
+      @blur="errors.password = validateCurrentPassword(password)"
     />
 
     <BaseButton aria-label="Se connecter" type="submit" size="lg" :loading="isLoading">
