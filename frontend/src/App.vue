@@ -1,39 +1,36 @@
 <script setup lang="ts">
 import { RouterView } from 'vue-router'
 import AppNavbar from './components/AppNavbar.vue'
-import { onMounted } from 'vue'
-import { storeToRefs } from 'pinia'
+import AppTabBar from './components/AppTabBar.vue'
+import { onMounted, ref } from 'vue'
 import { useAuthStore } from './stores/authStore'
-import { useUiStore } from './stores/uiStore'
 import ToastContainer from './components/ToastContainer.vue'
 import AppFooter from './components/AppFooter.vue'
 
-const uiStore = useUiStore()
 const authStore = useAuthStore()
-const { isLoading } = storeToRefs(uiStore)
+// Not uiStore.isLoading: hiding the view during a login would empty its form
+const isStarting = ref(true)
 
 onMounted(async () => {
-  uiStore.startLoading()
   try {
     await authStore.initAuth()
   } finally {
-    uiStore.stopLoading()
+    isStarting.value = false
   }
 })
 </script>
 
 <template>
-  <div class="flex flex-col min-h-screen">
+  <div class="flex min-h-screen flex-col pb-[calc(4rem+env(safe-area-inset-bottom))] md:pb-0">
     <AppNavbar />
     <ToastContainer />
-    <main v-if="isLoading" class="flex-1 flex items-center justify-center gap-2">
-      <div class="w-3 h-3 bg-blue-500 rounded-full animate-bounce"></div>
-      <div class="w-3 h-3 bg-blue-500 rounded-full animate-bounce [animation-delay:-0.2s]"></div>
-      <div class="w-3 h-3 bg-blue-500 rounded-full animate-bounce [animation-delay:-0.4s]"></div>
+    <main v-if="isStarting" class="flex flex-1 items-center justify-center" aria-busy="true">
+      <p class="text-muted animate-pulse">Chargement...</p>
     </main>
-    <main v-else class="flex flex-col flex-1 container mx-auto px-4 py-6">
+    <main v-else class="flex flex-1 flex-col">
       <RouterView :key="$route.fullPath" />
     </main>
     <AppFooter />
+    <AppTabBar />
   </div>
 </template>

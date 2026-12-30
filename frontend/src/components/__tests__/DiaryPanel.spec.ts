@@ -55,7 +55,7 @@ describe('DiaryPanel', () => {
     expect(wrapper.text()).toContain('Vu le 30 décembre 2026')
 
     put.mockResolvedValueOnce({ data: { ...entry, rating: 9, comment: 'Superbe' } })
-    await wrapper.get('select').setValue(9)
+    await wrapper.get('input[type=radio][value="9"]').setValue()
     await wrapper.get('textarea').setValue('Superbe')
     await wrapper.get('form').trigger('submit')
     await flushPromises()

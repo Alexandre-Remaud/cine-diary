@@ -1,7 +1,67 @@
 @import 'tailwindcss';
+@import '@fontsource-variable/sofia-sans';
+@import '@fontsource-variable/sofia-sans-extra-condensed';
+
+@theme {
+  --color-ground: #170c11;
+  --color-surface: #24141b;
+  --color-raised: #341e28;
+  --color-line: #4a2d39;
+  --color-ink: #f8ede8;
+  --color-muted: #c0a5ac;
+  --color-accent: #ff6a55;
+  --color-danger: #ff8d8d;
+
+  --font-sans: 'Sofia Sans Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-display: 'Sofia Sans Extra Condensed Variable', 'Arial Narrow', sans-serif;
+}
 
 @layer base {
   html {
-    @apply bg-gray-900 text-gray-100;
+    @apply bg-ground text-ink;
+    color-scheme: dark;
+  }
+
+  body {
+    @apply font-sans text-[1.0625rem] leading-relaxed;
+    overflow-x: clip;
+  }
+
+  button:not(:disabled) {
+    cursor: pointer;
+  }
+
+  :focus-visible {
+    @apply outline-accent outline-2 outline-offset-2;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+/* Full-width band whose content is centred: backgrounds and rails still reach the screen edges */
+@utility gutter {
+  --gutter: max(clamp(1rem, 4vw, 3rem), calc((100% - 88rem) / 2));
+  padding-inline: var(--gutter);
+}
+
+@utility title {
+  @apply font-display font-extrabold;
+  line-height: 0.95;
+  text-wrap: balance;
+}
+
+@utility no-scrollbar {
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    display: none;
   }
 }

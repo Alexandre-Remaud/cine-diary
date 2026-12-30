@@ -8,6 +8,12 @@ importers:
 
   .:
     dependencies:
+      '@fontsource-variable/sofia-sans':
+        specifier: ^6.0.0
+        version: 6.0.0
+      '@fontsource-variable/sofia-sans-extra-condensed':
+        specifier: ^6.0.0
+        version: 6.0.0
       axios:
         specifier: ^1.23.0
         version: 1.23.0(debug@4.4.3)
@@ -486,6 +492,12 @@ packages:
   '@eslint/plugin-kit@0.4.1':
     resolution: {integrity: sha512-43/qtrDUokr7LJqoF2c3+RInu/t4zfrpYdoSDfYyhg52rwLV6TnOvdG4fXm7IkSB3wErkcmJS9iEhjVtOSEjjA==}
     engines: {node: ^18.18.0 || ^20.9.0 || >=21.1.0}
+
+  '@fontsource-variable/sofia-sans-extra-condensed@6.0.0':
+    resolution: {integrity: sha512-y7pVt2T6WY1rlInl36y84j6AJqLE3q5SBMgb4PfnHIqnYDcvt7HNd7Z0qTFOV9CZSkIbejv10cBqhgcZC0B+DQ==}
+
+  '@fontsource-variable/sofia-sans@6.0.0':
+    resolution: {integrity: sha512-7kKGeGHo5G6UldDBR0lgQ1DQKLRevh4ZfyMJetU85D+COhSg/ioyD6cNLg32lnohe5VHugK1Ib9+OQRsAskJGw==}
 
   '@hapi/address@5.1.1':
     resolution: {integrity: sha512-A+po2d/dVoY7cYajycYI43ZbYMXukuopIsqCjh5QzsBCipDtdofHntljDlpccMjIfTy6UOkg+5KPriwYch2bXA==}
@@ -3388,6 +3400,10 @@ snapshots:
     dependencies:
       '@eslint/core': 0.17.0
       levn: 0.4.1
+
+  '@fontsource-variable/sofia-sans-extra-condensed@6.0.0': {}
+
+  '@fontsource-variable/sofia-sans@6.0.0': {}
 
   '@hapi/address@5.1.1':
     dependencies:

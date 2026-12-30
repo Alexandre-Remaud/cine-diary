@@ -1,23 +1,33 @@
 <script setup lang="ts">
+import { CircleAlert, CircleCheck, Info, TriangleAlert } from 'lucide-vue-next'
 import { useUiStore } from '@/stores/uiStore'
 
 const uiStore = useUiStore()
+
+const styles = {
+  success: { icon: CircleCheck, color: 'text-emerald-300' },
+  error: { icon: CircleAlert, color: 'text-danger' },
+  warning: { icon: TriangleAlert, color: 'text-amber-300' },
+  info: { icon: Info, color: 'text-ink' },
+}
 </script>
 
 <template>
-  <div class="fixed right-4 top-16 space-y-2 z-50">
-    <TransitionGroup name="toast" tag="div">
+  <div
+    class="pointer-events-none fixed inset-x-4 top-18 z-50 md:top-20 md:right-8 md:left-auto"
+    aria-live="polite"
+  >
+    <TransitionGroup name="toast" tag="div" class="flex flex-col items-center gap-2 md:items-end">
       <div
         v-for="toast in uiStore.toasts"
         :key="toast.id"
-        class="px-4 py-2 rounded shadow text-white"
-        :class="{
-          'bg-green-500': toast.type === 'success',
-          'bg-red-500': toast.type === 'error',
-          'bg-orange-500': toast.type === 'warning',
-          'bg-blue-500': toast.type === 'info',
-        }"
+        class="bg-raised flex max-w-md items-center gap-3 rounded-lg px-4 py-3 shadow-xl shadow-black/40"
       >
+        <component
+          :is="styles[toast.type].icon"
+          class="size-5 shrink-0"
+          :class="styles[toast.type].color"
+        />
         {{ toast.message }}
       </div>
     </TransitionGroup>

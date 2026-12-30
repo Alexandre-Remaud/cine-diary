@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import { computed, type Component } from 'vue'
-import { RouterLink } from 'vue-router'
+import { RouterLink, type RouteLocationRaw } from 'vue-router'
 
 const props = defineProps<{
-  to?: string
+  to?: RouteLocationRaw
   'aria-label'?: string
   'aria-expanded'?: boolean
   type?: 'button' | 'submit' | 'reset'
@@ -20,20 +20,20 @@ const emit = defineEmits<{
 }>()
 
 const baseClasses =
-  'inline-flex items-center justify-center gap-2 font-semibold rounded transition-colors focus:outline-none disabled:opacity-50 disabled:cursor-not-allowed'
+  'inline-flex items-center justify-center gap-2 rounded-full font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50'
 
 const variantClasses: Record<string, string> = {
-  primary: 'bg-blue-500 text-white hover:bg-blue-600',
-  secondary: 'bg-gray-200 text-gray-800 hover:bg-gray-300',
-  danger: 'bg-red-500 text-white hover:bg-red-600',
-  text: 'bg-transparent text-blue-500 hover:underline',
-  ghost: 'bg-transparent text-gray-700 hover:bg-gray-100',
+  primary: 'bg-ink text-ground hover:bg-white',
+  secondary: 'bg-raised text-ink hover:bg-line',
+  danger: 'bg-danger text-ground hover:bg-danger/85',
+  text: 'text-muted hover:text-ink',
+  ghost: 'text-ink ring-1 ring-inset ring-line hover:bg-raised',
 }
 
 const sizeClasses: Record<string, string> = {
-  sm: 'px-2 py-1 text-sm',
-  md: 'px-4 py-2 text-base',
-  lg: 'px-6 py-3 text-lg',
+  sm: 'min-h-10 px-4 text-base',
+  md: 'min-h-11 px-6 text-base',
+  lg: 'min-h-13 px-8 text-lg',
 }
 
 const classes = computed(() => [

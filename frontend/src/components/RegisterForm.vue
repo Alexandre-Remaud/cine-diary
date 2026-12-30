@@ -52,12 +52,7 @@ const handleRegister = async () => {
 </script>
 
 <template>
-  <form
-    class="flex flex-col w-full max-w-md gap-4 px-4"
-    @submit.prevent="handleRegister"
-    novalidate
-  >
-    <h1 class="text-2xl font-bold mb-4">Créer un compte</h1>
+  <form class="flex flex-col gap-5" @submit.prevent="handleRegister" novalidate>
     <BaseInput
       label="Email"
       type="email"
@@ -82,18 +77,19 @@ const handleRegister = async () => {
       label="Confirmer le mot de passe"
       type="password"
       v-model="confirmPassword"
-      placeholder="Confirmer le votre mot de passe"
+      placeholder="Confirmez votre mot de passe"
       :icon="Lock"
       :error="errors.confirmPassword"
       @blur="errors.confirmPassword = validatePasswordConfirmation(password, confirmPassword)"
     />
-    <BaseButton aria-label="Créer un compte" type="submit" :loading="isLoading" variant="primary">
-      S'inscrire
+    <BaseButton aria-label="Créer un compte" type="submit" size="lg" :loading="isLoading">
+      S’inscrire
     </BaseButton>
   </form>
-  <div class="p-2">
-    <BaseButton to="/login" aria-label="lien pour se connecter" variant="text"
-      >Déjà un compte ? → Se connecter</BaseButton
-    >
-  </div>
+  <p class="text-muted mt-6">
+    Déjà un compte ?
+    <RouterLink to="/login" class="text-ink font-semibold underline underline-offset-4">
+      Se connecter
+    </RouterLink>
+  </p>
 </template>

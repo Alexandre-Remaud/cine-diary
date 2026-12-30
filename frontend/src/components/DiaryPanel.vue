@@ -5,6 +5,7 @@ import { useAuthStore } from '@/stores/authStore'
 import { useDiaryStore } from '@/stores/diaryStore'
 import { useUiStore } from '@/stores/uiStore'
 import { formatDate } from '@/utils/date'
+import { getTitle, isMovie } from '@/utils/media'
 import type { TmdbMedia } from '@shared/types/tmdb.d.ts'
 import BaseButton from '@/components/BaseButton.vue'
 import { Eye, LogIn } from 'lucide-vue-next'
@@ -17,8 +18,8 @@ const authStore = useAuthStore()
 const diaryStore = useDiaryStore()
 const uiStore = useUiStore()
 
-const mediaType = computed(() => ('title' in props.media ? 'movie' : 'tv'))
-const title = computed(() => ('title' in props.media ? props.media.title : props.media.name))
+const mediaType = computed(() => (isMovie(props.media) ? 'movie' : 'tv'))
+const title = computed(() => getTitle(props.media))
 const entry = computed(() => diaryStore.findEntry(mediaType.value, props.media.id))
 
 const rating = ref<number | null>(null)
@@ -67,39 +68,65 @@ const remove = () => {
   }
   return run(() => diaryStore.remove(mediaType.value, props.media.id), 'Retiré du journal')
 }
+
+const ratingClasses = (n: number) => [
+  'title flex h-12 cursor-pointer items-center justify-center rounded-md text-2xl transition-colors has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-accent',
+  rating.value !== null && n <= rating.value ? 'bg-accent text-ground' : 'bg-raised hover:bg-line',
+]
 </script>
 
 <template>
-  <section class="mt-6 border-t border-gray-700 pt-6" aria-label="Journal">
-    <BaseButton v-if="!authStore.isAuthenticated" to="/login" variant="text" :icon="LogIn">
+  <section class="mt-8 max-w-2xl" aria-label="Journal">
+    <BaseButton v-if="!authStore.isAuthenticated" to="/login" variant="ghost" :icon="LogIn">
       Se connecter pour l’ajouter au journal
     </BaseButton>
-    <p v-else-if="diaryStore.loading">Chargement...</p>
-    <p v-else-if="diaryStore.error" class="text-red-400">{{ diaryStore.error }}</p>
-    <BaseButton v-else-if="!entry" :icon="Eye" :loading="saving" @click="save('Ajouté au journal')">
+    <p v-else-if="diaryStore.loading" class="text-muted">Chargement...</p>
+    <p v-else-if="diaryStore.error" class="text-danger">{{ diaryStore.error }}</p>
+    <BaseButton
+      v-else-if="!entry"
+      size="lg"
+      :icon="Eye"
+      :loading="saving"
+      @click="save('Ajouté au journal')"
+    >
       Marquer comme vu
     </BaseButton>
-    <form v-else class="flex flex-col gap-4" @submit.prevent="save('Journal mis à jour')">
-      <p class="flex items-center gap-2 font-semibold">
-        <Eye class="w-5 h-5" /> Vu le {{ formatDate(entry.watchedAt) }}
+    <form
+      v-else
+      class="bg-surface flex flex-col gap-6 rounded-xl p-5 md:p-7"
+      @submit.prevent="save('Journal mis à jour')"
+    >
+      <p class="title flex items-center gap-2.5 text-3xl">
+        <Eye class="text-accent size-6" /> Vu le {{ formatDate(entry.watchedAt) }}
       </p>
-      <label class="flex flex-col gap-1">
-        Note (optionnelle)
-        <select
-          v-model="rating"
-          class="w-40 rounded border border-gray-300 bg-gray-900 px-3 py-2 focus:border-blue-500 focus:outline-none"
+      <fieldset>
+        <legend class="font-semibold">Note (optionnelle)</legend>
+        <div class="mt-2 grid grid-cols-5 gap-1.5 sm:grid-cols-10">
+          <label v-for="n in 10" :key="n" :class="ratingClasses(n)">
+            <input v-model="rating" type="radio" name="rating" :value="n" class="sr-only" />
+            {{ n }}
+          </label>
+        </div>
+        <label
+          class="has-checked:text-ink text-muted has-focus-visible:outline-accent mt-2 inline-flex min-h-11 cursor-pointer items-center gap-2 rounded has-focus-visible:outline-2"
         >
-          <option :value="null">Pas de note</option>
-          <option v-for="n in 10" :key="n" :value="n">{{ n }} / 10</option>
-        </select>
-      </label>
-      <label class="flex flex-col gap-1">
+          <input
+            v-model="rating"
+            type="radio"
+            name="rating"
+            :value="null"
+            class="accent-accent size-4"
+          />
+          Pas de note
+        </label>
+      </fieldset>
+      <label class="flex flex-col gap-2 font-semibold">
         Commentaire (optionnel)
         <textarea
           v-model="comment"
-          rows="3"
+          rows="4"
           maxlength="2000"
-          class="w-full rounded border border-gray-300 px-3 py-2 focus:border-blue-500 focus:outline-none"
+          class="bg-ground border-line hover:border-muted w-full rounded-lg border px-4 py-3 font-normal transition-colors"
         ></textarea>
       </label>
       <div class="flex flex-wrap gap-2">

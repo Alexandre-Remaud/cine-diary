@@ -1,9 +1,10 @@
 <script setup lang="ts">
+import AuthLayout from '@/components/AuthLayout.vue'
 import LoginForm from '@/components/LoginForm.vue'
 </script>
 
 <template>
-  <div class="flex flex-1 flex-col items-center justify-center">
+  <AuthLayout title="Se connecter">
     <LoginForm />
-  </div>
+  </AuthLayout>
 </template>
