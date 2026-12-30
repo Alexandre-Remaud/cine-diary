@@ -3,18 +3,19 @@ import path from 'node:path'
 import Database from 'better-sqlite3'
 import { drizzle } from 'drizzle-orm/better-sqlite3'
 import { migrate } from 'drizzle-orm/better-sqlite3/migrator'
+import { startBackups } from './backup'
+import { BACKEND_DIR, BACKUP_DIR, DATABASE_LOCATION, IN_MEMORY } from './paths'
 
-const BACKEND_DIR = path.resolve(__dirname, '../..')
-const IN_MEMORY = ':memory:'
+const onDisk = DATABASE_LOCATION !== IN_MEMORY
+if (onDisk) mkdirSync(path.dirname(DATABASE_LOCATION), { recursive: true })
 
-const file = process.env.DATABASE_FILE || 'data/cinediary.db'
-const location = file === IN_MEMORY ? file : path.resolve(BACKEND_DIR, file)
-if (location !== IN_MEMORY) mkdirSync(path.dirname(location), { recursive: true })
-
-const sqlite = new Database(location)
+const sqlite = new Database(DATABASE_LOCATION)
 sqlite.pragma('journal_mode = WAL')
 sqlite.pragma('foreign_keys = ON')
 
 export const db = drizzle(sqlite)
+
+// Before the migrations, so that the first copy can undo them
+if (onDisk) startBackups(sqlite, BACKUP_DIR)
 
 migrate(db, { migrationsFolder: path.join(BACKEND_DIR, 'drizzle') })

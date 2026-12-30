@@ -61,11 +61,20 @@ The database is a single file, `backend/data/cinediary.db` unless `DATABASE_FILE
 
 After a change in `src/db/schema.ts`, run `pnpm db:generate` in `backend/` and commit the migration it writes in `drizzle/`. The API tests run on an in-memory database built from these migrations, so a missing one makes them fail.
 
-To back it up while the API is running, do not copy the file, as the last changes may still be in the `-wal` file next to it:
+### Backups
+
+The API copies the whole database when it starts, before bringing it up to date, then every hour. It only makes a copy when something has changed, and keeps the last 100. They are in `backend/data/backups/` unless `BACKUP_DIR` says otherwise: a folder outside of the project also survives the loss of the project, and one on another disk or synced to a cloud survives the loss of the computer. Each database needs its own folder.
+
+To go back to a copy, stop the API, then in `backend/`:
 
 ```sh
-sqlite3 data/cinediary.db ".backup backup.db"
+pnpm db:restore          # lists the copies
+pnpm db:restore <name>   # puts one back
 ```
+
+The replaced database is kept next to the restored one.
+
+Do not copy the database file by hand while the API is running, as the last changes may still be in the `-wal` file next to it.
 
 ## Sessions
 
@@ -81,6 +90,7 @@ Logging in sets a cookie that scripts can't read. The database only keeps a hash
 | Lint | `pnpm lint` | `pnpm lint` (applies fixes) |
 | Format | `pnpm format` | `pnpm format` |
 | New migration | `pnpm db:generate` | |
+| Restore a backup | `pnpm db:restore` | |
 | Unit tests | `pnpm test` | `pnpm test:unit` |
 | E2E tests | | `pnpm build && pnpm test:e2e` |
 
