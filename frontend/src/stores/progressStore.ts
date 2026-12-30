@@ -58,6 +58,11 @@ export const useProgressStore = defineStore('progress', {
       return res.data
     },
 
+    // Puts back an entry as it was, to undo a change
+    async restore({ tmdbId, title, posterPath, seasonNumber, episodeNumber }: ProgressEntry) {
+      await this.save({ tmdbId, title, posterPath, seasonNumber, episodeNumber })
+    },
+
     async remove(tmdbId: number) {
       await api.delete(`/progress/${tmdbId}`)
       this.forget(tmdbId)

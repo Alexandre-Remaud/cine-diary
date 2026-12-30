@@ -10,14 +10,19 @@ export function useNextEpisode() {
   const { saving, run } = useSaving()
   const { offerDiary } = useSeasonEnd()
 
-  const watchNext = async ({ tmdbId, title, posterPath, next }: ProgressEntry) => {
+  const watchNext = async (entry: ProgressEntry) => {
+    const { tmdbId, title, posterPath, next } = entry
     if (!next) return
     const { seasonNumber, episodeNumber } = next
     let saved: ProgressEntry | undefined
-    await run(async () => {
-      const episode = { tmdbId, title, posterPath, seasonNumber, episodeNumber }
-      saved = await progressStore.save(episode)
-    }, `«\u00a0${title}\u00a0»\u00a0: saison ${seasonNumber}, épisode ${episodeNumber} vu`)
+    await run(
+      async () => {
+        const episode = { tmdbId, title, posterPath, seasonNumber, episodeNumber }
+        saved = await progressStore.save(episode)
+      },
+      `«\u00a0${title}\u00a0»\u00a0: saison ${seasonNumber}, épisode ${episodeNumber} vu`,
+      () => progressStore.restore(entry),
+    )
     if (!saved || (await offerDiary(saved))) return
     if (saved.status === 'finished')
       uiStore.addToast('info', `«\u00a0${title}\u00a0»\u00a0: vous avez tout vu`)

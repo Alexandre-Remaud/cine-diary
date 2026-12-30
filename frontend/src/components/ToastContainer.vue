@@ -1,8 +1,13 @@
 <script setup lang="ts">
 import { CircleAlert, CircleCheck, Info, TriangleAlert } from '@lucide/vue'
-import { useUiStore } from '@/stores/uiStore'
+import { useUiStore, type Toast } from '@/stores/uiStore'
 
 const uiStore = useUiStore()
+
+const runAction = ({ id, action }: Toast) => {
+  uiStore.removeToast(id)
+  action?.run()
+}
 
 const styles = {
   success: { icon: CircleCheck, color: 'text-success' },
@@ -29,6 +34,14 @@ const styles = {
           :class="styles[toast.type].color"
         />
         {{ toast.message }}
+        <button
+          v-if="toast.action"
+          type="button"
+          class="text-accent pointer-events-auto -my-3 -mr-2 min-h-11 shrink-0 px-2 font-bold underline-offset-4 hover:underline"
+          @click="runAction(toast)"
+        >
+          {{ toast.action.label }}
+        </button>
       </div>
     </TransitionGroup>
   </div>

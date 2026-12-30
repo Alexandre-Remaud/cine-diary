@@ -82,15 +82,27 @@ const media = computed(() => ({
 }))
 
 const markAsWatched = async () => {
-  const save = () => diaryStore.save({ ...media.value, seasonNumber: null })
-  if (await run(save, `«\u00a0${props.title}\u00a0» ajouté au journal`)) open.value = false
+  const item = media.value
+  const target = { ...item, seasonNumber: null }
+  const wasListed = isListed.value
+  const previous = progress.value
+  // A title marked as watched leaves the watchlist and the shows in progress: both come back
+  const undo = async () => {
+    await diaryStore.remove(target)
+    if (wasListed) await watchlistStore.add(item)
+    if (previous) await progressStore.restore(previous)
+  }
+  const message = `«\u00a0${props.title}\u00a0» ajouté au journal`
+  if (await run(() => diaryStore.save(target), message, undo)) open.value = false
 }
 
 const toggleWatchlist = async () => {
+  const item = media.value
   const done = isListed.value
     ? await run(
         () => watchlistStore.remove(props.mediaType, props.tmdbId),
         `«\u00a0${props.title}\u00a0» retiré de la liste à voir`,
+        () => watchlistStore.add(item),
       )
     : await run(
         () => watchlistStore.add(media.value),
