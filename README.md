@@ -10,7 +10,13 @@ The `/recherche` page searches every movie and TV show of TMDB, by French or ori
 
 Once logged in, a movie, a whole TV show or a single season can be marked as watched from the detail page. A rating (1 to 10) and a comment can then be added, both optional. The `/journal` page lists everything watched, most recent viewing first.
 
-There is one entry per movie, show or season, with the dates of the first and last viewings. Both are the current day at first, and can then be changed or left unknown: titles without any date are at the end of the diary. The rewatch button moves the last one; editing the rating or the comment moves neither. A show and its seasons are rated independently, and individual episodes are listed but not tracked.
+There is one entry per movie, show or season, with the dates of the first and last viewings. Both are the current day at first, and can then be changed or left unknown: titles without any date are at the end of the diary. The rewatch button moves the last one; editing the rating or the comment moves neither. A show and its seasons are rated independently, and individual episodes are not rated.
+
+## Shows in progress
+
+The last episode watched of a show is kept, all the previous ones being counted as watched. It is set from the list of episodes, or from the home page with the next episode to watch. Adding a season to the diary moves the show to the end of that season, and marking the whole show as watched ends it. A show with nothing left to watch leaves the home page, until TMDB announces a new episode.
+
+Logged in, the home page starts with these shows, the watchlist and the last viewings.
 
 ## Watchlist
 

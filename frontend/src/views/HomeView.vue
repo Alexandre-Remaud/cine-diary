@@ -1,22 +1,103 @@
 <script setup lang="ts">
 import { computed, onMounted } from 'vue'
-import { useTmdbStore } from '@/stores/tmdbStore'
-import MediaHero from '@/components/MediaHero.vue'
-import Rail from '@/components/TmdbRail.vue'
 import { storeToRefs } from 'pinia'
+import type { DiaryEntry } from '@shared/types/diary.d.ts'
+import BaseRail from '@/components/BaseRail.vue'
+import EntryCard from '@/components/EntryCard.vue'
+import MediaHero from '@/components/MediaHero.vue'
+import PosterActions from '@/components/PosterActions.vue'
+import ProgressCard from '@/components/ProgressCard.vue'
+import ResumeHero from '@/components/ResumeHero.vue'
+import Rail from '@/components/TmdbRail.vue'
+import { useAuthStore } from '@/stores/authStore'
+import { useDiaryStore } from '@/stores/diaryStore'
+import { useProgressStore } from '@/stores/progressStore'
+import { useTmdbStore } from '@/stores/tmdbStore'
+import { useWatchlistStore } from '@/stores/watchlistStore'
+import { formatDate } from '@/utils/date'
+import { getEntryKind } from '@/utils/media'
+import { Bookmark, BookOpen, Tv } from '@lucide/vue'
 
+const RAIL_SIZE = 20
+
+const authStore = useAuthStore()
+const diaryStore = useDiaryStore()
+const progressStore = useProgressStore()
 const tmdbStore = useTmdbStore()
+const watchlistStore = useWatchlistStore()
 const { homeRails, loading, error } = storeToRefs(tmdbStore)
+
+const isAuthenticated = computed(() => authStore.isAuthenticated)
+// Otherwise the trending movie would show up first, then be replaced
+const isWaiting = computed(
+  () => isAuthenticated.value && !progressStore.loaded && !progressStore.error,
+)
+
+const shows = computed(() => {
+  const current = progressStore.entries.filter(({ status }) => status !== 'finished')
+  return [
+    ...current.filter(({ status }) => status === 'available'),
+    ...current.filter(({ status }) => status !== 'available'),
+  ]
+})
+const resumed = computed(() => shows.value.find(({ status }) => status === 'available'))
+const watchlist = computed(() => watchlistStore.entries.slice(0, RAIL_SIZE))
+const lastViewings = computed(() =>
+  diaryStore.entries.filter(({ lastWatchedAt }) => lastWatchedAt).slice(0, RAIL_SIZE),
+)
+
 const featured = computed(() => tmdbStore.rails.trendingMovies[0])
 
-onMounted(async () => {
-  await tmdbStore.loadHomeRails()
+const getEntryKey = (entry: { mediaType: string; tmdbId: number; seasonNumber?: number | null }) =>
+  `${entry.mediaType}-${entry.tmdbId}-${entry.seasonNumber}`
+const getViewing = (entry: DiaryEntry) =>
+  `${getEntryKind(entry)}, ${formatDate(entry.lastWatchedAt!)}`
+
+onMounted(() => {
+  if (isAuthenticated.value) progressStore.load()
+  tmdbStore.loadHomeRails()
 })
 </script>
 
 <template>
-  <MediaHero v-if="featured" :media="featured" />
+  <div v-if="isWaiting" class="min-h-[72svh] md:min-h-[78svh]" aria-busy="true"></div>
+  <ResumeHero v-else-if="isAuthenticated && resumed" :entry="resumed" />
+  <MediaHero v-else-if="featured" :media="featured" />
   <div class="flex flex-col gap-10 py-8 md:gap-14">
+    <template v-if="isAuthenticated">
+      <BaseRail
+        v-if="shows.length"
+        v-slot="{ item }"
+        title="Séries en cours"
+        :items="shows"
+        :item-key="(show) => String(show.tmdbId)"
+        :icon="Tv"
+      >
+        <ProgressCard :entry="item" />
+      </BaseRail>
+      <BaseRail
+        v-if="watchlist.length"
+        v-slot="{ item }"
+        title="À voir"
+        :items="watchlist"
+        :item-key="getEntryKey"
+        :icon="Bookmark"
+      >
+        <EntryCard :entry="item" :subtitle="item.mediaType === 'movie' ? 'Film' : 'Série'">
+          <PosterActions v-bind="item" pinned />
+        </EntryCard>
+      </BaseRail>
+      <BaseRail
+        v-if="lastViewings.length"
+        v-slot="{ item }"
+        title="Derniers visionnages"
+        :items="lastViewings"
+        :item-key="getEntryKey"
+        :icon="BookOpen"
+      >
+        <EntryCard :entry="item" :subtitle="getViewing(item)" />
+      </BaseRail>
+    </template>
     <Rail
       v-for="rail in homeRails"
       :key="rail.title"

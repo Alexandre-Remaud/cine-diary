@@ -73,3 +73,20 @@ export const watchlistEntries = sqliteTable(
     check('watchlist_entries_media_type_check', sql`${table.mediaType} in ('movie', 'tv')`),
   ],
 )
+
+export const showProgress = sqliteTable(
+  'show_progress',
+  {
+    id: integer().primaryKey(),
+    userId: userId(),
+    tmdbId: integer('tmdb_id').notNull(),
+    title: text().notNull(),
+    posterPath: text('poster_path'),
+    // The last episode watched
+    seasonNumber: integer('season_number').notNull(),
+    // null for the whole season
+    episodeNumber: integer('episode_number'),
+    updatedAt: integer('updated_at', { mode: 'timestamp_ms' }).notNull(),
+  },
+  (table) => [uniqueIndex('show_progress_target_idx').on(table.userId, table.tmdbId)],
+)

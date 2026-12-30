@@ -3,19 +3,26 @@ import { computed, ref } from 'vue'
 import type { TmdbEpisode, TmdbTvSeason, TmdbTvShow } from '@shared/types/tmdb.d.ts'
 import DiaryPanel from '@/components/DiaryPanel.vue'
 import MediaPoster from '@/components/MediaPoster.vue'
+import { useSaving } from '@/composables/useSaving'
+import { useAuthStore } from '@/stores/authStore'
 import { useDiaryStore } from '@/stores/diaryStore'
+import { useProgressStore } from '@/stores/progressStore'
 import { useTmdbStore } from '@/stores/tmdbStore'
-import { formatDate } from '@/utils/date'
-import { getSeasonLabel, imageUrl } from '@/utils/media'
-import { ChevronDown, Eye, Star } from '@lucide/vue'
+import { formatAirDate, toDay } from '@/utils/date'
+import { getSeasonLabel, getTitle, imageUrl } from '@/utils/media'
+import { Check, ChevronDown, Eye, Star } from '@lucide/vue'
 
 const props = defineProps<{
   show: TmdbTvShow
   season: TmdbTvSeason
 }>()
 
+const authStore = useAuthStore()
 const diaryStore = useDiaryStore()
+const progressStore = useProgressStore()
 const tmdbStore = useTmdbStore()
+
+const { saving, run } = useSaving()
 
 const open = ref(false)
 // Kept once opened: closing a season must not drop its unsaved rating and comment
@@ -49,8 +56,66 @@ const toggle = async () => {
   }
 }
 
-// Without a time, the date would be read as UTC and could show the day before
-const formatAirDate = (date: string) => formatDate(`${date}T00:00`)
+const progress = computed(() => progressStore.findEntry(props.show.id))
+// The special episodes come in no particular order, so none can be the last one watched
+const isTracked = computed(
+  () => authStore.isAuthenticated && progressStore.loaded && props.season.season_number > 0,
+)
+
+const isWatched = (number: number) => {
+  if (!isTracked.value || !progress.value) return false
+  const { seasonNumber, episodeNumber } = progress.value
+  if (props.season.season_number !== seasonNumber) return props.season.season_number < seasonNumber
+  return episodeNumber === null || number <= episodeNumber
+}
+
+const progressLabel = computed(() => {
+  if (!isTracked.value || !progress.value) return null
+  const { seasonNumber, episodeNumber } = progress.value
+  if (props.season.season_number > seasonNumber) return null
+  if (props.season.season_number < seasonNumber || episodeNumber === null) return 'Tous vus'
+  return `Vus jusqu’au ${episodeNumber}`
+})
+
+const today = toDay(new Date().toISOString())
+const isOut = ({ air_date }: TmdbEpisode) => !!air_date && air_date <= today
+
+const saveProgress = (seasonNumber: number, episodeNumber: number | null) =>
+  progressStore.save({
+    tmdbId: props.show.id,
+    title: getTitle(props.show),
+    posterPath: props.show.poster_path,
+    seasonNumber,
+    episodeNumber,
+  })
+
+// Goes back to the episode before the one given, in the previous season if needed
+const unwatch = async (index: number) => {
+  const previous = episodes.value?.[index - 1]
+  if (previous) return saveProgress(props.season.season_number, previous.episode_number)
+  const previousSeasons = (props.show.seasons ?? [])
+    .map((season) => season.season_number)
+    .filter((number) => number > 0 && number < props.season.season_number)
+  if (previousSeasons.length) return saveProgress(Math.max(...previousSeasons), null)
+  return progressStore.remove(props.show.id)
+}
+
+const toggleEpisode = ({ episode_number: number }: TmdbEpisode, index: number) => {
+  if (!isWatched(number)) {
+    return run(
+      async () => void (await saveProgress(props.season.season_number, number)),
+      `Vu jusqu’à l’épisode ${number}`,
+    )
+  }
+  const isOlderSeason = progress.value!.seasonNumber > props.season.season_number
+  if (
+    isOlderSeason &&
+    !window.confirm(`Reprendre la série à l’épisode ${number} de cette saison ?`)
+  ) {
+    return
+  }
+  return run(async () => void (await unwatch(index)), `Épisode ${number} à voir`)
+}
 </script>
 
 <template>
@@ -74,6 +139,7 @@ const formatAirDate = (date: string) => formatDate(`${date}T00:00`)
           <span class="text-muted mt-1 flex flex-wrap gap-x-4">
             <span v-if="season.name && season.name !== label">{{ season.name }}</span>
             <span>Épisodes : {{ season.episode_count }}</span>
+            <span v-if="progressLabel" class="text-ink">{{ progressLabel }}</span>
             <span v-if="season.air_date">{{ season.air_date.split('-')[0] }}</span>
           </span>
         </span>
@@ -98,7 +164,7 @@ const formatAirDate = (date: string) => formatDate(`${date}T00:00`)
       </p>
       <p v-else-if="!episodes?.length" class="text-muted mt-8">Aucun épisode annoncé.</p>
       <ol v-else class="mt-8 grid gap-x-10 gap-y-7 lg:grid-cols-2">
-        <li v-for="episode in episodes" :key="episode.id" class="flex gap-4 md:gap-5">
+        <li v-for="(episode, index) in episodes" :key="episode.id" class="flex gap-4 md:gap-5">
           <div
             class="bg-raised aspect-video w-28 shrink-0 self-start overflow-hidden rounded-md sm:w-44"
           >
@@ -120,6 +186,23 @@ const formatAirDate = (date: string) => formatDate(`${date}T00:00`)
             </p>
             <p v-if="episode.overview" class="mt-2 text-[0.9375rem]">{{ episode.overview }}</p>
           </div>
+          <button
+            v-if="isTracked && isOut(episode)"
+            type="button"
+            class="flex size-11 shrink-0 items-center justify-center rounded-full transition-colors"
+            :class="
+              isWatched(episode.episode_number)
+                ? 'bg-accent text-ground'
+                : 'bg-raised text-muted hover:text-ink'
+            "
+            :disabled="saving"
+            :aria-pressed="isWatched(episode.episode_number)"
+            :aria-label="`Épisode ${episode.episode_number} vu`"
+            :title="isWatched(episode.episode_number) ? 'Pas encore vu' : 'Vu jusqu’ici'"
+            @click="toggleEpisode(episode, index)"
+          >
+            <Check class="size-5" />
+          </button>
         </li>
       </ol>
     </div>

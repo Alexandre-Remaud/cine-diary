@@ -2,6 +2,11 @@ export function formatDate(isoDate: string): string {
   return new Date(isoDate).toLocaleDateString('fr-FR', { dateStyle: 'long' })
 }
 
+// Without a time, the date of TMDB would be read as UTC and could show the day before
+export function formatAirDate(date: string): string {
+  return formatDate(`${date}T00:00`)
+}
+
 export function formatMonth(isoDate: string): string {
   return new Date(isoDate).toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' })
 }

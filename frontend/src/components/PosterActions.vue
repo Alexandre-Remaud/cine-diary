@@ -7,6 +7,9 @@ import { useDiaryStore } from '@/stores/diaryStore'
 import { useWatchlistStore } from '@/stores/watchlistStore'
 import { Bookmark, BookmarkCheck, BookmarkPlus, Eye, Plus } from '@lucide/vue'
 
+// The entries of the stores are passed whole
+defineOptions({ inheritAttrs: false })
+
 const props = defineProps<{
   mediaType: DiaryMediaType
   tmdbId: number

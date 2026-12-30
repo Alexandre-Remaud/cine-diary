@@ -1,0 +1,73 @@
+import { defineStore } from 'pinia'
+import api from '@/plugins/axios'
+import { useAuthStore } from '@/stores/authStore'
+import type { ProgressEntry } from '@shared/types/progress.d.ts'
+
+type ProgressInput = Pick<
+  ProgressEntry,
+  'tmdbId' | 'title' | 'posterPath' | 'seasonNumber' | 'episodeNumber'
+>
+
+// Only the latest request counts, and none does once an entry has changed in the meantime
+let latestRequest = 0
+
+export const useProgressStore = defineStore('progress', {
+  state: () => ({
+    entries: [] as ProgressEntry[],
+    loading: false,
+    // Whether `entries` are really the ones of the user
+    loaded: false,
+    userId: null as number | null,
+    error: null as string | null,
+  }),
+
+  getters: {
+    findEntry: (state) => (tmdbId: number) =>
+      state.entries.find((entry) => entry.tmdbId === tmdbId),
+  },
+
+  actions: {
+    async load() {
+      const userId = useAuthStore().user?.id ?? null
+      if (userId === this.userId && this.loading) return
+      if (userId !== this.userId) {
+        this.entries = []
+        this.loaded = false
+      }
+      this.userId = userId
+      const request = ++latestRequest
+      this.loading = true
+      this.error = null
+      try {
+        const res = await api.get<ProgressEntry[]>('/progress')
+        if (request !== latestRequest) return
+        this.entries = res.data
+        this.loaded = true
+      } catch {
+        if (request !== latestRequest) return
+        this.error = 'Erreur lors du chargement des séries en cours'
+      } finally {
+        if (request === latestRequest) this.loading = false
+      }
+    },
+
+    async save({ tmdbId, ...body }: ProgressInput) {
+      const res = await api.put<ProgressEntry>(`/progress/${tmdbId}`, body)
+      this.forget(tmdbId)
+      this.entries.unshift(res.data)
+      return res.data
+    },
+
+    async remove(tmdbId: number) {
+      await api.delete(`/progress/${tmdbId}`)
+      this.forget(tmdbId)
+    },
+
+    // Without a request: the API already does it once the whole show is watched
+    forget(tmdbId: number) {
+      latestRequest++
+      this.loading = false
+      this.entries = this.entries.filter((entry) => entry.tmdbId !== tmdbId)
+    },
+  },
+})

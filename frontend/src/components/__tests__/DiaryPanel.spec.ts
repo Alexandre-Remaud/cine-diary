@@ -70,6 +70,7 @@ describe('DiaryPanel', () => {
   })
 
   it('keeps a season apart from its show', async () => {
+    vi.spyOn(api, 'get').mockResolvedValue({ data: [] })
     useAuthStore().user = { id: 1, email: 'test@example.com' }
     useDiaryStore().entries = [entry]
     const put = vi.spyOn(api, 'put').mockResolvedValueOnce({ data: { ...entry, seasonNumber: 2 } })
