@@ -8,6 +8,7 @@ import MediaHero from '@/components/MediaHero.vue'
 import PosterActions from '@/components/PosterActions.vue'
 import ProgressCard from '@/components/ProgressCard.vue'
 import ResumeHero from '@/components/ResumeHero.vue'
+import SuggestionRail from '@/components/SuggestionRail.vue'
 import Rail from '@/components/TmdbRail.vue'
 import WelcomeHero from '@/components/WelcomeHero.vue'
 import { useAuthStore } from '@/stores/authStore'
@@ -97,6 +98,7 @@ onMounted(() => {
       >
         <EntryCard :entry="item" :season="item.seasonNumber" :subtitle="getViewing(item)" />
       </BaseRail>
+      <SuggestionRail />
       <Rail
         v-for="rail in homeRails"
         :key="rail.title"

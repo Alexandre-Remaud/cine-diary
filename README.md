@@ -36,6 +36,10 @@ The home page starts with these shows, the watchlist and the last viewings.
 
 A title can be kept for later from its detail page, and `/a-voir` lists them. Both can also be done straight from a poster, which shows what is watched, with the rating of the user, or listed. Marking it as watched takes it out of the list, but marking a single season keeps the show in it.
 
+## What to watch
+
+The home page suggests titles close to the three that the user rated best (7 or more), without what they have seen or listed. The watchlist can draw a title for the evening, by type, duration and genre. For that, it keeps the duration, genres and release date of each listed title, read from TMDB at the first draw and again after a few months.
+
 ## TMDB
 
 The API is the only one to call TMDB, so that the key never reaches the browser. It keeps the answers in memory for an hour, as the browser does with the titles already opened, and limits each address to 200 calls per minute. The [terms of TMDB](https://www.themoviedb.org/api-terms-of-use) require the logo and the notice of the footer, forbid any commercial use, and forbid keeping their data for more than 6 months.
