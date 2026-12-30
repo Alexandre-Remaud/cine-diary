@@ -3,7 +3,7 @@ import type { TmdbMedia } from '@shared/types/tmdb.d.ts'
 import BaseButton from '@/components/BaseButton.vue'
 import MediaBackdrop from '@/components/MediaBackdrop.vue'
 import { getRoute, getTitle, getVote, getYear } from '@/utils/media'
-import { Star } from 'lucide-vue-next'
+import { Star } from '@lucide/vue'
 
 defineProps<{
   media: TmdbMedia

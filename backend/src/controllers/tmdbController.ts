@@ -10,16 +10,11 @@ import {
   getPopularTv,
   getTopRatedTv,
   getDetails,
-  getSimilar,
   getSeasonDetails,
   getRecommendations,
   searchMedia,
 } from '@services/tmdbService'
-import { searchQuerySchema } from '@shared-types/TmdbSchemas'
-
-interface DetailParams extends Request {
-  params: { id: string; type: string }
-}
+import { mediaParamsSchema, searchQuerySchema, seasonParamsSchema } from '@shared-types/TmdbSchemas'
 
 export const getTrendingMoviesController = async (
   req: Request,
@@ -131,67 +126,33 @@ export const searchController = async (req: Request, res: Response, next: NextFu
 }
 
 export const getSeasonDetailsController = async (
-  req: Request<{ id: string; seasonNumber: string }>,
+  req: Request,
   res: Response,
   next: NextFunction,
 ) => {
   try {
-    const season = await getSeasonDetails(req.params.id, req.params.seasonNumber)
-    return res.json(season)
+    const { id, seasonNumber } = seasonParamsSchema.parse(req.params)
+    return res.json(await getSeasonDetails(id, seasonNumber))
   } catch (err) {
     next(err)
   }
 }
 
-export const getDetailsController = async (
-  req: DetailParams,
-  res: Response,
-  next: NextFunction,
-) => {
-  const id = Number(req.params.id)
-  const type = req.params.type
-  if (isNaN(id)) {
-    return res.status(400).json({ message: 'ID invalide' })
-  }
+export const getDetailsController = async (req: Request, res: Response, next: NextFunction) => {
   try {
-    const details = await getDetails(id, type)
-    return res.json(details)
-  } catch (err) {
-    next(err)
-  }
-}
-
-export const getSimilarController = async (
-  req: DetailParams,
-  res: Response,
-  next: NextFunction,
-) => {
-  const id = Number(req.params.id)
-  const type = req.params.type
-  if (isNaN(id)) {
-    return res.status(400).json({ message: 'ID invalide' })
-  }
-  try {
-    const similar = await getSimilar(id, type)
-    return res.json(similar)
+    return res.json(await getDetails(mediaParamsSchema.parse(req.params)))
   } catch (err) {
     next(err)
   }
 }
 
 export const getRecommendationsController = async (
-  req: DetailParams,
+  req: Request,
   res: Response,
   next: NextFunction,
 ) => {
-  const id = Number(req.params.id)
-  const type = req.params.type
-  if (isNaN(id)) {
-    return res.status(400).json({ message: 'ID invalide' })
-  }
   try {
-    const recommendations = await getRecommendations(id, type)
-    return res.json(recommendations)
+    return res.json(await getRecommendations(mediaParamsSchema.parse(req.params)))
   } catch (err) {
     next(err)
   }

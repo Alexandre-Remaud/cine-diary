@@ -7,7 +7,7 @@ import { useDiaryStore } from '@/stores/diaryStore'
 import { useTmdbStore } from '@/stores/tmdbStore'
 import { formatDate } from '@/utils/date'
 import { getSeasonLabel, imageUrl } from '@/utils/media'
-import { ChevronDown, Eye, Star } from 'lucide-vue-next'
+import { ChevronDown, Eye, Star } from '@lucide/vue'
 
 const props = defineProps<{
   show: TmdbTvShow

@@ -2,7 +2,7 @@
 import type { TmdbMedia } from '@shared/types/tmdb.d.ts'
 import MediaPoster from '@/components/MediaPoster.vue'
 import { getRoute, getTitle, getVote, getYear, isMovie } from '@/utils/media'
-import { Star } from 'lucide-vue-next'
+import { Star } from '@lucide/vue'
 
 defineProps<{
   media: TmdbMedia

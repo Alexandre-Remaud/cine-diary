@@ -8,7 +8,7 @@ import { useDiaryStore } from '@/stores/diaryStore'
 import { useUiStore } from '@/stores/uiStore'
 import { useWatchlistStore } from '@/stores/watchlistStore'
 import { getTitle, isMovie } from '@/utils/media'
-import { BookmarkCheck, BookmarkPlus } from 'lucide-vue-next'
+import { BookmarkCheck, BookmarkPlus } from '@lucide/vue'
 
 const props = defineProps<{
   media: TmdbMedia

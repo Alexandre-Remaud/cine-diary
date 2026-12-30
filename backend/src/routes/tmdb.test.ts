@@ -1,12 +1,13 @@
+import { inspect } from 'node:util'
 import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest'
-import axios from 'axios'
+import axios, { AxiosError, type InternalAxiosRequestConfig } from 'axios'
 import express from 'express'
 import request from 'supertest'
 import errorHandler from '@middlewares/errorHandler'
 
 const get = vi.fn()
 
-describe('GET /tmdb/search', async () => {
+describe('tmdb routes', async () => {
   vi.stubEnv('TMDB_API_KEY', 'test-key')
   vi.spyOn(axios, 'create').mockReturnValue({ get } as never)
   const { default: tmdb } = await import('./tmdb')
@@ -50,5 +51,56 @@ describe('GET /tmdb/search', async () => {
   ])('refuses invalid input: %o', async (params) => {
     expect((await search(params)).status).toBe(400)
     expect(get).not.toHaveBeenCalled()
+  })
+
+  const refuse = (status: number) => {
+    const config = { params: { api_key: 'test-key' } } as InternalAxiosRequestConfig
+    const response = { status, statusText: '', headers: {}, config, data: {} }
+    get.mockRejectedValueOnce(new AxiosError('Request failed', undefined, config, null, response))
+  }
+
+  it('answers 404 for a title unknown to TMDB', async () => {
+    refuse(404)
+    const res = await request(app).get('/tmdb/movie/404')
+    expect(res.status).toBe(404)
+    expect(res.body.message).toBe('Titre introuvable')
+  })
+
+  it('answers 502 when TMDB fails, without logging the API key', async () => {
+    const log = vi.spyOn(console, 'error').mockImplementation(() => {})
+    refuse(401)
+    const res = await request(app).get('/tmdb/movie/502')
+
+    expect(res.status).toBe(502)
+    expect(log).toHaveBeenCalled()
+    expect(inspect(log.mock.calls, { depth: null })).not.toContain('test-key')
+  })
+
+  it.each([
+    '/tmdb/person/287',
+    '/tmdb/movie/abc',
+    '/tmdb/person/287/recommendations',
+    '/tmdb/tv/1/season/..%2F..%2F..%2Fconfiguration',
+    '/tmdb/tv/..%2Fmovie/season/1',
+  ])('never forwards an unexpected path: %s', async (path) => {
+    expect((await request(app).get(path)).status).toBe(400)
+    expect(get).not.toHaveBeenCalled()
+  })
+
+  it('asks TMDB once for simultaneous and repeated calls', async () => {
+    get.mockResolvedValue({ data: { id: 1396 } })
+    await Promise.all([request(app).get('/tmdb/tv/1396'), request(app).get('/tmdb/tv/1396')])
+    const res = await request(app).get('/tmdb/tv/1396')
+
+    expect(res.body).toEqual({ id: 1396 })
+    expect(get).toHaveBeenCalledTimes(1)
+  })
+
+  it('does not keep a failure in the cache', async () => {
+    refuse(404)
+    await request(app).get('/tmdb/movie/7')
+    get.mockResolvedValue({ data: { id: 7 } })
+
+    expect((await request(app).get('/tmdb/movie/7')).body).toEqual({ id: 7 })
   })
 })

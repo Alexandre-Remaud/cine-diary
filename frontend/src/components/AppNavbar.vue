@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { RouterLink } from 'vue-router'
-import { LogOut, Search, User } from 'lucide-vue-next'
+import { LogOut, Search, User } from '@lucide/vue'
 import BaseButton from '@/components/BaseButton.vue'
 import { useLogout } from '@/composables/useLogout'
 import { useAuthStore } from '@/stores/authStore'

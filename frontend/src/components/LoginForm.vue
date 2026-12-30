@@ -8,7 +8,7 @@ import { useRouter } from 'vue-router'
 import { validateEmail, validatePassword } from '@/utils/validation'
 import BaseButton from '@/components/BaseButton.vue'
 import BaseInput from '@/components/BaseInput.vue'
-import { Mail, Lock } from 'lucide-vue-next'
+import { Mail, Lock } from '@lucide/vue'
 
 const router = useRouter()
 const authStore = useAuthStore()

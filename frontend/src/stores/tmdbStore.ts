@@ -18,7 +18,11 @@ import {
   Popcorn,
   Flame,
   Sparkles,
-} from 'lucide-vue-next'
+} from '@lucide/vue'
+
+// Only the latest detail page counts: a slower, older answer must not replace it
+let latestDetailRequest = 0
+
 export const useTmdbStore = defineStore('tmdb', {
   state: () => ({
     rails: {
@@ -37,7 +41,6 @@ export const useTmdbStore = defineStore('tmdb', {
     error: null as string | null,
     currentMedia: null as TmdbMedia | null,
     loadingDetail: false,
-    loadingRecommendations: false,
   }),
 
   actions: {
@@ -77,17 +80,6 @@ export const useTmdbStore = defineStore('tmdb', {
       const res = await api.get<TmdbTvShow[]>('/tmdb/tv/popular')
       this.rails.popularTv = res.data
     },
-    async _fetchRecommendations(id: number, type: 'movie' | 'tv') {
-      this.loadingRecommendations = true
-      try {
-        const res = await api.get<TmdbMedia[]>(`/tmdb/${type}/${id}/recommendations`)
-        this.rails.recommendations = res.data
-        return res
-      } finally {
-        this.loadingRecommendations = false
-      }
-    },
-
     async loadHomeRails() {
       this.loading = true
       this.error = null
@@ -144,19 +136,25 @@ export const useTmdbStore = defineStore('tmdb', {
     },
 
     async loadMediaDetail(id: number, type: 'movie' | 'tv') {
+      const request = ++latestDetailRequest
+      this.currentMedia = null
+      this.rails.recommendations = []
       this.loadingDetail = true
       this.error = null
       try {
-        const [detailRes] = await Promise.all([
+        const [detailRes, recommendationsRes] = await Promise.all([
           api.get<TmdbMedia>(`/tmdb/${type}/${id}`),
-          this._fetchRecommendations(id, type),
+          api.get<TmdbMedia[]>(`/tmdb/${type}/${id}/recommendations`),
         ])
+        if (request !== latestDetailRequest) return
         this.currentMedia = detailRes.data
+        this.rails.recommendations = recommendationsRes.data
       } catch (err) {
+        if (request !== latestDetailRequest) return
         const error = err as AxiosError<{ message?: string }>
         this.error = error.response?.data?.message || 'Erreur lors du chargement du média'
       } finally {
-        this.loadingDetail = false
+        if (request === latestDetailRequest) this.loadingDetail = false
       }
     },
 

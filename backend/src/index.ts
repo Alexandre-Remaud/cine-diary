@@ -14,6 +14,9 @@ import { migrateDiary } from '@services/diaryService'
 const app = express()
 const PORT = process.env.PORT || 5000
 
+// The rate limits need the address of the visitor, not the one of a local reverse proxy
+app.set('trust proxy', 'loopback, uniquelocal')
+
 app.use(corsMiddleware)
 app.use(express.json())
 app.use(cookieParser())
@@ -33,12 +36,14 @@ mongoose
   .then(async () => {
     console.log('Connected to MongoDB')
     await migrateDiary()
-    app.listen(PORT, () => {
+    app.listen(PORT, (err) => {
+      if (err) throw err
       console.log(`Server running on port ${PORT}`)
     })
   })
   .catch((err) => {
     console.error('Startup error:', err)
+    process.exit(1)
   })
 
 export default app

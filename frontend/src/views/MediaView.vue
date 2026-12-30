@@ -19,7 +19,7 @@ const props = defineProps<{
 const authStore = useAuthStore()
 const diaryStore = useDiaryStore()
 const tmdbStore = useTmdbStore()
-const { recommendationsRail, loadingRecommendations, error } = storeToRefs(tmdbStore)
+const { recommendationsRail, error } = storeToRefs(tmdbStore)
 
 const show = computed(() => {
   const media = tmdbStore.currentMedia
@@ -46,7 +46,6 @@ onMounted(async () => {
       :key="rail.title"
       :title="rail.title"
       :items="rail.items"
-      :loading="loadingRecommendations"
       :error="error"
       :icon="rail.icon"
     />
