@@ -19,7 +19,7 @@ defineProps<{
       <h1 class="title text-6xl md:text-8xl">{{ getTitle(media) }}</h1>
       <p class="mt-4 flex items-center gap-3 font-semibold">
         {{ getYear(media) }}
-        <span class="flex items-center gap-1.5">
+        <span v-if="getVote(media)" class="flex items-center gap-1.5">
           <Star class="fill-accent text-accent size-4" />{{ getVote(media) }}
         </span>
       </p>

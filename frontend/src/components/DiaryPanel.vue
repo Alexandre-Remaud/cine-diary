@@ -100,7 +100,7 @@ const ratingClasses = (n: number) => [
 
 <template>
   <section class="mt-8 max-w-2xl" :aria-label="label">
-    <p v-if="diaryStore.loading" class="text-muted">Chargement...</p>
+    <p v-if="diaryStore.loading && !diaryStore.loaded" class="text-muted">Chargement...</p>
     <p v-else-if="diaryStore.error" class="text-danger">{{ diaryStore.error }}</p>
     <BaseButton
       v-else-if="!entry"

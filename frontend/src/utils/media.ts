@@ -9,10 +9,9 @@ export const getTitle = (media: TmdbMedia): string =>
 export const getYear = (media: TmdbMedia): string =>
   (isMovie(media) ? media.release_date : media.first_air_date)?.split('-')[0] || '—'
 
-export const getVote = (media: TmdbMedia): string => {
-  const vote = Number(media.vote_average)
-  return Number.isFinite(vote) ? vote.toFixed(1).replace('.', ',') : '—'
-}
+// TMDB gives 0 to a title nobody has rated, such as one not out yet
+export const getVote = (media: TmdbMedia): string | null =>
+  media.vote_average ? media.vote_average.toFixed(1).replace('.', ',') : null
 
 export const getRoute = (media: TmdbMedia) => ({
   name: 'MediaDetail',

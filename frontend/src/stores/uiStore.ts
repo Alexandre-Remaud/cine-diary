@@ -6,6 +6,7 @@ export interface Toast {
   id: number
   type: ToastType
   message: string
+  timer: ReturnType<typeof setTimeout>
 }
 
 export const useUiStore = defineStore('ui', {
@@ -22,9 +23,13 @@ export const useUiStore = defineStore('ui', {
       this.isLoading = false
     },
     addToast(type: ToastType, message: string) {
-      const id = this.nextId++
-      this.toasts.push({ id, type, message })
-      setTimeout(() => this.removeToast(id), 3000)
+      // Several requests can fail together for the same reason: said once, for longer
+      const same = this.toasts.find((toast) => toast.type === type && toast.message === message)
+      if (same) clearTimeout(same.timer)
+      const id = same?.id ?? this.nextId++
+      const timer = setTimeout(() => this.removeToast(id), 3000)
+      if (same) same.timer = timer
+      else this.toasts.push({ id, type, message, timer })
     },
     removeToast(id: number) {
       this.toasts = this.toasts.filter((t) => t.id !== id)

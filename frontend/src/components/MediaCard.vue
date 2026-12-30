@@ -19,11 +19,13 @@ defineProps<{
         :title="getTitle(media)"
         class="group-hover:ring-ink ring-2 ring-transparent transition-shadow"
       />
-      <p class="mt-3 truncate leading-snug font-semibold">{{ getTitle(media) }}</p>
+      <p class="mt-3 truncate leading-snug font-semibold" :title="getTitle(media)">
+        {{ getTitle(media) }}
+      </p>
       <p class="text-muted flex items-center gap-2 text-[0.9375rem]">
         <span v-if="showType">{{ isMovie(media) ? 'Film' : 'Série' }}</span>
         {{ getYear(media) }}
-        <span class="flex items-center gap-1">
+        <span v-if="getVote(media)" class="flex items-center gap-1">
           <Star class="fill-accent text-accent size-3.5" />{{ getVote(media) }}
         </span>
       </p>

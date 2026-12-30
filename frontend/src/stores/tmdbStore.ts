@@ -24,6 +24,13 @@ import {
 // Only the latest detail page counts: a slower, older answer must not replace it
 let latestDetailRequest = 0
 
+// The titles already seen, so that the back button finds the page whole, at the same scroll
+const DETAIL_TTL_MS = 60 * 60 * 1000
+const seenDetails = new Map<
+  string,
+  { media: TmdbMediaDetail; recommendations: TmdbMedia[]; expiresAt: number }
+>()
+
 export const useTmdbStore = defineStore('tmdb', {
   state: () => ({
     rails: {
@@ -138,22 +145,32 @@ export const useTmdbStore = defineStore('tmdb', {
 
     async loadMediaDetail(id: number, type: 'movie' | 'tv') {
       const request = ++latestDetailRequest
-      this.currentMedia = null
-      this.rails.recommendations = []
-      this.loadingDetail = true
+      const key = `${type}-${id}`
+      const known = seenDetails.get(key)
+      const seen = known && known.expiresAt > Date.now() ? known : null
+      this.currentMedia = seen?.media ?? null
+      this.rails.recommendations = seen?.recommendations ?? []
+      this.loadingDetail = !seen
       this.error = null
+      if (seen) return
       try {
         const [detailRes, recommendationsRes] = await Promise.all([
           api.get<TmdbMediaDetail>(`/tmdb/${type}/${id}`),
-          api.get<TmdbMedia[]>(`/tmdb/${type}/${id}/recommendations`),
+          // The page is worth showing without them
+          api.get<TmdbMedia[]>(`/tmdb/${type}/${id}/recommendations`).catch(() => null),
         ])
+        const media = detailRes.data
+        if (recommendationsRes) {
+          const recommendations = recommendationsRes.data
+          seenDetails.set(key, { media, recommendations, expiresAt: Date.now() + DETAIL_TTL_MS })
+        }
         if (request !== latestDetailRequest) return
-        this.currentMedia = detailRes.data
-        this.rails.recommendations = recommendationsRes.data
+        this.currentMedia = media
+        this.rails.recommendations = recommendationsRes?.data ?? []
       } catch (err) {
         if (request !== latestDetailRequest) return
         const error = err as AxiosError<{ message?: string }>
-        this.error = error.response?.data?.message || 'Erreur lors du chargement du média'
+        this.error = error.response?.data?.message || 'Erreur lors du chargement de la fiche'
       } finally {
         if (request === latestDetailRequest) this.loadingDetail = false
       }

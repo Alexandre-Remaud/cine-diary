@@ -13,6 +13,7 @@ import MediaPoster from '@/components/MediaPoster.vue'
 import api from '@/plugins/axios'
 import { formatAirDate } from '@/utils/date'
 import { getMediaKey } from '@/utils/media'
+import { usePageTitle } from '@/composables/usePageTitle'
 
 const props = defineProps<{
   id: number
@@ -23,6 +24,7 @@ const router = useRouter()
 
 const person = ref<TmdbPerson | null>(seen.get(props.id) ?? null)
 const error = ref<string | null>(null)
+usePageTitle(() => person.value?.name)
 const expanded = ref(false)
 
 const tabs = computed(() => [
@@ -51,7 +53,7 @@ onMounted(async () => {
 </script>
 
 <template>
-  <p v-if="error" role="alert" class="text-danger m-auto py-32">{{ error }}</p>
+  <p v-if="error" role="alert" class="text-danger gutter m-auto py-32 text-center">{{ error }}</p>
   <p v-else-if="!person" class="text-muted m-auto animate-pulse py-32">Chargement...</p>
   <div v-else class="gutter pt-10 pb-8 md:pt-14">
     <header class="grid gap-x-12 gap-y-6 md:grid-cols-[14rem_minmax(0,1fr)]">

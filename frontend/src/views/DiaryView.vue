@@ -166,7 +166,7 @@ onMounted(() => diaryStore.load())
           </li>
         </ul>
         <ul v-else class="mt-5 grid gap-x-10 gap-y-8 lg:grid-cols-2">
-          <li v-for="entry in group.entries" :key="getKey(entry)">
+          <li v-for="entry in group.entries" :key="getKey(entry)" class="min-w-0">
             <DiaryRow :entry="entry" />
           </li>
         </ul>

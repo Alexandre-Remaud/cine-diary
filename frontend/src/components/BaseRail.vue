@@ -71,14 +71,17 @@ const arrowClasses =
       </div>
     </div>
 
-    <div v-if="loading" class="gutter mt-4 flex gap-4 overflow-hidden" aria-busy="true">
+    <!-- The titles already there stay during a reload, so that the page keeps its scroll -->
+    <div
+      v-if="loading && !items.length"
+      class="gutter mt-4 flex gap-4 overflow-hidden"
+      aria-busy="true"
+    >
       <p class="sr-only">Chargement...</p>
       <div v-for="n in 10" :key="n" :class="itemClasses">
         <div class="bg-surface aspect-2/3 animate-pulse rounded-md"></div>
       </div>
     </div>
-
-    <p v-else-if="error" class="gutter text-danger mt-4">{{ error }}</p>
 
     <ul
       v-else-if="items.length"
@@ -90,6 +93,8 @@ const arrowClasses =
         <slot :item="item" />
       </li>
     </ul>
+
+    <p v-else-if="error" class="gutter text-danger mt-4">{{ error }}</p>
 
     <p v-else class="gutter text-muted mt-4">Aucun élément</p>
   </section>

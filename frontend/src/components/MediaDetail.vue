@@ -8,6 +8,7 @@ import { Star } from '@lucide/vue'
 defineProps<{
   media: TmdbMedia | null
   loading: boolean
+  error: string | null
 }>()
 </script>
 
@@ -31,11 +32,13 @@ defineProps<{
       <div class="min-w-0">
         <h1 class="title text-6xl lg:text-8xl">{{ getTitle(media) }}</h1>
         <p class="mt-4 flex flex-wrap items-center gap-x-4 gap-y-1 font-semibold">
-          <span>{{ getYear(media) }}</span>
-          <span class="flex items-center gap-1.5">
+          <span v-if="getYear(media) !== '—'">{{ getYear(media) }}</span>
+          <span v-if="getVote(media)" class="flex items-center gap-1.5">
             <Star class="fill-accent text-accent size-4" />{{ getVote(media) }} / 10
           </span>
-          <span v-if="isMovie(media)">{{ media.runtime }} min</span>
+          <template v-if="isMovie(media)">
+            <span v-if="media.runtime">{{ media.runtime }} min</span>
+          </template>
           <template v-else>
             <span>Saisons&nbsp;: {{ media.number_of_seasons }}</span>
             <span>Épisodes&nbsp;: {{ media.number_of_episodes }}</span>
@@ -51,10 +54,13 @@ defineProps<{
           </li>
         </ul>
         <p v-if="media.tagline" class="mt-8 text-xl font-semibold">{{ media.tagline }}</p>
-        <p class="mt-4 max-w-[65ch] text-lg">{{ media.overview }}</p>
+        <p v-if="media.overview" class="mt-4 max-w-[65ch] text-lg">{{ media.overview }}</p>
+        <p v-else class="text-muted mt-4 text-lg">Pas de résumé en français.</p>
         <slot />
       </div>
     </div>
   </article>
-  <p v-else class="text-muted m-auto py-32">Film/Série non trouvé</p>
+  <p v-else-if="error" role="alert" class="text-danger gutter m-auto py-32 text-center">
+    {{ error }}
+  </p>
 </template>

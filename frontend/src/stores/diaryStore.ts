@@ -16,6 +16,10 @@ const isSameTarget = (a: DiaryTarget, b: DiaryTarget) =>
 const getUrl = ({ mediaType, tmdbId, seasonNumber }: DiaryTarget) =>
   `/diary/${mediaType}/${tmdbId}` + (seasonNumber === null ? '' : `/season/${seasonNumber}`)
 
+// The order of the API, once a date has changed: the latest viewing first, the unknown dates last
+const sortByLastViewing = (entries: DiaryEntry[]) =>
+  [...entries].sort((a, b) => (b.lastWatchedAt ?? '').localeCompare(a.lastWatchedAt ?? ''))
+
 // Only the latest request counts, and none does once an entry has changed in the meantime
 let latestRequest = 0
 
@@ -84,14 +88,18 @@ export const useDiaryStore = defineStore('diary', {
     async rewatch(target: DiaryTarget) {
       const res = await api.post<DiaryEntry>(`${getUrl(target)}/rewatch`)
       this.dropLoad()
-      this.entries = this.entries.map((entry) => (isSameTarget(entry, target) ? res.data : entry))
+      this.entries = sortByLastViewing(
+        this.entries.map((entry) => (isSameTarget(entry, target) ? res.data : entry)),
+      )
     },
 
     async setDates(target: DiaryTarget, { firstWatchedAt, lastWatchedAt }: DiaryDates) {
       const dates = { firstWatchedAt, lastWatchedAt }
       const res = await api.put<DiaryEntry>(`${getUrl(target)}/dates`, dates)
       this.dropLoad()
-      this.entries = this.entries.map((entry) => (isSameTarget(entry, target) ? res.data : entry))
+      this.entries = sortByLastViewing(
+        this.entries.map((entry) => (isSameTarget(entry, target) ? res.data : entry)),
+      )
     },
 
     async remove(target: DiaryTarget) {
