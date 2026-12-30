@@ -5,9 +5,14 @@ import { storeToRefs } from 'pinia'
 import { useAuthStore } from '@/stores/authStore'
 import { useUiStore } from '@/stores/uiStore'
 import { useRouter } from 'vue-router'
-import { validateEmail, validatePassword, validatePasswordConfirmation } from '@/utils/validation'
+import {
+  validateEmail,
+  validateNewPassword,
+  validatePasswordConfirmation,
+} from '@/utils/validation'
 import BaseButton from '@/components/BaseButton.vue'
 import BaseInput from '@/components/BaseInput.vue'
+import NewPasswordInput from '@/components/NewPasswordInput.vue'
 import { Mail, Lock } from '@lucide/vue'
 
 const authStore = useAuthStore()
@@ -29,7 +34,7 @@ const errors = ref<{
 const handleRegister = async () => {
   errors.value = { email: null, password: null, confirmPassword: null }
   errors.value.email = validateEmail(email.value)
-  errors.value.password = validatePassword(password.value)
+  errors.value.password = validateNewPassword(password.value)
   errors.value.confirmPassword = validatePasswordConfirmation(password.value, confirmPassword.value)
 
   if (errors.value.email || errors.value.password || errors.value.confirmPassword) {
@@ -63,14 +68,12 @@ const handleRegister = async () => {
       @blur="errors.email = validateEmail(email)"
     />
 
-    <BaseInput
+    <NewPasswordInput
       label="Mot de passe"
-      type="password"
       v-model="password"
       placeholder="Entrez votre mot de passe"
-      :icon="Lock"
       :error="errors.password"
-      @blur="errors.password = validatePassword(password)"
+      @blur="errors.password = validateNewPassword(password)"
     />
 
     <BaseInput

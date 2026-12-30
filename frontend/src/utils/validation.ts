@@ -1,3 +1,16 @@
+// The API enforces the same rules on a new password, see backend/src/types/AuthSchemas.ts
+export const PASSWORD_RULES = [
+  { label: 'Au moins 8 caractères', test: (password: string) => password.length >= 8 },
+  { label: 'Un chiffre', test: (password: string) => /\d/.test(password) },
+  {
+    label: 'Un caractère spécial (! ? @ # …)',
+    test: (password: string) => /[^\p{L}\p{M}\p{N}\s]/u.test(password),
+  },
+]
+
+export const meetsPasswordRules = (password: string) =>
+  PASSWORD_RULES.every((rule) => rule.test(password))
+
 export const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
 export function validateEmail(email: string): string | null {
@@ -6,9 +19,15 @@ export function validateEmail(email: string): string | null {
   return null
 }
 
-export function validatePassword(password: string): string | null {
+// For the password of an existing account, which the rules don't apply to
+export function validateCurrentPassword(password: string): string | null {
   if (!password) return 'Veuillez saisir un mot de passe'
-  if (password.length < 6) return 'Le mot de passe doit contenir au moins 6 caractères'
+  return null
+}
+
+export function validateNewPassword(password: string): string | null {
+  if (!password) return 'Veuillez saisir un mot de passe'
+  if (!meetsPasswordRules(password)) return 'Le mot de passe ne respecte pas les règles'
   return null
 }
 

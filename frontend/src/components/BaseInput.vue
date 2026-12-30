@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref, watch, type Component } from 'vue'
+import { computed, ref, useSlots, watch, type Component } from 'vue'
 
 const props = defineProps<{
   label?: string
@@ -7,6 +7,8 @@ const props = defineProps<{
   placeholder?: string
   type?: 'email' | 'password'
   error?: string | null
+  // Red border without a message, when the hint already says what is wrong
+  invalid?: boolean
   disabled?: boolean
   icon?: Component
 }>()
@@ -38,10 +40,18 @@ const baseClasses =
 const errorClasses = 'border-danger'
 const normalClasses = 'border-line hover:border-muted'
 
+const slots = useSlots()
+const describedBy = computed(
+  () =>
+    [slots.hint && `${inputId}-hint`, props.error && `${inputId}-error`]
+      .filter(Boolean)
+      .join(' ') || undefined,
+)
+
 const classes = computed(() => [
   baseClasses,
   props.icon ? 'pl-12' : '',
-  props.error ? errorClasses : normalClasses,
+  props.error || props.invalid ? errorClasses : normalClasses,
 ])
 </script>
 
@@ -63,13 +73,17 @@ const classes = computed(() => [
         :placeholder="placeholder"
         :disabled="disabled"
         :class="classes"
-        :aria-invalid="!!error"
-        :aria-describedby="error ? `${inputId}-error` : undefined"
+        :aria-invalid="!!error || invalid"
+        :aria-describedby="describedBy"
         v-model="internalValue"
         @input="(e) => emit('input', e)"
         @focus="(e) => emit('focus', e)"
         @blur="(e) => emit('blur', e)"
       />
+    </div>
+
+    <div v-if="$slots.hint" :id="`${inputId}-hint`">
+      <slot name="hint" />
     </div>
 
     <p v-if="error" :id="`${inputId}-error`" class="text-danger text-sm">{{ error }}</p>

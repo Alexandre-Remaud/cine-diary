@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import bcrypt from 'bcryptjs'
 import cookieParser from 'cookie-parser'
 import express from 'express'
 import request from 'supertest'
@@ -15,7 +16,7 @@ vi.mock('@middlewares/rateLimiters', () => {
 
 const DAY = 24 * 60 * 60 * 1000
 const app = express().use(express.json(), cookieParser()).use('/auth', auth).use(errorHandler)
-const credentials = { email: 'test@example.com', password: 'correct-password' }
+const credentials = { email: 'test@example.com', password: 'correct-password-1' }
 
 const register = async () => {
   const client = request.agent(app)
@@ -50,6 +51,25 @@ describe('auth routes', () => {
     const stored = JSON.stringify([db.select().from(users).all(), db.select().from(sessions).all()])
     expect(stored).not.toContain(credentials.password)
     expect(stored).not.toContain(token)
+  })
+
+  it.each(['abc-12!', 'no-digit-here', 'nospecial123'])(
+    'refuses to register with the password %s',
+    async (password) => {
+      const res = await request(app)
+        .post('/auth/register')
+        .send({ ...credentials, password })
+      expect(res.status).toBe(400)
+    },
+  )
+
+  it('still logs in an account whose password is older than the rules', async () => {
+    const passwordHash = await bcrypt.hash('secret', 4)
+    db.insert(users).values({ email: credentials.email, passwordHash, createdAt: new Date() }).run()
+    const res = await request(app)
+      .post('/auth/login')
+      .send({ ...credentials, password: 'secret' })
+    expect(res.status).toBe(200)
   })
 
   it('refuses an email already used, whatever its case', async () => {
