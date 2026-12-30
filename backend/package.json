@@ -10,6 +10,7 @@
     "lint": "eslint .",
     "format": "prettier --write .",
     "db:generate": "drizzle-kit generate",
+    "db:restore": "ts-node-dev --quiet --transpile-only src/db/restore.ts",
     "test": "vitest run",
     "test:watch": "vitest"
   },
