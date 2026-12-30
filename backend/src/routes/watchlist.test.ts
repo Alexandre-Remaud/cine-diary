@@ -4,9 +4,14 @@ import express from 'express'
 import request from 'supertest'
 import { db } from '@db/client'
 import { users } from '@db/schema'
+import axios from 'axios'
 import errorHandler from '@middlewares/errorHandler'
 import { createClient } from '../test/session'
-import watchlist from './watchlist'
+
+const get = vi.fn()
+vi.stubEnv('TMDB_API_KEY', 'test-key')
+vi.spyOn(axios, 'create').mockReturnValue({ get } as never)
+const { default: watchlist } = await import('./watchlist')
 
 const app = express()
   .use(express.json(), cookieParser())
@@ -30,6 +35,30 @@ describe('watchlist routes', () => {
   })
 
   const getWatchlist = async () => (await client.get('/watchlist')).body
+
+  it('reads each title of the list on TMDB once, for the draw', async () => {
+    get.mockImplementation(async (path: string) => ({
+      data: path.startsWith('/movie')
+        ? { runtime: 148, release_date: '2010-07-16', genres: [{ name: 'Action' }] }
+        : {
+            episode_run_time: [],
+            last_episode_to_air: { runtime: 48 },
+            first_air_date: '2999-01-01',
+          },
+    }))
+    await client.put('/watchlist/movie/27205').send({ title: 'Inception' })
+    vi.setSystemTime(NEXT_DAY)
+    await client.put('/watchlist/tv/1396').send({ title: 'Breaking Bad' })
+
+    await client.get('/watchlist/picks')
+    const res = await client.get('/watchlist/picks')
+
+    expect(get).toHaveBeenCalledTimes(2)
+    expect(res.body).toMatchObject([
+      { tmdbId: 1396, runtime: 48, genres: [], released: false },
+      { tmdbId: 27205, runtime: 148, genres: ['Action'], released: true },
+    ])
+  })
 
   it('requires a session', async () => {
     expect((await request(app).get('/watchlist')).status).toBe(401)

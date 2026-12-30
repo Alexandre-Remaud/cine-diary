@@ -6,8 +6,11 @@ import { db } from '@db/client'
 import { users } from '@db/schema'
 import errorHandler from '@middlewares/errorHandler'
 import { createClient } from '../test/session'
-import diary from './diary'
-import watchlist from './watchlist'
+
+// The watchlist routes also read TMDB, which needs a key
+vi.stubEnv('TMDB_API_KEY', 'test-key')
+const { default: diary } = await import('./diary')
+const { default: watchlist } = await import('./watchlist')
 
 const app = express()
   .use(express.json(), cookieParser())

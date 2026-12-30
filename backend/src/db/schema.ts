@@ -68,6 +68,11 @@ export const watchlistEntries = sqliteTable(
     title: text().notNull(),
     posterPath: text('poster_path'),
     addedAt: integer('added_at', { mode: 'timestamp_ms' }).notNull(),
+    // Copied from TMDB to draw a title without asking it for each one, and refreshed with time
+    runtime: integer(),
+    genres: text({ mode: 'json' }).$type<string[]>(),
+    releaseDate: text('release_date'),
+    detailsAt: integer('details_at', { mode: 'timestamp_ms' }),
   },
   (table) => [
     uniqueIndex('watchlist_entries_target_idx').on(table.userId, table.mediaType, table.tmdbId),

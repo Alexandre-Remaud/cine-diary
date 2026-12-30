@@ -30,6 +30,7 @@ export interface TmdbTvShow {
   popularity: number
   genre_ids: number[]
   episode_run_time?: number[]
+  last_episode_to_air?: { runtime?: number | null } | null
   number_of_seasons?: number
   number_of_episodes?: number
   seasons?: TmdbTvSeason[]
