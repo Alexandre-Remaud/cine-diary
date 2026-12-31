@@ -96,11 +96,9 @@ This opens on http://localhost:5001 with an empty database, erased when it stops
 
 The server that runs it, its backups and its updates are described in [server/README.md](server/README.md).
 
-## Checks
+## Browser tests
 
-Each pull request runs the linters, the unit tests of `backend/` and `frontend/`, then the browser tests. The version is published only if they all pass.
-
-The browser tests follow a user on the production image, behind Caddy as on the server, with an empty database and a fake TMDB. They need Docker:
+They follow a user on the production image, behind Caddy as on the server, with an empty database and a fake TMDB. They need Docker:
 
 ```sh
 docker build -t cinediary .
@@ -159,11 +157,11 @@ Logging in sets a cookie that scripts can't read. The database only keeps a hash
 | Reset a password | `pnpm reset-password <email>` | |
 | Restore a backup | `pnpm db:restore` | |
 | Unit tests | `pnpm test` | `pnpm test:unit` |
-| E2E tests | | `pnpm build && pnpm test:e2e` |
+| E2E tests | | `pnpm test:e2e`, see [Browser tests](#browser-tests) |
 
 ## CI and automatic merge
 
-Every pull request runs formatting, lint, tests and build on `backend/` and `frontend/`, plus the Cypress tests.
+Every pull request runs formatting, lint, tests and build on `backend/` and `frontend/`, then the browser tests on the production image. After a merge, by hand or not, `main` goes through the same checks before its image is published.
 
 A pull request to `main` is squash-merged on its own once these checks pass, unless it:
 
