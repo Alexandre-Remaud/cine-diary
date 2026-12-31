@@ -60,7 +60,27 @@ sudo site recover cinediary          # fetches the copies
 sudo site restore cinediary <copy>
 ```
 
-A `PING_URL=` line in `/etc/restic.env` calls that address after each successful backup, for a service that warns when the calls stop.
+## Alerts
+
+An email is sent when something breaks, and another once it works again. It goes through a free account on [Healthchecks.io](https://healthchecks.io): the server regularly tells it that all is well, and its silence raises the alert, even when the whole server is off.
+
+| Check | Alert |
+| --- | --- |
+| Site en ligne | a site has not answered on its public HTTPS address for 4 minutes, or the server has been silent for 8 |
+| Sauvegarde | nothing has reached the storage for 3 hours |
+| Mise à jour | a new version does not start, at once, or no version could be looked for in 24 hours |
+
+An update or a restart is shorter than that, and sends nothing. The alert of an update ends with the next version that works, or with `site rollback`.
+
+Create a read-write API key in the settings of the project, then:
+
+```sh
+sudo site alerts-setup
+```
+
+The key is only used to create the three checks, and can be deleted afterwards. `sudo site alerts-test` sends the three alerts again without breaking anything. They cover every site of the server, including those added later.
+
+The sites are checked from the server itself: a problem on the way from the visitors to it, while it can still reach the internet, is not seen.
 
 ## Another site
 
