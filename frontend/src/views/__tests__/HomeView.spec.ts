@@ -44,7 +44,7 @@ describe('HomeView', () => {
   beforeEach(() => {
     vi.restoreAllMocks()
     setActivePinia(createPinia())
-    useAuthStore().user = { id: 1, email: 'test@example.com', nickname: null }
+    useAuthStore().user = { id: 1, email: 'test@example.com', nickname: null, isAdmin: false }
   })
 
   it('welcomes guests without any request', async () => {

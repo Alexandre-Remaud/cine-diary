@@ -13,7 +13,7 @@ import {
   readSession,
 } from '@services/sessionService'
 import { resetPassword } from '@services/passwordResetService'
-import { isRegistrationOpen } from '@services/invitationService'
+import { createInvitation, isRegistrationOpen } from '@services/invitationService'
 import { AuthLocals } from '@shared-types/AuthLocals'
 import {
   ChangePasswordInput,
@@ -23,6 +23,7 @@ import {
   RegisterInput,
   ResetPasswordInput,
 } from '@shared-types/AuthSchemas'
+import AppError from '@utils/AppError'
 import { clearSessionCookie, getSessionToken, setSessionCookie } from '@utils/sessionCookie'
 
 export const register = async (
@@ -71,6 +72,11 @@ export const getMe = (req: Request, res: Response) => {
   const session = token ? readSession(token) : null
   if (token && session?.renewed) setSessionCookie(res, token)
   res.json({ user: session?.user ?? null, registrationOpen: isRegistrationOpen() })
+}
+
+export const invite = (req: Request, res: Response<unknown, AuthLocals>) => {
+  if (!res.locals.user.isAdmin) throw new AppError('Réservé à l’administrateur', 403)
+  res.status(201).json({ invitation: createInvitation() })
 }
 
 type LoggedInRequest<Body> = Request<Record<string, string>, unknown, Body>

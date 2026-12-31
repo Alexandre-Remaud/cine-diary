@@ -7,7 +7,7 @@ import { useUiStore } from '@/stores/uiStore'
 
 type Reply = { status: number; data: unknown }
 
-const user = { id: 1, email: 'test@example.com', nickname: null }
+const user = { id: 1, email: 'test@example.com', nickname: null, isAdmin: false }
 const calls: string[] = []
 
 function mockServer(reply: (path: string) => Reply) {

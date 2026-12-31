@@ -6,6 +6,8 @@ export const users = sqliteTable('users', {
   email: text().notNull().unique(),
   nickname: text(),
   passwordHash: text('password_hash').notNull(),
+  // The first account. Only this one can invite people from the app.
+  isAdmin: integer('is_admin', { mode: 'boolean' }).notNull().default(false),
   createdAt: integer('created_at', { mode: 'timestamp_ms' }).notNull(),
 })
 

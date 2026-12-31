@@ -4,6 +4,7 @@ import { storeToRefs } from 'pinia'
 import BaseButton from '@/components/BaseButton.vue'
 import DeleteAccountForm from '@/components/DeleteAccountForm.vue'
 import DiaryFigures from '@/components/DiaryFigures.vue'
+import InviteForm from '@/components/InviteForm.vue'
 import LoadState from '@/components/LoadState.vue'
 import NicknameForm from '@/components/NicknameForm.vue'
 import PasswordForm from '@/components/PasswordForm.vue'
@@ -62,6 +63,10 @@ onMounted(() => diaryStore.load())
       <section class="bg-surface rounded-xl p-5 md:p-7 lg:row-span-2">
         <h3 class="title mb-3 text-3xl">Mot de passe</h3>
         <PasswordForm />
+      </section>
+      <section v-if="authStore.user?.isAdmin" class="bg-surface rounded-xl p-5 md:p-7">
+        <h3 class="title mb-3 text-3xl">Inviter quelqu’un</h3>
+        <InviteForm />
       </section>
       <section class="bg-surface rounded-xl p-5 md:p-7">
         <h3 class="title mb-3 text-3xl">Supprimer le compte</h3>

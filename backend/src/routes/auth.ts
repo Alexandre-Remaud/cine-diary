@@ -15,6 +15,7 @@ import {
   updateMe,
   updatePassword,
   resetForgottenPassword,
+  invite,
   deleteMe,
 } from '@controllers/authController'
 import {
@@ -42,6 +43,8 @@ router.post(
 router.post('/logout', logout)
 
 router.post('/logout-all', authMiddleware, logoutAll)
+
+router.post('/invitations', authMiddleware, invite)
 
 router.get('/me', getMe)
 

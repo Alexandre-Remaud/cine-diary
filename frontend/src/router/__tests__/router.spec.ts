@@ -8,7 +8,7 @@ import RegisterForm from '@/components/RegisterForm.vue'
 import api from '@/plugins/axios'
 import { useAuthStore } from '@/stores/authStore'
 
-const user = { id: 1, email: 'test@example.com', nickname: null }
+const user = { id: 1, email: 'test@example.com', nickname: null, isAdmin: false }
 const currentPath = () => router.currentRoute.value.fullPath
 const loginPath = (redirect: string) =>
   router.resolve({ name: 'Login', query: { redirect } }).fullPath
