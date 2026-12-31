@@ -15,6 +15,8 @@ const currentPassword = z.string().min(1, 'Le mot de passe est requis')
 export const registerSchema = z.object({
   email,
   password: newPassword,
+  // Only needed when registration is closed
+  invitation: z.string().optional(),
 })
 
 export const loginSchema = z.object({

@@ -1,16 +1,21 @@
 import { describe, expect, it } from 'vitest'
 import { mount, RouterLinkStub } from '@vue/test-utils'
-import { createPinia } from 'pinia'
+import { createPinia, setActivePinia } from 'pinia'
+import { useAuthStore } from '@/stores/authStore'
 import RegisterForm from '../RegisterForm.vue'
 
-const mountForm = () =>
-  mount(RegisterForm, {
+const mountForm = () => {
+  const pinia = createPinia()
+  setActivePinia(pinia)
+  useAuthStore().registrationOpen = true
+  return mount(RegisterForm, {
     global: {
-      plugins: [createPinia()],
+      plugins: [pinia],
       mocks: { $router: {}, $route: { query: {} } },
       stubs: { RouterLink: RouterLinkStub },
     },
   })
+}
 
 describe('RegisterForm', () => {
   it('says which rules the password meets while it is typed', async () => {

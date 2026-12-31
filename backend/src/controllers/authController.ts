@@ -12,6 +12,7 @@ import {
   deleteUserSessions,
   readSession,
 } from '@services/sessionService'
+import { isRegistrationOpen } from '@services/invitationService'
 import { AuthLocals } from '@shared-types/AuthLocals'
 import {
   ChangePasswordInput,
@@ -26,7 +27,7 @@ export const register = async (
   req: Request<Record<string, string>, unknown, RegisterInput>,
   res: Response,
 ) => {
-  const user = await createUser(req.body.email, req.body.password)
+  const user = await createUser(req.body.email, req.body.password, req.body.invitation)
   setSessionCookie(res, createSession(user.id))
   res.json({ user })
 }
@@ -58,7 +59,7 @@ export const getMe = (req: Request, res: Response) => {
   const token = getSessionToken(req)
   const session = token ? readSession(token) : null
   if (token && session?.renewed) setSessionCookie(res, token)
-  res.json({ user: session?.user ?? null })
+  res.json({ user: session?.user ?? null, registrationOpen: isRegistrationOpen() })
 }
 
 type LoggedInRequest<Body> = Request<Record<string, string>, unknown, Body>

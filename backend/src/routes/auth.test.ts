@@ -6,6 +6,7 @@ import request from 'supertest'
 import { db } from '@db/client'
 import { diaryEntries, sessions, showProgress, users, watchlistEntries } from '@db/schema'
 import errorHandler from '@middlewares/errorHandler'
+import { createInvitation } from '@services/invitationService'
 import auth from './auth'
 
 // The limiters count the calls of the whole file, and have their own tests
@@ -33,6 +34,7 @@ describe('auth routes', () => {
 
   afterEach(() => {
     vi.useRealTimers()
+    vi.unstubAllEnvs()
   })
 
   it('opens a session on register, and only exposes the public fields of the user', async () => {
@@ -106,10 +108,10 @@ describe('auth routes', () => {
   it('sees a visitor or a made up session as a guest', async () => {
     const guest = await request(app).get('/auth/me')
     expect(guest.status).toBe(200)
-    expect(guest.body).toEqual({ user: null })
+    expect(guest.body).toMatchObject({ user: null })
 
     const forged = await request(app).get('/auth/me').set('Cookie', 'session=made-up')
-    expect(forged.body).toEqual({ user: null })
+    expect(forged.body).toMatchObject({ user: null })
   })
 
   it('closes the session on the server on logout, not only the cookie', async () => {
@@ -117,7 +119,7 @@ describe('auth routes', () => {
     expect((await client.post('/auth/logout')).status).toBe(204)
 
     const replayed = await request(app).get('/auth/me').set('Cookie', cookie)
-    expect(replayed.body).toEqual({ user: null })
+    expect(replayed.body).toMatchObject({ user: null })
     expect((await client.post('/auth/logout')).status).toBe(204)
   })
 
@@ -157,7 +159,7 @@ describe('auth routes', () => {
     expect(await getUser(client)).not.toBeNull()
     expect(await getUser(otherDevice)).toBeNull()
     const replayed = await request(app).get('/auth/me').set('Cookie', cookie)
-    expect(replayed.body).toEqual({ user: null })
+    expect(replayed.body).toMatchObject({ user: null })
     expect((await login(credentials.password)).status).toBe(401)
     expect((await login('another-password-2')).status).toBe(200)
   })
@@ -223,5 +225,48 @@ describe('auth routes', () => {
 
     vi.setSystemTime(Date.now() + 31 * DAY)
     expect((await getMe()).body.user).toBeNull()
+  })
+
+  describe('once deployed', () => {
+    const post = (body: object) => request(app).post('/auth/register').send(body)
+    const isOpen = async () => (await request(app).get('/auth/me')).body.registrationOpen
+
+    beforeEach(() => {
+      vi.stubEnv('NODE_ENV', 'production')
+    })
+
+    it('refuses to register without a valid invitation', async () => {
+      expect(await isOpen()).toBe(false)
+      expect((await post(credentials)).status).toBe(400)
+      expect((await post({ ...credentials, invitation: 'made-up' })).status).toBe(400)
+      expect(db.select().from(users).all()).toEqual([])
+    })
+
+    it('creates a single account by invitation', async () => {
+      const invitation = createInvitation()
+      expect((await post({ ...credentials, invitation })).status).toBe(200)
+      const again = await post({ ...credentials, email: 'other@example.com', invitation })
+      expect(again.status).toBe(400)
+    })
+
+    it('keeps the invitation when the email is already used', async () => {
+      await post({ ...credentials, invitation: createInvitation() })
+      const invitation = createInvitation()
+      expect((await post({ ...credentials, invitation })).status).toBe(409)
+      const other = await post({ ...credentials, email: 'other@example.com', invitation })
+      expect(other.status).toBe(200)
+    })
+
+    it('refuses an invitation after 7 days', async () => {
+      const invitation = createInvitation()
+      vi.useFakeTimers({ now: Date.now() + 7 * DAY + 1000, toFake: ['Date'] })
+      expect((await post({ ...credentials, invitation })).status).toBe(400)
+    })
+
+    it('can be opened to everyone', async () => {
+      vi.stubEnv('REGISTRATION', 'open')
+      expect(await isOpen()).toBe(true)
+      expect((await post(credentials)).status).toBe(200)
+    })
   })
 })

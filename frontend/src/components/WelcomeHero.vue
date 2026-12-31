@@ -1,5 +1,8 @@
 <script setup lang="ts">
 import BaseButton from '@/components/BaseButton.vue'
+import { useAuthStore } from '@/stores/authStore'
+
+const authStore = useAuthStore()
 </script>
 
 <template>
@@ -13,8 +16,16 @@ import BaseButton from '@/components/BaseButton.vue'
         et gardez une liste de ce qu’il vous reste à voir.
       </p>
       <div class="mt-8 flex flex-wrap gap-3">
-        <BaseButton to="/register" size="lg">Créer un compte</BaseButton>
-        <BaseButton to="/login" variant="ghost" size="lg">Se connecter</BaseButton>
+        <BaseButton v-if="authStore.registrationOpen" to="/register" size="lg">
+          Créer un compte
+        </BaseButton>
+        <BaseButton
+          to="/login"
+          :variant="authStore.registrationOpen ? 'ghost' : undefined"
+          size="lg"
+        >
+          Se connecter
+        </BaseButton>
       </div>
     </div>
     <img src="/favicon.svg?v=2" alt="" class="hidden w-96 shrink -rotate-12 lg:block" />

@@ -116,6 +116,10 @@ The replaced database is kept next to the restored one.
 
 Do not copy the database file by hand while the API is running, as the last changes may still be in the `-wal` file next to it.
 
+## Accounts by invitation
+
+Anyone can create an account in development. In production, registration is closed unless `REGISTRATION=open`: an account then takes the link of an invitation, valid once and for 7 days. `pnpm invite` in `backend/` prints one, for the address in `APP_URL`.
+
 ## Sessions
 
 Logging in sets a cookie that scripts can't read. The database only keeps a hash of it, so a leaked copy opens no session. A session ends on logout, or after 30 days without a visit. Changing the password also ends the ones of the other devices.
@@ -130,6 +134,7 @@ Logging in sets a cookie that scripts can't read. The database only keeps a hash
 | Lint | `pnpm lint` | `pnpm lint` (applies fixes) |
 | Format | `pnpm format` | `pnpm format` |
 | New migration | `pnpm db:generate` | |
+| Invite someone | `pnpm invite` | |
 | Restore a backup | `pnpm db:restore` | |
 | Unit tests | `pnpm test` | `pnpm test:unit` |
 | E2E tests | | `pnpm build && pnpm test:e2e` |

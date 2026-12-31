@@ -25,6 +25,13 @@ export const sessions = sqliteTable(
   (table) => [index('sessions_user_id_idx').on(table.userId)],
 )
 
+// Each one lets a single account be created while registration is closed
+export const invitations = sqliteTable('invitations', {
+  // The token itself is only in the link
+  tokenHash: text('token_hash').primaryKey(),
+  expiresAt: integer('expires_at', { mode: 'timestamp_ms' }).notNull(),
+})
+
 export const diaryEntries = sqliteTable(
   'diary_entries',
   {

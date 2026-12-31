@@ -50,10 +50,11 @@ describe('HomeView', () => {
   it('welcomes guests without any request', async () => {
     useAuthStore().user = null
     const wrapper = await mountHome([])
-    expect(wrapper.findAll('a').map((link) => link.attributes('href'))).toEqual([
-      '/register',
-      '/login',
-    ])
+    const links = () => wrapper.findAll('a').map((link) => link.attributes('href'))
+    expect(links()).toEqual(['/login'])
+    useAuthStore().registrationOpen = true
+    await wrapper.vm.$nextTick()
+    expect(links()).toEqual(['/register', '/login'])
     expect(api.get).not.toHaveBeenCalled()
   })
 

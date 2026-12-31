@@ -82,7 +82,7 @@ const handleForm = async (event: Event) => {
       Se connecter
     </BaseButton>
   </form>
-  <p class="text-muted mt-6">
+  <p v-if="authStore.registrationOpen" class="text-muted mt-6">
     Pas encore inscrit&nbsp;?
     <RouterLink
       :to="{ path: '/register', query: $route.query }"
