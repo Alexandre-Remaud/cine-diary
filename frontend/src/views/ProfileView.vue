@@ -11,7 +11,7 @@ import PasswordForm from '@/components/PasswordForm.vue'
 import { useLogout } from '@/composables/useLogout'
 import { useAuthStore } from '@/stores/authStore'
 import { useDiaryStore } from '@/stores/diaryStore'
-import { ChartColumn, LogOut } from '@lucide/vue'
+import { ChartColumn, LogOut, Users } from '@lucide/vue'
 
 const authStore = useAuthStore()
 const diaryStore = useDiaryStore()
@@ -54,7 +54,12 @@ onMounted(() => diaryStore.load())
       </LoadState>
     </section>
 
-    <h2 class="title mt-14 text-4xl">Mon compte</h2>
+    <div class="mt-14 flex flex-wrap items-center justify-between gap-3">
+      <h2 class="title text-4xl">Mon compte</h2>
+      <BaseButton v-if="authStore.user?.isAdmin" to="/comptes" variant="secondary" :icon="Users">
+        Tous les comptes
+      </BaseButton>
+    </div>
     <div class="mt-6 grid items-start gap-6 lg:grid-cols-2">
       <section class="bg-surface rounded-xl p-5 md:p-7">
         <h3 class="title mb-3 text-3xl">Pseudo</h3>

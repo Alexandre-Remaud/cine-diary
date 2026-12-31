@@ -6,9 +6,11 @@ export const users = sqliteTable('users', {
   email: text().notNull().unique(),
   nickname: text(),
   passwordHash: text('password_hash').notNull(),
-  // The first account. Only this one can invite people from the app.
+  // The first account. Only this one can invite people from the app and follow the accounts.
   isAdmin: integer('is_admin', { mode: 'boolean' }).notNull().default(false),
   createdAt: integer('created_at', { mode: 'timestamp_ms' }).notNull(),
+  // Written once a day at most: each change of the database makes a new backup
+  lastSeenAt: integer('last_seen_at', { mode: 'timestamp_ms' }),
 })
 
 const userId = () =>

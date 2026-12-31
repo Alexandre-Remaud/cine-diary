@@ -23,7 +23,6 @@ import {
   RegisterInput,
   ResetPasswordInput,
 } from '@shared-types/AuthSchemas'
-import AppError from '@utils/AppError'
 import { clearSessionCookie, getSessionToken, setSessionCookie } from '@utils/sessionCookie'
 
 export const register = async (
@@ -74,8 +73,8 @@ export const getMe = (req: Request, res: Response) => {
   res.json({ user: session?.user ?? null, registrationOpen: isRegistrationOpen() })
 }
 
-export const invite = (req: Request, res: Response<unknown, AuthLocals>) => {
-  if (!res.locals.user.isAdmin) throw new AppError('Réservé à l’administrateur', 403)
+// Behind adminMiddleware
+export const invite = (req: Request, res: Response) => {
   res.status(201).json({ invitation: createInvitation() })
 }
 

@@ -133,7 +133,7 @@ Do not copy the database file by hand while the API is running, as the last chan
 
 ## Accounts by invitation
 
-Anyone can create an account in development. In production, registration is closed unless `REGISTRATION=open`: an account then takes the link of an invitation, valid once and for 7 days. `pnpm invite` in `backend/` prints one, for the address in `APP_URL`. The first account created is the administrator, who can also make these links from the profile page.
+Anyone can create an account in development. In production, registration is closed unless `REGISTRATION=open`: an account then takes the link of an invitation, valid once and for 7 days. `pnpm invite` in `backend/` prints one, for the address in `APP_URL`. The first account created is the administrator, who can also make these links from the profile page, and see on `/comptes` how many accounts there are and how much each one is used: figures and dates only, never the titles nor the comments.
 
 ## Forgotten password
 

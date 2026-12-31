@@ -1,4 +1,5 @@
 import express from 'express'
+import adminMiddleware from '@middlewares/adminMiddleware'
 import authMiddleware from '@middlewares/authMiddleware'
 import { validate } from '@middlewares/validate'
 import {
@@ -44,7 +45,7 @@ router.post('/logout', logout)
 
 router.post('/logout-all', authMiddleware, logoutAll)
 
-router.post('/invitations', authMiddleware, invite)
+router.post('/invitations', authMiddleware, adminMiddleware, invite)
 
 router.get('/me', getMe)
 
