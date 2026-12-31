@@ -32,6 +32,18 @@ const routes = [
     meta: { title: 'Créer un compte', guest: true },
   },
   {
+    path: '/forgot-password',
+    name: 'ForgotPassword',
+    component: () => import('@/views/ForgotPasswordView.vue'),
+    meta: { title: 'Mot de passe oublié' },
+  },
+  {
+    path: '/donnees-personnelles',
+    name: 'Privacy',
+    component: () => import('@/views/PrivacyView.vue'),
+    meta: { title: 'Données personnelles' },
+  },
+  {
     // Not only for guests: this device may still be logged in
     path: '/reset-password',
     name: 'ResetPassword',

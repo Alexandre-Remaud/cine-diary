@@ -2,7 +2,7 @@ import bcrypt from 'bcryptjs'
 import { eq } from 'drizzle-orm'
 import { db } from '@db/client'
 import { users } from '@db/schema'
-import { isRegistrationOpen, useInvitation } from '@services/invitationService'
+import { useInvitation } from '@services/invitationService'
 import { PublicUser } from '@shared-types/AuthLocals'
 import AppError from '@utils/AppError'
 
@@ -25,7 +25,20 @@ export const checkCredentials = async (email: string, password: string): Promise
   return { id: user.id, email: user.email, nickname: user.nickname, isAdmin: user.isAdmin }
 }
 
-export const createUser = async (
+// To be called in a transaction with what allows this account
+export const insertUser = (email: string, passwordHash: string): PublicUser => {
+  const isAdmin = !db.select({ id: users.id }).from(users).get()
+  const user = db
+    .insert(users)
+    .values({ email, passwordHash, isAdmin, createdAt: new Date() })
+    .onConflictDoNothing()
+    .returning(publicUser)
+    .get()
+  if (!user) throw new AppError('Email déjà utilisé', 409)
+  return user
+}
+
+export const createInvitedUser = async (
   email: string,
   password: string,
   invitation?: string,
@@ -33,17 +46,9 @@ export const createUser = async (
   const passwordHash = await bcrypt.hash(password, BCRYPT_ROUNDS)
   // A refused email leaves the invitation unused
   return db.transaction(() => {
-    if (!isRegistrationOpen() && !(invitation && useInvitation(invitation)))
+    if (!invitation || !useInvitation(invitation))
       throw new AppError('Invitation invalide, expirée ou déjà utilisée', 400)
-    const isAdmin = !db.select({ id: users.id }).from(users).get()
-    const user = db
-      .insert(users)
-      .values({ email, passwordHash, isAdmin, createdAt: new Date() })
-      .onConflictDoNothing()
-      .returning(publicUser)
-      .get()
-    if (!user) throw new AppError('Email déjà utilisé', 409)
-    return user
+    return insertUser(email, passwordHash)
   })
 }
 

@@ -2,7 +2,7 @@
 import dotenv from 'dotenv'
 dotenv.config({ quiet: true })
 import { createInvitation } from '@services/invitationService'
+import { getAppUrl } from '@services/mailService'
 
-const url = new URL('/register', process.env.APP_URL || 'http://localhost:5173')
-url.searchParams.set('invitation', createInvitation())
+const url = getAppUrl('/register', { invitation: createInvitation() })
 console.log(`Valid once, for 7 days:\n${url}`)

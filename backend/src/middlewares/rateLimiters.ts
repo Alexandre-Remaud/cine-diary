@@ -26,6 +26,12 @@ export const registerRateLimiter = createRateLimiter(
   'Trop d’inscriptions, réessayez plus tard',
 )
 
+export const mailRateLimiter = createRateLimiter(
+  10,
+  60 * MINUTE_MS,
+  'Trop de demandes, réessayez dans une heure',
+)
+
 // Shared by the routes that ask a logged in user for their password again, and by its reset
 export const passwordRateLimiter = createRateLimiter(
   5,

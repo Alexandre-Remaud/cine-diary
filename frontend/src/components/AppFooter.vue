@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { RouterLink } from 'vue-router'
 import tmdbLogo from '@/assets/tmdb.svg'
 
 const year = new Date().getFullYear()
@@ -16,6 +17,11 @@ const year = new Date().getFullYear()
         approved by TMDB.
       </p>
     </div>
-    <p>© {{ year }} CineDiary — Tous droits réservés.</p>
+    <p>
+      © {{ year }} CineDiary — Tous droits réservés.
+      <RouterLink to="/donnees-personnelles" class="hover:text-ink underline underline-offset-4">
+        Données personnelles
+      </RouterLink>
+    </p>
   </footer>
 </template>

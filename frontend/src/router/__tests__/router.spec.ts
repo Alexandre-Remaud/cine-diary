@@ -42,6 +42,16 @@ describe('access to the pages', () => {
     expect(currentPath()).toBe('/comptes')
   })
 
+  const submitPassword = async () => {
+    vi.spyOn(api, 'post').mockResolvedValue({ data: { user } })
+    const wrapper = mount(RegisterForm, { global: { plugins: [router] } })
+    expect(wrapper.find('input[type="email"]').exists()).toBe(false)
+    for (const input of wrapper.findAll('input[type="password"]')) await input.setValue('abcdef1!')
+    await wrapper.get('form').trigger('submit')
+    await flushPromises()
+    await vi.waitFor(() => expect(router.currentRoute.value.name).toBe('Home'))
+  }
+
   const submit = async (form: typeof LoginForm | typeof RegisterForm) => {
     vi.spyOn(api, 'post').mockResolvedValue({ data: { user } })
     const wrapper = mount(form, { global: { plugins: [router] } })
@@ -67,7 +77,7 @@ describe('access to the pages', () => {
   )
 
   it('goes from the sign up to the page asked for', async () => {
-    await router.push('/register?redirect=/movies')
+    await router.push('/register?invitation=abc&redirect=/movies')
     await submit(RegisterForm)
     expect(currentPath()).toBe('/movies')
   })
@@ -83,6 +93,17 @@ describe('access to the pages', () => {
     expect(api.post).toHaveBeenCalledWith(
       '/auth/register',
       expect.objectContaining({ email: user.email, invitation: 'abc' }),
+      expect.anything(),
+    )
+    expect(currentPath()).toBe('/')
+  })
+
+  it('only asks for a password with the link received by email', async () => {
+    await router.push('/register?token=abc')
+    await submitPassword()
+    expect(api.post).toHaveBeenCalledWith(
+      '/auth/signup/confirm',
+      { token: 'abc', password: 'abcdef1!' },
       expect.anything(),
     )
     expect(currentPath()).toBe('/')

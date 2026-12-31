@@ -1,25 +1,24 @@
 import { describe, expect, it } from 'vitest'
-import { mount, RouterLinkStub } from '@vue/test-utils'
+import { mount } from '@vue/test-utils'
+import { createMemoryHistory, createRouter } from 'vue-router'
 import { createPinia, setActivePinia } from 'pinia'
-import { useAuthStore } from '@/stores/authStore'
 import RegisterForm from '../RegisterForm.vue'
 
-const mountForm = () => {
-  const pinia = createPinia()
-  setActivePinia(pinia)
-  useAuthStore().registrationOpen = true
+const mountForm = async () => {
+  setActivePinia(createPinia())
+  const router = createRouter({
+    history: createMemoryHistory(),
+    routes: [{ path: '/:path(.*)*', component: { template: '<p />' } }],
+  })
+  await router.push('/register?invitation=abc')
   return mount(RegisterForm, {
-    global: {
-      plugins: [pinia],
-      mocks: { $router: {}, $route: { query: {} } },
-      stubs: { RouterLink: RouterLinkStub },
-    },
+    global: { plugins: [router] },
   })
 }
 
 describe('RegisterForm', () => {
   it('says which rules the password meets while it is typed', async () => {
-    const wrapper = mountForm()
+    const wrapper = await mountForm()
     const input = wrapper.findAll('input[type="password"]')[0]!
     const met = () =>
       wrapper
@@ -40,7 +39,7 @@ describe('RegisterForm', () => {
   })
 
   it('marks an incomplete password as refused, until the rules are met', async () => {
-    const wrapper = mountForm()
+    const wrapper = await mountForm()
     const input = wrapper.findAll('input[type="password"]')[0]!
 
     await input.setValue('abc')

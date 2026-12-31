@@ -1,9 +1,11 @@
 import { defineStore } from 'pinia'
 import type { AxiosError } from 'axios'
 import api from '@/plugins/axios'
+import { solveChallenge } from '@/utils/challenge'
+import type { Challenge } from '@shared/types/challenge.d.ts'
 
 type User = { id: number; email: string; nickname: string | null; isAdmin: boolean }
-type Session = { user: User | null; registrationOpen: boolean }
+type Session = { user: User | null; registrationOpen: boolean; mailAvailable: boolean }
 
 const inForm = { errorInForm: true }
 
@@ -28,6 +30,8 @@ export const useAuthStore = defineStore('auth', {
     user: null as User | null,
     // Else an account can only be created with an invitation
     registrationOpen: false,
+    // Else a forgotten password takes a link made by the administrator
+    mailAvailable: false,
     pendingInit: null as Promise<void> | null,
   }),
   getters: {
@@ -39,9 +43,10 @@ export const useAuthStore = defineStore('auth', {
     // Called before every navigation, but only asks once.
     initAuth() {
       this.pendingInit ??= fetchSession()
-        .then(({ user, registrationOpen }) => {
+        .then(({ user, registrationOpen, mailAvailable }) => {
           this.user = user
           this.registrationOpen = registrationOpen
+          this.mailAvailable = mailAvailable
         })
         .catch(() => this.clearSession())
       return this.pendingInit
@@ -57,6 +62,21 @@ export const useAuthStore = defineStore('auth', {
     async register(email: string, password: string, invitation?: string) {
       const body = { email, password, invitation }
       const res = await api.post<{ user: User }>('/auth/register', body, inForm)
+      this.user = res.data.user
+    },
+
+    // The answer is the same whether the email has an account or not
+    async requestLink(path: 'signup' | 'forgot-password', email: string) {
+      const { data } = await api.get<Challenge>('/auth/challenge', inForm)
+      await api.post(`/auth/${path}`, { email, proof: await solveChallenge(data) }, inForm)
+    },
+
+    async confirmSignup(token: string, password: string) {
+      const res = await api.post<{ user: User }>(
+        '/auth/signup/confirm',
+        { token, password },
+        inForm,
+      )
       this.user = res.data.user
     },
 

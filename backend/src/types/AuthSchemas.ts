@@ -15,9 +15,16 @@ const currentPassword = z.string().min(1, 'Le mot de passe est requis')
 export const registerSchema = z.object({
   email,
   password: newPassword,
-  // Only needed when registration is closed
   invitation: z.string().optional(),
 })
+
+// A request that sends an email, with the answer to a challenge, see challengeService
+export const emailRequestSchema = z.object({
+  email,
+  proof: z.object({ salt: z.string(), signature: z.string(), number: z.number().int() }),
+})
+
+export const confirmSignupSchema = z.object({ token: z.string().min(1), password: newPassword })
 
 export const loginSchema = z.object({
   email,
@@ -40,6 +47,8 @@ export const resetPasswordSchema = z.object({ token: z.string().min(1), password
 export const deleteAccountSchema = z.object({ password: currentPassword })
 
 export type RegisterInput = z.infer<typeof registerSchema>
+export type EmailRequestInput = z.infer<typeof emailRequestSchema>
+export type ConfirmSignupInput = z.infer<typeof confirmSignupSchema>
 export type LoginInput = z.infer<typeof loginSchema>
 export type ProfileInput = z.infer<typeof profileSchema>
 export type ChangePasswordInput = z.infer<typeof changePasswordSchema>
