@@ -14,7 +14,7 @@ describe('App', () => {
     const wrapper = mount(App, { global: { plugins: [createPinia(), router] } })
     await flushPromises()
 
-    expect(wrapper.text()).toContain('CineDiary')
+    expect(wrapper.text()).toContain('Déjà vu')
     expect(wrapper.text()).toContain('Page courante')
   })
 })

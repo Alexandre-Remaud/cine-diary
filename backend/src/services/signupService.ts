@@ -28,10 +28,10 @@ export const requestSignup = async (email: string): Promise<void> => {
   if (db.select({ id: users.id }).from(users).where(eq(users.email, email)).get()) {
     return sendMail({
       to: email,
-      subject: 'Votre compte CineDiary',
+      subject: 'Votre compte sur Déjà vu',
       text: [
         'Bonjour,',
-        'Quelqu’un, sans doute vous, a demandé un compte CineDiary avec cette adresse. Elle en a déjà un :',
+        'Quelqu’un, sans doute vous, a demandé un compte sur Déjà vu avec cette adresse. Elle en a déjà un :',
         getAppUrl('/login'),
         'Mot de passe oublié ? Choisissez-en un nouveau :',
         getAppUrl('/forgot-password'),
@@ -48,7 +48,7 @@ export const requestSignup = async (email: string): Promise<void> => {
     .run()
   await sendMail({
     to: email,
-    subject: 'Créez votre compte CineDiary',
+    subject: 'Créez votre compte sur Déjà vu',
     text: [
       'Bonjour,',
       'Pour confirmer votre adresse et créer votre compte, ouvrez ce lien dans les 24 heures :',

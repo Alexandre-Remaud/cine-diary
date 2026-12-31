@@ -13,7 +13,7 @@ let app: ReturnType<typeof createApp>
 beforeAll(() => {
   dir = mkdtempSync(path.join(tmpdir(), 'cinediary-front-'))
   mkdirSync(path.join(dir, 'assets'))
-  writeFileSync(path.join(dir, 'index.html'), '<title>CineDiary</title>')
+  writeFileSync(path.join(dir, 'index.html'), '<title>Déjà vu</title>')
   writeFileSync(path.join(dir, 'assets/main-abc.js'), 'let a')
   app = createApp(dir)
 })
@@ -26,7 +26,7 @@ describe('front-end', () => {
     async (url) => {
       const res = await request(app).get(url)
       expect(res.status).toBe(200)
-      expect(res.text).toContain('CineDiary')
+      expect(res.text).toContain('Déjà vu')
       expect(res.headers['cache-control']).toBe('no-cache')
     },
   )

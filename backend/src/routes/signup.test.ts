@@ -75,7 +75,7 @@ describe('signing up by email', () => {
     expect((await ask('signup', ' New@Example.com ')).status).toBe(202)
     expect(lastMail()).toMatchObject({
       to: 'new@example.com',
-      from: { name: 'CineDiary', address: 'contact@example.com' },
+      from: { name: 'Déjà vu', address: 'contact@example.com' },
     })
     expect(lastMail().text).toContain('https://cine.example.com/register?token=')
     expect(db.select().from(users).all()).toEqual([])

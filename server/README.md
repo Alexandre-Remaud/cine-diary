@@ -19,7 +19,7 @@ sudo site run cinediary invite
 
 - `setup.sh` can be run again at any time. It only lets SSH keys in, never `root`, opens the ports of SSH and of the web, installs the security updates every night, with a restart at 4:30 when one needs it, and starts Caddy. It refuses to run without an SSH key, which would lock everyone out.
 - `site add` asks for the secrets of the site, and keeps them in a file that only `root` can read. Run it again after a change in the folder of the site.
-- The secrets of CineDiary are the TMDB key, then the mailbox that sends its emails (address and password) and the name shown as responsible for the site on the page about personal data, with the address of the mailbox. The SMTP server is in `cinediary/compose.yaml`.
+- The secrets of the app are the TMDB key, then the mailbox that sends its emails (address and password) and the name shown as responsible for the site on the page about personal data, with the address of the mailbox. The SMTP server is in `cinediary/compose.yaml`.
 - `site run cinediary invite` prints the link that creates an account, for the owner as for a guest.
 - `site run cinediary reset-password <email>` prints the link that lets someone choose a new password.
 
@@ -81,6 +81,10 @@ sudo site alerts-setup
 The key is only used to create the three checks, and can be deleted afterwards. `sudo site alerts-test` sends the three alerts again without breaking anything. They cover every site of the server, including those added later.
 
 The sites are checked from the server itself: a problem on the way from the visitors to it, while it can still reach the internet, is not seen.
+
+## Another address
+
+Create the DNS record of the new address, wait until it answers, then add the site again with it: `sudo site add cinediary new.example.com server/cinediary`. The former address stops at once, with the links already sent, and everyone has to log in again.
 
 ## Another site
 
