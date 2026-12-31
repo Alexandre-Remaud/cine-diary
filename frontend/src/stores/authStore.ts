@@ -3,6 +3,7 @@ import type { AxiosError } from 'axios'
 import api from '@/plugins/axios'
 
 type User = { id: number; email: string; nickname: string | null }
+type Session = { user: User | null; registrationOpen: boolean }
 
 const inForm = { errorInForm: true }
 
@@ -10,10 +11,10 @@ const SESSION_RETRY_MS = 1000
 
 // An API that is restarting must not send a logged in user to the login page. Only the last
 // failure is worth a toast.
-async function fetchSession(retries = 3): Promise<User | null> {
+async function fetchSession(retries = 3): Promise<Session> {
   try {
-    const { data } = await api.get<{ user: User | null }>('/auth/me', { errorInForm: retries > 0 })
-    return data.user
+    const { data } = await api.get<Session>('/auth/me', { errorInForm: retries > 0 })
+    return data
   } catch (err) {
     const status = (err as AxiosError).response?.status ?? 500
     if (!retries || status < 500) throw err
@@ -25,6 +26,8 @@ async function fetchSession(retries = 3): Promise<User | null> {
 export const useAuthStore = defineStore('auth', {
   state: () => ({
     user: null as User | null,
+    // Else an account can only be created with an invitation
+    registrationOpen: false,
     pendingInit: null as Promise<void> | null,
   }),
   getters: {
@@ -36,8 +39,9 @@ export const useAuthStore = defineStore('auth', {
     // Called before every navigation, but only asks once.
     initAuth() {
       this.pendingInit ??= fetchSession()
-        .then((user) => {
+        .then(({ user, registrationOpen }) => {
           this.user = user
+          this.registrationOpen = registrationOpen
         })
         .catch(() => this.clearSession())
       return this.pendingInit
@@ -50,8 +54,8 @@ export const useAuthStore = defineStore('auth', {
       this.user = res.data.user
     },
 
-    async register(email: string, password: string) {
-      const body = { email, password }
+    async register(email: string, password: string, invitation?: string) {
+      const body = { email, password, invitation }
       const res = await api.post<{ user: User }>('/auth/register', body, inForm)
       this.user = res.data.user
     },

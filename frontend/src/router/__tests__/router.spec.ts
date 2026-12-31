@@ -17,7 +17,7 @@ describe('access to the pages', () => {
   beforeEach(async () => {
     vi.restoreAllMocks()
     setActivePinia(createPinia())
-    vi.spyOn(api, 'get').mockResolvedValue({ data: { user: null } })
+    vi.spyOn(api, 'get').mockResolvedValue({ data: { user: null, registrationOpen: true } })
     await router.push('/')
   })
 
@@ -61,6 +61,22 @@ describe('access to the pages', () => {
     await router.push('/register?redirect=/movies')
     await submit(RegisterForm)
     expect(currentPath()).toBe('/movies')
+  })
+
+  it('needs the link of an invitation to sign up once registration is closed', async () => {
+    useAuthStore().registrationOpen = false
+    await router.push('/register')
+    const wrapper = mount(RegisterForm, { global: { plugins: [router] } })
+    expect(wrapper.find('form').exists()).toBe(false)
+
+    await router.push('/register?invitation=abc')
+    await submit(RegisterForm)
+    expect(api.post).toHaveBeenCalledWith(
+      '/auth/register',
+      expect.objectContaining({ email: user.email, invitation: 'abc' }),
+      expect.anything(),
+    )
+    expect(currentPath()).toBe('/')
   })
 
   it('asks to log in again when the session ends on a page', async () => {

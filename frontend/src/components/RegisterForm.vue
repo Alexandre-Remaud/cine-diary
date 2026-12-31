@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, watch } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { storeToRefs } from 'pinia'
 import { useAuthStore } from '@/stores/authStore'
 import { useUiStore } from '@/stores/uiStore'
@@ -23,6 +23,7 @@ const uiStore = useUiStore()
 const route = useRoute()
 const router = useRouter()
 const { isLoading } = storeToRefs(uiStore)
+const invitation = computed(() => route.query.invitation?.toString())
 const email = ref('')
 const password = ref('')
 const confirmPassword = ref('')
@@ -52,7 +53,7 @@ const handleRegister = async (event: Event) => {
 
   uiStore.startLoading()
   try {
-    await authStore.register(email.value, password.value)
+    await authStore.register(email.value, password.value, invitation.value)
     uiStore.addToast('success', 'Inscription réussie 🎉')
     router.push(getRedirect(route.query) ?? '/')
   } catch (e) {
@@ -64,7 +65,10 @@ const handleRegister = async (event: Event) => {
 </script>
 
 <template>
-  <form class="flex flex-col gap-5" @submit.prevent="handleRegister" novalidate>
+  <p v-if="!authStore.registrationOpen && !invitation" class="text-lg">
+    Les inscriptions se font sur invitation&nbsp;: il faut ouvrir le lien reçu.
+  </p>
+  <form v-else class="flex flex-col gap-5" @submit.prevent="handleRegister" novalidate>
     <BaseInput
       label="Email"
       type="email"
