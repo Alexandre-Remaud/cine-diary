@@ -20,6 +20,7 @@ sudo site run cinediary invite
 - `setup.sh` can be run again at any time. It only lets SSH keys in, never `root`, opens the ports of SSH and of the web, installs the security updates every night, with a restart at 4:30 when one needs it, and starts Caddy. It refuses to run without an SSH key, which would lock everyone out.
 - `site add` asks for the secrets of the site, and keeps them in a file that only `root` can read. Run it again after a change in the folder of the site.
 - `site run cinediary invite` prints the link that creates an account, for the owner as for a guest.
+- `site run cinediary reset-password <email>` prints the link that lets someone choose a new password.
 
 `sudo site` lists every command, and `sudo site status` sums up what runs.
 

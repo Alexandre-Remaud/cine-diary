@@ -26,6 +26,11 @@ services:
     profiles: [tools]
     network_mode: none
     command: [node, dist/invite.js]
+  reset-password:
+    <<: *app
+    profiles: [tools]
+    network_mode: none
+    entrypoint: [node, dist/resetPassword.js]
   restore:
     <<: *app
     profiles: [tools]

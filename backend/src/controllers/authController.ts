@@ -12,6 +12,7 @@ import {
   deleteUserSessions,
   readSession,
 } from '@services/sessionService'
+import { resetPassword } from '@services/passwordResetService'
 import { isRegistrationOpen } from '@services/invitationService'
 import { AuthLocals } from '@shared-types/AuthLocals'
 import {
@@ -20,6 +21,7 @@ import {
   LoginInput,
   ProfileInput,
   RegisterInput,
+  ResetPasswordInput,
 } from '@shared-types/AuthSchemas'
 import { clearSessionCookie, getSessionToken, setSessionCookie } from '@utils/sessionCookie'
 
@@ -37,6 +39,15 @@ export const login = async (
   res: Response,
 ) => {
   const user = await checkCredentials(req.body.email, req.body.password)
+  setSessionCookie(res, createSession(user.id))
+  res.json({ user })
+}
+
+export const resetForgottenPassword = async (
+  req: Request<Record<string, string>, unknown, ResetPasswordInput>,
+  res: Response,
+) => {
+  const user = await resetPassword(req.body.token, req.body.password)
   setSessionCookie(res, createSession(user.id))
   res.json({ user })
 }

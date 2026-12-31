@@ -82,6 +82,9 @@ const handleForm = async (event: Event) => {
       Se connecter
     </BaseButton>
   </form>
+  <p class="text-muted mt-6">
+    Mot de passe oublié&nbsp;? Demandez un lien à la personne qui vous a invité.
+  </p>
   <p v-if="authStore.registrationOpen" class="text-muted mt-6">
     Pas encore inscrit&nbsp;?
     <RouterLink

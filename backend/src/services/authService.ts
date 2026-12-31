@@ -9,7 +9,7 @@ import AppError from '@utils/AppError'
 // The only columns that may leave the API
 export const publicUser = { id: users.id, email: users.email, nickname: users.nickname }
 
-const BCRYPT_ROUNDS = 10
+export const BCRYPT_ROUNDS = 10
 // Compared when the email is unknown, so that the answer takes as long as for a wrong password
 const UNKNOWN_USER_HASH = bcrypt.hashSync('unknown user', BCRYPT_ROUNDS)
 
