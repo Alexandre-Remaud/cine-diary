@@ -16,7 +16,7 @@ const linkClasses =
   <nav class="gutter bg-ground/85 sticky top-0 z-40 backdrop-blur-md" aria-label="Principale">
     <div class="flex h-14 items-center gap-4 md:h-16 lg:gap-8">
       <RouterLink to="/" class="title flex shrink-0 items-center gap-2 text-3xl">
-        <img src="/favicon.svg?v=2" alt="" class="size-7" />CineDiary
+        <img src="/favicon.svg?v=2" alt="" class="size-7" />Déjà vu
       </RouterLink>
 
       <div class="hidden shrink-0 grow items-center gap-4 font-medium md:flex lg:gap-6">

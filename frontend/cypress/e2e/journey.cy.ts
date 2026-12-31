@@ -46,7 +46,7 @@ it('follows a user from the invitation to the diary', () => {
   cy.contains('button', 'Saison 1').click()
   cy.get('button[aria-label="Épisode 1 vu"]').click()
   cy.get('button[aria-label="Épisode 1 vu"]').should('have.attr', 'aria-pressed', 'true')
-  cy.contains('nav a', 'CineDiary').click()
+  cy.contains('nav a', 'Déjà vu').click()
   cy.contains('Saison 1, épisode 2')
   cy.contains('button', 'Épisode vu').click()
   cy.contains('Saison 1, épisode 3')

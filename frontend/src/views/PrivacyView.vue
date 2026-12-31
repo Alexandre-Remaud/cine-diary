@@ -18,8 +18,8 @@ onMounted(async () => {
   <div class="gutter flex flex-1 flex-col pt-10 pb-8 md:pt-14">
     <h1 class="title text-6xl md:text-8xl">Données personnelles</h1>
     <p class="mt-6 max-w-prose text-lg">
-      Ni publicité, ni mesure d’audience, ni revente. CineDiary ne garde que ce qu’il faut pour
-      tenir votre journal.
+      Ni publicité, ni mesure d’audience, ni revente. Déjà vu ne garde que ce qu’il faut pour tenir
+      votre journal.
     </p>
 
     <div class="mt-10 grid items-start gap-6 lg:grid-cols-2">

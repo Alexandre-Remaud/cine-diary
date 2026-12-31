@@ -18,7 +18,7 @@ const year = new Date().getFullYear()
       </p>
     </div>
     <p>
-      © {{ year }} CineDiary — Tous droits réservés.
+      © {{ year }} Déjà vu — Tous droits réservés.
       <RouterLink to="/donnees-personnelles" class="hover:text-ink underline underline-offset-4">
         Données personnelles
       </RouterLink>

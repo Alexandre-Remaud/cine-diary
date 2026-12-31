@@ -35,7 +35,7 @@ const copy = async () => {
 }
 
 // Rejects when the user closes the menu
-const share = () => navigator.share({ title: 'CineDiary', url: link.value! }).catch(() => {})
+const share = () => navigator.share({ title: 'Déjà vu', url: link.value! }).catch(() => {})
 </script>
 
 <template>

@@ -37,7 +37,7 @@ export const requestPasswordReset = (email: string): void => {
   if (!token) return
   sendMail({
     to: email,
-    subject: 'Nouveau mot de passe CineDiary',
+    subject: 'Nouveau mot de passe pour Déjà vu',
     text: [
       'Bonjour,',
       'Pour choisir un nouveau mot de passe, ouvrez ce lien dans les 24 heures :',

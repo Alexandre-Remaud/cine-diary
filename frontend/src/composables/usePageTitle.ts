@@ -1,7 +1,7 @@
 import { watchEffect } from 'vue'
 
 export const setPageTitle = (title?: string | null) => {
-  document.title = title ? `${title} · CineDiary` : 'CineDiary'
+  document.title = title ? `${title} · Déjà vu` : 'Déjà vu'
 }
 
 // For a page named after what it loads, the others have theirs in the router

@@ -54,7 +54,7 @@ export const sendMail = async ({ to, subject, text }: Mail): Promise<void> => {
       connectionTimeout: 10_000,
       greetingTimeout: 10_000,
       socketTimeout: 20_000,
-    }).sendMail({ from: { name: 'CineDiary', address: MAIL_ADDRESS! }, to, subject, text })
+    }).sendMail({ from: { name: 'Déjà vu', address: MAIL_ADDRESS! }, to, subject, text })
   } catch (error) {
     console.error('Email not sent:', error instanceof Error ? error.message : error)
     throw new AppError('L’e-mail n’a pas pu être envoyé, réessayez plus tard', 503)
