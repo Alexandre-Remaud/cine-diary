@@ -8,6 +8,8 @@ declare module 'vue-router' {
   interface RouteMeta {
     // Left out when the page sets it itself, or for the home page
     title?: string
+    // The API refuses the others too
+    requiresAdmin?: boolean
   }
 }
 
@@ -41,6 +43,12 @@ const routes = [
     name: 'Profile',
     component: () => import('@/views/ProfileView.vue'),
     meta: { title: 'Profil', requiresAuth: true },
+  },
+  {
+    path: '/comptes',
+    name: 'Accounts',
+    component: () => import('@/views/AccountsView.vue'),
+    meta: { title: 'Comptes', requiresAuth: true, requiresAdmin: true },
   },
   {
     path: '/journal',
@@ -121,6 +129,7 @@ router.beforeEach(async (to, from, next) => {
   const isAuthenticated = authStore.isAuthenticated
   if (to.meta.guest && isAuthenticated) return next({ name: 'Home' })
   if (to.meta.requiresAuth && !isAuthenticated) return next(getLoginRoute(to.fullPath))
+  if (to.meta.requiresAdmin && !authStore.user?.isAdmin) return next({ name: 'Forbidden' })
   return next()
 })
 

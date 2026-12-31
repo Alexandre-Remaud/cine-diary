@@ -5,6 +5,7 @@ import express, { Express, Request, Response } from 'express'
 import { db } from '@db/client'
 import errorHandler from '@middlewares/errorHandler'
 import { securityHeaders } from '@middlewares/securityHeaders'
+import admin from '@routes/admin'
 import auth from '@routes/auth'
 import diary from '@routes/diary'
 import progress from '@routes/progress'
@@ -37,6 +38,7 @@ export const createApp = (frontendDir?: string): Express => {
   app.use(express.json())
   app.use(cookieParser())
   app.use('/api/auth', auth)
+  app.use('/api/admin', admin)
   app.use('/api/tmdb', tmdb)
   app.use('/api/diary', diary)
   app.use('/api/watchlist', watchlist)

@@ -27,13 +27,18 @@ export const createSession = (userId: number): string => {
 export const readSession = (token: string): { user: PublicUser; renewed: boolean } | null => {
   const tokenHash = hash(token)
   const session = db
-    .select({ user: publicUser, expiresAt: sessions.expiresAt })
+    .select({ user: publicUser, lastSeenAt: users.lastSeenAt, expiresAt: sessions.expiresAt })
     .from(sessions)
     .innerJoin(users, eq(users.id, sessions.userId))
     .where(eq(sessions.tokenHash, tokenHash))
     .get()
   const timeLeft = session ? session.expiresAt.getTime() - Date.now() : 0
   if (!session || timeLeft <= 0) return null
+
+  const now = new Date()
+  if (session.lastSeenAt?.toDateString() !== now.toDateString()) {
+    db.update(users).set({ lastSeenAt: now }).where(eq(users.id, session.user.id)).run()
+  }
 
   const renewed = timeLeft < SESSION_TTL - DAY
   if (renewed) {

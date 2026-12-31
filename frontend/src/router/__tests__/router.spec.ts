@@ -33,6 +33,15 @@ describe('access to the pages', () => {
     },
   )
 
+  it('keeps the accounts for the administrator', async () => {
+    useAuthStore().user = user
+    await router.push('/comptes')
+    expect(currentPath()).toBe('/403')
+    useAuthStore().user = { ...user, isAdmin: true }
+    await router.push('/comptes')
+    expect(currentPath()).toBe('/comptes')
+  })
+
   const submit = async (form: typeof LoginForm | typeof RegisterForm) => {
     vi.spyOn(api, 'post').mockResolvedValue({ data: { user } })
     const wrapper = mount(form, { global: { plugins: [router] } })

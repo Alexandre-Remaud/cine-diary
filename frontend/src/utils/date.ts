@@ -7,6 +7,15 @@ export function formatAirDate(date: string): string {
   return formatDate(`${date}T00:00`)
 }
 
+// The day of a recent visit reads « aujourd’hui », « hier » or « il y a 5 jours »
+export function formatDaysAgo(isoDate: string): string {
+  const midnight = (date: Date) => new Date(date).setHours(0, 0, 0, 0)
+  // Rounded, as a day may last 23 or 25 hours
+  const days = Math.round((midnight(new Date()) - midnight(new Date(isoDate))) / 86_400_000)
+  if (days > 30) return `le ${formatDate(isoDate)}`
+  return new Intl.RelativeTimeFormat('fr', { numeric: 'auto' }).format(-days, 'day')
+}
+
 export function formatMonth(isoDate: string): string {
   return new Date(isoDate).toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' })
 }
