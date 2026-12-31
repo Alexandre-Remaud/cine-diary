@@ -21,10 +21,7 @@ const emit = defineEmits<{
 
 <template>
   <p v-if="loading" class="text-muted m-auto animate-pulse py-32">Chargement...</p>
-  <article
-    v-else-if="media"
-    class="gutter relative isolate -mt-14 pt-28 pb-12 md:-mt-16 md:pt-31"
-  >
+  <article v-else-if="media" class="gutter relative isolate -mt-14 pt-28 pb-12 md:-mt-16 md:pt-31">
     <div class="absolute inset-x-0 top-0 -z-10 h-[42svh] md:h-[64svh]">
       <MediaBackdrop :media="media" />
     </div>
