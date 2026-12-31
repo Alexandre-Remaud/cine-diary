@@ -7,65 +7,53 @@ const props = defineProps<{
   providers: TmdbWatchProviders | null
 }>()
 
-// The places to rent or buy are often a dozen: the others are one click away
-const MAX_PAID = 5
+// A popular title is often on a dozen platforms: the others are one click away
+const MAX_SHOWN = 4
 
-const groups = computed(() => {
+// Those with a subscription or for free first. Some also rent or sell: they are named once.
+const platforms = computed(() => {
   const { stream = [], paid = [] } = props.providers ?? {}
-  // A single one left out would take as much room as its count
-  const shown = paid.length > MAX_PAID + 1 ? paid.slice(0, MAX_PAID) : paid
+  const streamIds = new Set(stream.map(({ id }) => id))
   return [
-    { label: 'Streaming', title: 'Abonnement ou gratuit', providers: stream, others: [] },
-    { label: 'Location, achat', providers: shown, others: paid.slice(shown.length) },
-  ].filter(({ providers }) => providers.length)
+    ...stream.map((provider) => ({ ...provider, offer: 'abonnement ou gratuit' })),
+    ...paid
+      .filter(({ id }) => !streamIds.has(id))
+      .map((provider) => ({ ...provider, offer: 'location ou achat' })),
+  ].map(({ name, offer, ...provider }) => ({ ...provider, label: `${name} (${offer})` }))
 })
+// A single one left out would take as much room as its count
+const shown = computed(() =>
+  platforms.value.length > MAX_SHOWN + 1 ? platforms.value.slice(0, MAX_SHOWN) : platforms.value,
+)
+const others = computed(() => platforms.value.slice(shown.value.length))
 </script>
 
 <template>
-  <section
-    class="bg-surface/85 flex min-h-11 max-w-full flex-wrap items-center gap-x-5 gap-y-2 rounded-xl px-4 py-1.5 backdrop-blur-sm"
-    aria-labelledby="watch-providers"
-  >
-    <div class="flex flex-wrap items-baseline gap-x-2 text-[0.9375rem]">
-      <h2 id="watch-providers" class="font-semibold">Où regarder</h2>
-      <!-- TMDB requires JustWatch to be named with these data -->
-      <a
-        v-if="providers"
-        :href="providers.link"
-        target="_blank"
-        rel="noopener noreferrer"
-        class="text-muted hover:text-ink text-sm transition-colors hover:underline"
-        title="Voir les offres"
-      >
-        via JustWatch<span class="sr-only">, voir les offres</span>
-      </a>
-      <p v-else class="text-muted">Aucune plateforme connue en France.</p>
-    </div>
-    <div v-for="group in groups" :key="group.label" class="flex items-center gap-2">
-      <h3 class="text-muted text-sm" :title="group.title">{{ group.label }}</h3>
-      <ul class="flex flex-wrap items-center gap-1">
-        <li v-for="provider in group.providers" :key="provider.id">
+  <section class="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm" aria-label="Où regarder">
+    <p v-if="!providers" class="text-muted">Aucune plateforme connue en France</p>
+    <template v-else>
+      <ul class="flex items-center gap-1.5">
+        <li v-for="platform in shown" :key="platform.id">
           <img
-            :src="imageUrl(provider.logoPath, 'w92')"
-            :alt="provider.name"
-            :title="provider.name"
+            :src="imageUrl(platform.logoPath, 'w92')"
+            :alt="platform.label"
+            :title="platform.label"
             class="bg-raised size-7 rounded-md"
             loading="lazy"
           />
         </li>
-        <li v-if="group.others.length">
-          <a
-            :href="providers?.link"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="bg-raised hover:bg-line flex h-7 items-center rounded-md px-1.5 text-sm font-semibold transition-colors"
-            :title="group.others.map(({ name }) => name).join(', ')"
-            :aria-label="`${group.others.length} autres plateformes`"
-          >
-            +{{ group.others.length }}
-          </a>
-        </li>
       </ul>
-    </div>
+      <!-- TMDB requires JustWatch to be named with these data -->
+      <a
+        :href="providers.link"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="text-ink/85 hover:text-ink relative transition-colors after:absolute after:-inset-2.5 hover:underline"
+        :title="others.map(({ label }) => label).join('\n') || 'Voir les offres'"
+      >
+        <span v-if="others.length" class="text-ink mr-1.5 font-semibold">+{{ others.length }}</span
+        >via JustWatch<span class="sr-only">, voir les offres</span>
+      </a>
+    </template>
   </section>
 </template>
