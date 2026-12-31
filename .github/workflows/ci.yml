@@ -61,3 +61,18 @@ jobs:
       - run: pnpm test:unit --run
       - run: pnpm build
       - run: pnpm test:e2e
+
+  # Not required by the ruleset, but auto-merge.yml waits for the whole workflow.
+  image:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      IMAGE: cinediary:${{ github.sha }}
+    steps:
+      - uses: actions/checkout@v7
+      - run: docker build -t "$IMAGE" .
+      - name: Start it as on the server
+        run: |
+          docker run -d --name app -p 5001:5001 -e TMDB_API_KEY=unused "$IMAGE"
+          timeout 60 sh -c 'until [ "$(docker inspect -f "{{.State.Health.Status}}" app)" = healthy ]; do sleep 1; done' || { docker logs app; exit 1; }
+          curl -fsS http://localhost:5001/journal | grep CineDiary

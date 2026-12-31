@@ -20,6 +20,16 @@ const errorHandler = (err: unknown, req: Request, res: Response, _next: NextFunc
     })
   }
 
+  // From Express: a body that is not JSON or is too large, a file that does not exist
+  const status = (err as { status?: number } | null)?.status
+  if (status && status >= 400 && status < 500) {
+    return res.status(status).json({
+      success: false,
+      statusCode: status,
+      message: status === 404 ? 'Ressource introuvable' : 'Requête invalide',
+    })
+  }
+
   console.error('Unexpected error:', err)
   return res.status(500).json({
     success: false,

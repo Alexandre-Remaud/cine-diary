@@ -81,7 +81,17 @@ pnpm install
 pnpm dev
 ```
 
-The app runs on http://localhost:5173 and the API on http://localhost:5001. The browser only talks to the first one: Vite forwards `/api` to the API, at the address in `API_URL` if it is not the default one. `VUE_DEVTOOLS=1 pnpm dev` adds the Vue DevTools to the page. In development, an open page reloads by itself when a `.ts` file changes, because the stores it already created would keep their old code. Once deployed, the app and the API must also share the same origin.
+The app runs on http://localhost:5173 and the API on http://localhost:5001. The browser only talks to the first one: Vite forwards `/api` to the API, at the address in `API_URL` if it is not the default one. `VUE_DEVTOOLS=1 pnpm dev` adds the Vue DevTools to the page. In development, an open page reloads by itself when a `.ts` file changes, because the stores it already created would keep their old code. 
+## Production image
+
+The `Dockerfile` builds a single image, in which the API also serves the app, so that both share the same origin. `NODE_ENV=production` turns this on, and makes the cookies and the browsers insist on HTTPS: put it behind a reverse proxy that provides it and adds the address of the visitor to `X-Forwarded-For`. The database is in the `/data` volume and its copies in `/backups`. Docker follows `/api/health` to know whether the app works.
+
+```sh
+docker build -t cinediary .
+docker run --rm -p 5001:5001 --env-file backend/.env -e DATABASE_FILE=/data/cinediary.db -e PORT=5001 cinediary
+```
+
+This opens on http://localhost:5001 with an empty database, erased when it stops.
 
 ## Database
 
