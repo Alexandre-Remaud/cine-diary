@@ -4,6 +4,8 @@ const CONTENT_SECURITY_POLICY = [
   "default-src 'self'",
   // The posters and the logos of the platforms
   "img-src 'self' data: https://image.tmdb.org",
+  // Vite writes the smallest font files into the stylesheet
+  "font-src 'self' data:",
   "object-src 'none'",
   "base-uri 'none'",
   "form-action 'self'",
