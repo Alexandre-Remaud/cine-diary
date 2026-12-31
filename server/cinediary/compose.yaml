@@ -5,6 +5,8 @@ x-app: &app
   env_file: .env
   environment:
     SMTP_HOST: smtp.mail.ovh.net
+    # Anyone can create an account. Without this line, it takes an invitation.
+    REGISTRATION: open
   volumes:
     - ./data:/data
     - ./backups:/backups
