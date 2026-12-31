@@ -7,7 +7,6 @@ import { useDiaryStore } from '@/stores/diaryStore'
 import { useProgressStore } from '@/stores/progressStore'
 import { useTmdbStore } from '@/stores/tmdbStore'
 import CastRail from '@/components/CastRail.vue'
-import BaseButton from '@/components/BaseButton.vue'
 import DiaryPanel from '@/components/DiaryPanel.vue'
 import MediaDetail from '@/components/MediaDetail.vue'
 import SeasonList from '@/components/SeasonList.vue'
@@ -17,7 +16,6 @@ import WatchProviders from '@/components/WatchProviders.vue'
 import WatchlistButton from '@/components/WatchlistButton.vue'
 import { usePageTitle } from '@/composables/usePageTitle'
 import { getTitle, isMovie } from '@/utils/media'
-import { Play } from '@lucide/vue'
 
 const props = defineProps<{
   id: number
@@ -59,17 +57,7 @@ onMounted(() => {
     @retry="tmdbStore.loadMediaDetail(id, type)"
   >
     <template v-if="tmdbStore.currentMedia" #watch>
-      <div class="mt-6 flex flex-wrap items-center gap-x-4 gap-y-3">
-        <BaseButton
-          v-if="tmdbStore.currentMedia.trailerUrl"
-          :href="tmdbStore.currentMedia.trailerUrl"
-          variant="secondary"
-          :icon="Play"
-        >
-          Bande-annonce
-        </BaseButton>
-        <WatchProviders :providers="tmdbStore.currentMedia.watchProviders" />
-      </div>
+      <WatchProviders :providers="tmdbStore.currentMedia.watchProviders" class="mt-5 w-fit" />
     </template>
     <div v-if="tmdbStore.currentMedia" class="flex flex-wrap items-end gap-3">
       <DiaryPanel :media="tmdbStore.currentMedia" />

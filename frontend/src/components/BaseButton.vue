@@ -12,7 +12,7 @@ const props = defineProps<{
   disabled?: boolean
   loading?: boolean
   variant?: 'primary' | 'secondary' | 'danger' | 'text' | 'ghost'
-  size?: 'sm' | 'md' | 'lg'
+  size?: 'xs' | 'sm' | 'md' | 'lg'
   icon?: Component
 }>()
 
@@ -32,6 +32,8 @@ const variantClasses: Record<string, string> = {
 }
 
 const sizeClasses: Record<string, string> = {
+  // Its surface to touch goes beyond what is drawn
+  xs: 'relative min-h-8 px-3.5 text-[0.9375rem] after:absolute after:-inset-1.5',
   sm: 'min-h-10 px-4 text-base',
   md: 'min-h-11 px-6 text-base',
   lg: 'min-h-13 px-8 text-lg',
