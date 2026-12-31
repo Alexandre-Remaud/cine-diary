@@ -12,7 +12,6 @@ import MediaDetail from '@/components/MediaDetail.vue'
 import SeasonList from '@/components/SeasonList.vue'
 import Rail from '@/components/TmdbRail.vue'
 import ShowFollowing from '@/components/ShowFollowing.vue'
-import WatchProviders from '@/components/WatchProviders.vue'
 import WatchlistButton from '@/components/WatchlistButton.vue'
 import { usePageTitle } from '@/composables/usePageTitle'
 import { getTitle, isMovie } from '@/utils/media'
@@ -56,9 +55,6 @@ onMounted(() => {
     :error="error"
     @retry="tmdbStore.loadMediaDetail(id, type)"
   >
-    <template v-if="tmdbStore.currentMedia" #watch>
-      <WatchProviders :providers="tmdbStore.currentMedia.watchProviders" class="mt-5 w-fit" />
-    </template>
     <div v-if="tmdbStore.currentMedia" class="flex flex-wrap items-end gap-3">
       <DiaryPanel :media="tmdbStore.currentMedia" />
       <WatchlistButton :media="tmdbStore.currentMedia" />

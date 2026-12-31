@@ -89,6 +89,21 @@
   }
 }
 
+/* A thin line before an item of a row. Once the item is on the next line, the line would stand at
+   the edge: the row cuts it there. The padding keeps the outline of the focus from being cut. */
+@utility separated-row {
+  @apply -ml-1 flex flex-wrap items-center gap-x-5 overflow-x-clip pl-1;
+}
+
+@utility separated {
+  @apply relative;
+
+  &::before {
+    @apply bg-muted/50 absolute top-1/2 -left-2.5 h-5 w-px -translate-y-1/2;
+    content: '';
+  }
+}
+
 /* A page of posters */
 @utility poster-grid {
   @apply grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 lg:gap-x-5 xl:grid-cols-6;
