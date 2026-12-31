@@ -1,11 +1,15 @@
 import { CookieOptions, Request, Response } from 'express'
 import { SESSION_TTL } from '@services/sessionService'
 
-const NAME = 'session'
+const isProduction = process.env.NODE_ENV === 'production'
+
+// The prefix has the browser refuse this cookie from another site of the same domain, such as a
+// neighbouring subdomain. It requires HTTPS.
+const NAME = isProduction ? '__Host-session' : 'session'
 
 const getOptions = (): CookieOptions => ({
   httpOnly: true,
-  secure: process.env.NODE_ENV === 'production',
+  secure: isProduction,
   sameSite: 'strict',
 })
 
