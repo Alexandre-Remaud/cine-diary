@@ -70,9 +70,35 @@ jobs:
       IMAGE: cinediary:${{ github.sha }}
     steps:
       - uses: actions/checkout@v7
+      - run: shellcheck server/setup.sh server/site
       - run: docker build -t "$IMAGE" .
       - name: Start it as on the server
         run: |
           docker run -d --name app -p 5001:5001 -e TMDB_API_KEY=unused "$IMAGE"
           timeout 60 sh -c 'until [ "$(docker inspect -f "{{.State.Health.Status}}" app)" = healthy ]; do sleep 1; done' || { docker logs app; exit 1; }
           curl -fsS http://localhost:5001/journal | grep CineDiary
+
+  # The server installs the `main` image by itself, see server/README.md. Off until the variable
+  # PUBLISH_IMAGE of the repository is `true`.
+  publish:
+    if: github.event_name == 'push' && vars.PUBLISH_IMAGE == 'true'
+    needs: [backend, frontend, image]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      packages: write
+    env:
+      IMAGE: ghcr.io/alexandre-remaud/cine-diary
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - run: docker build -t "$IMAGE:main" -t "$IMAGE:$GITHUB_SHA" --label "org.opencontainers.image.source=$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" .
+      - name: Push
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          echo "$TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          docker push "$IMAGE:$GITHUB_SHA"
+          docker push "$IMAGE:main"

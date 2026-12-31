@@ -1,0 +1,4 @@
+HOST {
+	encode
+	reverse_proxy cinediary:5001
+}

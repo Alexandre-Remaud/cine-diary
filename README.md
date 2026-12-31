@@ -61,6 +61,7 @@ The API is the only one to call TMDB, so that the key never reaches the browser.
 - `frontend/`: Vue 3 + Pinia + Tailwind 4 app, built with Vite
   - the colours, fonts and layout utilities of the design are in `src/assets/styles/tailwind.css`
 - `shared/types/`: types used by both
+- `server/`: installation of the server that hosts the app
 
 Each of `backend/` and `frontend/` is its own pnpm project, there is no root workspace.
 
@@ -92,6 +93,8 @@ docker run --rm -p 5001:5001 --env-file backend/.env -e DATABASE_FILE=/data/cine
 ```
 
 This opens on http://localhost:5001 with an empty database, erased when it stops.
+
+The server that runs it, its backups and its updates are described in [server/README.md](server/README.md).
 
 ## Database
 
