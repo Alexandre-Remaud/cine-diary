@@ -192,6 +192,8 @@ backup_setup() {
 backup() {
   local dir name sent=
   restic_env
+  # Only the locks of commands that were cut short, which would stop the cleaning of old copies
+  restic unlock --quiet
   for dir in "$SITES"/*/backups; do
     name=$(basename "$(dirname "$dir")")
     # Nothing yet: on a new server, this must not hide the copies of the lost one
@@ -300,7 +302,7 @@ status() {
   echo '== Copies out of the server'
   if [ -f "$RESTIC_ENV" ]; then
     restic_env
-    restic snapshots --latest 1 --group-by tags --compact
+    restic snapshots --no-lock --latest 1 --group-by tags --compact
   else
     echo 'none: run site backup-setup'
   fi
