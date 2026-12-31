@@ -19,7 +19,8 @@ import {
 } from '@shared-types/TmdbSchemas'
 import AppError from '@utils/AppError'
 
-const TMDB_BASE = 'https://api.themoviedb.org/3'
+// Replaced by a fake one in the browser tests
+const TMDB_BASE = process.env.TMDB_API_URL || 'https://api.themoviedb.org/3'
 const API_KEY = process.env.TMDB_API_KEY
 const CACHE_TTL_MS = 60 * 60 * 1000
 const CACHE_MAX_ENTRIES = 500

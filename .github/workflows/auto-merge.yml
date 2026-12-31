@@ -9,6 +9,7 @@ on:
     types: [completed]
 
 permissions:
+  actions: write
   contents: write
   pull-requests: write
 
@@ -39,3 +40,7 @@ jobs:
         env:
           PR: ${{ steps.review.outputs.pr }}
         run: gh pr merge "$PR" --squash --match-head-commit "$HEAD_SHA"
+      # A merge made by a workflow does not start the CI, which publishes the new version
+      - name: Publish
+        if: steps.review.outputs.safe == 'true'
+        run: gh workflow run ci.yml --ref "$BASE_BRANCH"
