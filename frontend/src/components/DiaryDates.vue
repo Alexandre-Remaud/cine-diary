@@ -9,6 +9,8 @@ const props = defineProps<{
   dates: DiaryDates
   seen: 'vu' | 'vue'
   saving: boolean
+  // Only tells the dates
+  readonly?: boolean
   // Resolves to false when the dates could not be saved
   save: (dates: DiaryDates) => Promise<boolean>
 }>()
@@ -21,7 +23,7 @@ const heading = computed(() => {
   return `${wasRewatched.value ? `Re${props.seen}` : seen} le ${formatDate(lastWatchedAt)}`
 })
 
-const editing = ref(false)
+const editing = defineModel<boolean>('editing', { default: false })
 const lastDay = ref('')
 const firstDay = ref('')
 // About the only viewing, or about the first one once rewatched
@@ -84,28 +86,39 @@ const inputClasses =
 
 <template>
   <div>
-    <p class="title flex items-center gap-2.5 text-3xl">
-      <Eye class="text-accent size-6 shrink-0" />{{ heading }}
-    </p>
-    <p v-if="wasRewatched" class="text-muted mt-2">
+    <div class="flex flex-wrap items-center gap-x-4 gap-y-1">
+      <p class="title flex items-center gap-2.5 text-2xl sm:text-3xl">
+        <Eye class="text-accent size-6 shrink-0" />{{ heading }}
+      </p>
+      <button
+        v-if="!readonly && !editing"
+        type="button"
+        class="text-muted hover:text-ink inline-flex min-h-11 items-center gap-1.5 text-[0.9375rem] font-semibold transition-colors disabled:opacity-50"
+        :disabled="saving"
+        @click="edit"
+      >
+        <CalendarDays class="size-4" />
+        <!-- Shortened on phones, to stay beside the date -->
+        <span
+          >Changer<span class="max-sm:sr-only">{{
+            wasRewatched ? ' les dates' : ' la date'
+          }}</span></span
+        >
+      </button>
+    </div>
+    <p v-if="wasRewatched" class="text-muted text-[0.9375rem]">
       {{
         dates.firstWatchedAt
           ? `Premier visionnage le ${formatDate(dates.firstWatchedAt)}`
           : 'Date du premier visionnage inconnue'
       }}
     </p>
-    <BaseButton
-      v-if="!editing"
-      variant="secondary"
-      size="sm"
-      class="mt-3"
-      :icon="CalendarDays"
-      :disabled="saving"
-      @click="edit"
+    <form
+      v-if="editing && !readonly"
+      class="mt-4 flex flex-col gap-4"
+      novalidate
+      @submit.prevent="submit"
     >
-      {{ wasRewatched ? 'Changer les dates' : 'Changer la date' }}
-    </BaseButton>
-    <form v-else class="mt-4 flex flex-col gap-4" novalidate @submit.prevent="submit">
       <div class="flex flex-wrap gap-4">
         <label class="flex flex-col gap-2 font-semibold">
           {{ wasRewatched ? 'Dernier visionnage' : 'Date du visionnage' }}

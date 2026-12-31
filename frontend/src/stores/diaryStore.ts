@@ -31,11 +31,15 @@ export const useDiaryStore = defineStore('diary', {
     loaded: false,
     userId: null as number | null,
     error: null as string | null,
+    // Just added, and to be rated next: its form opens by itself
+    toRate: null as DiaryTarget | null,
   }),
 
   getters: {
     findEntry: (state) => (target: DiaryTarget) =>
       state.entries.find((entry) => isSameTarget(entry, target)),
+    isToRate: (state) => (target: DiaryTarget) =>
+      !!state.toRate && isSameTarget(state.toRate, target),
   },
 
   actions: {
