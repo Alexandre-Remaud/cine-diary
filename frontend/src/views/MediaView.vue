@@ -58,24 +58,24 @@ onMounted(() => {
     :error="error"
     @retry="tmdbStore.loadMediaDetail(id, type)"
   >
+    <template v-if="tmdbStore.currentMedia" #watch>
+      <div class="mt-6 flex flex-wrap items-center gap-x-4 gap-y-3">
+        <BaseButton
+          v-if="tmdbStore.currentMedia.trailerUrl"
+          :href="tmdbStore.currentMedia.trailerUrl"
+          variant="secondary"
+          :icon="Play"
+        >
+          Bande-annonce
+        </BaseButton>
+        <WatchProviders :providers="tmdbStore.currentMedia.watchProviders" />
+      </div>
+    </template>
     <div v-if="tmdbStore.currentMedia" class="flex flex-wrap items-end gap-3">
       <DiaryPanel :media="tmdbStore.currentMedia" />
       <WatchlistButton :media="tmdbStore.currentMedia" />
       <ShowFollowing v-if="type === 'tv'" :tmdb-id="id" />
-      <BaseButton
-        v-if="tmdbStore.currentMedia.trailerUrl"
-        :href="tmdbStore.currentMedia.trailerUrl"
-        variant="ghost"
-        size="lg"
-        :icon="Play"
-      >
-        Bande-annonce
-      </BaseButton>
     </div>
-    <WatchProviders
-      v-if="tmdbStore.currentMedia"
-      :providers="tmdbStore.currentMedia.watchProviders"
-    />
   </MediaDetail>
   <SeasonList
     v-if="show?.seasons?.length"

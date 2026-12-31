@@ -61,8 +61,15 @@ const emit = defineEmits<{
             </RouterLink>
           </li>
         </ul>
-        <p v-if="media.tagline" class="mt-8 text-xl font-semibold">{{ media.tagline }}</p>
-        <p v-if="media.overview" class="mt-4 max-w-[65ch] text-lg">{{ media.overview }}</p>
+        <slot name="watch" />
+        <p v-if="media.tagline" class="mt-6 text-xl font-semibold">{{ media.tagline }}</p>
+        <p
+          v-if="media.overview"
+          class="max-w-[65ch] text-lg"
+          :class="media.tagline ? 'mt-4' : 'mt-6'"
+        >
+          {{ media.overview }}
+        </p>
         <p v-else class="text-muted mt-4 text-lg">Pas de résumé en français.</p>
         <slot />
       </div>

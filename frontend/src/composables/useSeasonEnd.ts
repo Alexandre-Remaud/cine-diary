@@ -54,6 +54,7 @@ export function useSeasonEnd() {
         await progressStore.save({ tmdbId, title, posterPath, seasonNumber, episodeNumber })
     }, 'Ajouté au journal')
     if (!saved) return true
+    diaryStore.toRate = target
     const route = router.resolve(getEntryRoute(target, season))
     if (route.path !== router.currentRoute.value.path) await router.push(route)
     // Already in the page, at the end of a long list of episodes
