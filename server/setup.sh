@@ -18,7 +18,7 @@ fi
 
 export DEBIAN_FRONTEND=noninteractive
 apt-get update -q
-apt-get install -yq docker.io docker-compose-v2 ufw unattended-upgrades restic curl
+apt-get install -yq docker.io docker-compose-v2 ufw unattended-upgrades restic curl jq
 
 echo '== SSH: keys only, never as root'
 # The first value read wins: this file must come before the one of the hosting provider
@@ -73,8 +73,10 @@ timer() { # name, command, schedule
 }
 timer site-update update '*:0/2'
 timer site-backup backup '*:15'
+timer site-watch watch '*:*'
 timer site-upkeep upkeep '05:00'
 systemctl daemon-reload
-systemctl enable --now site-update.timer site-backup.timer site-upkeep.timer
+systemctl enable --now site-update.timer site-backup.timer site-watch.timer \
+  site-upkeep.timer
 
 echo 'Ready. Keep this session open, and check that a new one still opens with your key.'

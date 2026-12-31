@@ -5,6 +5,8 @@ set -euo pipefail
 SITES=/srv/sites
 CADDY=/srv/caddy
 RESTIC_ENV=/etc/restic.env
+ALERTS=/etc/alerts
+HEALTHCHECKS=https://healthchecks.io/api/v3
 
 usage() {
   cat <<'TEXT'
@@ -18,6 +20,8 @@ site restore <name> [copy]        list the copies of the database, or put one ba
 site backup                       send the copies out of the server (every hour on its own)
 site backup-setup                 choose where they go
 site recover <name>               fetch the copies of a lost server
+site alerts-setup                 choose who is told when something breaks
+site alerts-test                  send every alert for real, then the end of each
 TEXT
 }
 
@@ -41,6 +45,15 @@ pull() { # image:tag
 
 start() { compose "$1" up -d --wait --wait-timeout 90 app; }
 
+# Tells the service that sends the emails that all is well, or not. Its silence is an alert too.
+signal() { # check, message when something is wrong
+  local url
+  [ -f "$ALERTS" ] || return 0
+  url=$(sed -n "s/^$1=//p" "$ALERTS")
+  curl -fsS -m 10 --retry 3 -o /dev/null --data-raw "${2:-}" "$url${2:+/fail}" ||
+    echo "Could not send the signal: $1" >&2
+}
+
 # Goes back by itself when the new version does not work
 switch_to() { # name, version
   local name=$1 dir=$SITES/$1 before=
@@ -62,11 +75,32 @@ switch_to() { # name, version
 update() { # name
   local dir=$SITES/$1 latest
   latest=$(pull "$(cat "$dir/image")") || fail "$1: cannot read the latest version"
-  [ "$latest" = "$(cat "$dir/current" 2>/dev/null)" ] && return
+  if [ "$latest" = "$(cat "$dir/current" 2>/dev/null)" ]; then
+    rm -f "$dir/failed"
+    return
+  fi
   # A version that failed, or that was rolled back
   [ "$latest" = "$(cat "$dir/skip" 2>/dev/null)" ] && return
+  # Stays until a version works: the next updates skip this one, and have nothing to say
+  echo "$latest" > "$dir/failed"
   switch_to "$1" "$latest"
-  rm -f "$dir/skip"
+  rm -f "$dir/skip" "$dir/failed"
+}
+
+update_all() {
+  local dir failed=0 broken=
+  for dir in "$SITES"/*/; do
+    [ -f "$dir/image" ] || continue
+    # In its own process, so that a failure does not stop the others
+    (update "$(basename "$dir")") || failed=1
+    [ ! -f "$dir/failed" ] || broken+=" $(basename "$dir")"
+  done
+  if [ -n "$broken" ]; then
+    signal update "La nouvelle version ne démarre pas :$broken. Le serveur a tenté de remettre la précédente."
+  elif [ "$failed" = 0 ]; then
+    signal update
+  fi
+  return "$failed"
 }
 
 rollback() { # name, commit
@@ -81,6 +115,7 @@ rollback() { # name, commit
   latest=$(pull "$image") || latest=$(cat "$dir/current")
   echo "$latest" > "$dir/skip"
   switch_to "$1" "$target"
+  rm -f "$dir/failed"
 }
 
 reload_caddy() {
@@ -155,18 +190,84 @@ backup_setup() {
 
 # The app makes the copies itself, as its database cannot be copied while it is used
 backup() {
-  local dir name
+  local dir name sent=
   restic_env
   for dir in "$SITES"/*/backups; do
     name=$(basename "$(dirname "$dir")")
     # Nothing yet: on a new server, this must not hide the copies of the lost one
     [ -n "$(ls "$dir" 2>/dev/null)" ] || continue
     restic backup --quiet --tag "$name" --exclude '*.tmp' "$dir"
+    sent=1
   done
   restic forget --quiet --prune --group-by tags \
     --keep-hourly 24 --keep-daily 30 --keep-monthly 12
-  # Optional: a service that warns when these calls stop
-  if [ -n "${PING_URL:-}" ]; then curl -fsS -m 10 -o /dev/null "$PING_URL"; fi
+  if [ -n "$sent" ]; then signal backup; fi
+}
+
+# Through the public addresses, so with the DNS, the certificate and Caddy
+unreachable() {
+  local file dir url error
+  for file in "$CADDY"/etc/sites/*.caddy; do
+    dir=$SITES/$(basename "$file" .caddy)
+    [ -f "$dir/current" ] || continue
+    url=$(sed -n 's/^APP_URL=//p' "$dir/.env")
+    error=$(curl -fsS -m 10 -o /dev/null "$url" 2>&1) || echo "$url ($error)"
+  done
+}
+
+# Waits longer than an update that fails and goes back
+watch() {
+  local down end=$((SECONDS + 240))
+  [ -f "$ALERTS" ] || return 0
+  while down=$(unreachable) && [ -n "$down" ]; do
+    if [ "$SECONDS" -ge "$end" ]; then
+      echo "$down" >&2
+      signal online "Ne répond plus : $down"
+      return
+    fi
+    sleep 15
+  done
+  signal online
+}
+
+# Creates the check, or updates it, and prints the address to call
+check() { # API key, slug, name, period and grace in seconds, description
+  jq -n --arg slug "$2" --arg name "$3" --argjson timeout "$4" --argjson grace "$5" \
+    --arg desc "$6" '$ARGS.named + {channels: "*", unique: ["slug"]}' |
+    curl -fsS -m 20 -H @<(printf 'X-Api-Key: %s' "$1") --json @- "$HEALTHCHECKS/checks/" |
+    jq -er 'select(.channels != "").ping_url'
+}
+
+alerts_setup() {
+  local key online backup update
+  read -rsp 'Healthchecks.io API key, not the read-only one (hidden): ' key
+  echo
+  if ! {
+    online=$(check "$key" online 'Site en ligne' 120 360 \
+      'Le serveur vérifie chaque minute que ses sites répondent. Sans nouvelles, il est éteint ou injoignable.') &&
+      backup=$(check "$key" backup 'Sauvegarde' 3600 7200 \
+        'Les copies des bases partent hors du serveur toutes les heures.') &&
+      update=$(check "$key" update 'Mise à jour' 3600 82800 \
+        'Le serveur installe les nouvelles versions des sites.')
+  }; then
+    fail 'Refused: check the key, and that the project has an email integration'
+  fi
+  # The key is not kept: these addresses can only send signals
+  (
+    umask 077
+    printf '%s\n' "online=$online" "backup=$backup" "update=$update" > "$ALERTS"
+  )
+  alerts_test
+}
+
+alerts_test() {
+  local name
+  [ -f "$ALERTS" ] || fail 'No alerts yet: run site alerts-setup'
+  for name in online backup update; do
+    signal "$name" 'Ceci est un test, tout va bien.'
+  done
+  echo 'Three alerts sent. The real state follows, which ends them.'
+  systemctl start site-watch site-backup site-update
 }
 
 recover() { # name
@@ -220,15 +321,7 @@ esac
 case $command in
   add) add "$@" ;;
   status) status ;;
-  update)
-    failed=0
-    for dir in "$SITES"/*/; do
-      [ -f "$dir/image" ] || continue
-      # In its own process, so that a failure does not stop the others
-      (update "$(basename "$dir")") || failed=1
-    done
-    exit "$failed"
-    ;;
+  update) update_all ;;
   rollback | restore | recover)
     [ "$command" = recover ] || check_site "${1:-}"
     [ -n "${1:-}" ] || fail "Which site?"
@@ -244,6 +337,9 @@ case $command in
     ;;
   backup) backup ;;
   backup-setup) backup_setup ;;
+  watch) watch ;;
+  alerts-setup) alerts_setup ;;
+  alerts-test) alerts_test ;;
   upkeep)
     docker compose --project-directory "$CADDY" pull -q
     docker compose --project-directory "$CADDY" up -d
