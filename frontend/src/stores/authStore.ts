@@ -2,7 +2,7 @@ import { defineStore } from 'pinia'
 import type { AxiosError } from 'axios'
 import api from '@/plugins/axios'
 
-type User = { id: number; email: string; nickname: string | null }
+type User = { id: number; email: string; nickname: string | null; isAdmin: boolean }
 type Session = { user: User | null; registrationOpen: boolean }
 
 const inForm = { errorInForm: true }
@@ -81,6 +81,12 @@ export const useAuthStore = defineStore('auth', {
 
     async changePassword(currentPassword: string, newPassword: string) {
       await api.put('/auth/password', { currentPassword, newPassword }, inForm)
+    },
+
+    // Refused by the API to anyone but the administrator
+    async createInvitation() {
+      const res = await api.post<{ invitation: string }>('/auth/invitations', null, inForm)
+      return res.data.invitation
     },
 
     async deleteAccount(password: string) {

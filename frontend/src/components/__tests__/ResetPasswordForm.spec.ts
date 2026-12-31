@@ -6,7 +6,7 @@ import router from '@/router'
 import { useAuthStore } from '@/stores/authStore'
 import ResetPasswordForm from '../ResetPasswordForm.vue'
 
-const user = { id: 1, email: 'test@example.com', nickname: null }
+const user = { id: 1, email: 'test@example.com', nickname: null, isAdmin: false }
 
 beforeEach(() => {
   vi.restoreAllMocks()

@@ -42,7 +42,7 @@ describe('auth routes', () => {
     const { client, res, cookie } = await register()
 
     expect(res.body).toEqual({
-      user: { id: expect.any(Number), email: credentials.email, nickname: null },
+      user: { id: expect.any(Number), email: credentials.email, nickname: null, isAdmin: true },
     })
     expect(cookie).toMatch(/HttpOnly/)
     expect(cookie).toMatch(/SameSite=Strict/)
@@ -293,6 +293,21 @@ describe('auth routes', () => {
       expect((await post({ ...credentials, invitation })).status).toBe(200)
       const again = await post({ ...credentials, email: 'other@example.com', invitation })
       expect(again.status).toBe(400)
+    })
+
+    it('only lets the first account invite people', async () => {
+      const owner = request.agent(app)
+      await owner.post('/auth/register').send({ ...credentials, invitation: createInvitation() })
+      const invited = await owner.post('/auth/invitations')
+      expect(invited.status).toBe(201)
+
+      const guest = request.agent(app)
+      const { body } = await guest
+        .post('/auth/register')
+        .send({ ...credentials, email: 'other@example.com', ...invited.body })
+      expect(body.user).toMatchObject({ isAdmin: false })
+      expect((await guest.post('/auth/invitations')).status).toBe(403)
+      expect((await request(app).post('/auth/invitations')).status).toBe(401)
     })
 
     it('keeps the invitation when the email is already used', async () => {

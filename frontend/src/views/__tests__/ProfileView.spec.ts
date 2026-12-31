@@ -7,7 +7,7 @@ import api from '@/plugins/axios'
 import { useAuthStore } from '@/stores/authStore'
 import { useDiaryStore } from '@/stores/diaryStore'
 
-const user = { id: 1, email: 'test@example.com', nickname: null }
+const user = { id: 1, email: 'test@example.com', nickname: null, isAdmin: false }
 const entry = {
   mediaType: 'movie',
   tmdbId: 550,
@@ -23,7 +23,10 @@ const entry = {
 const mountView = async () => {
   const router = createRouter({
     history: createMemoryHistory(),
-    routes: [{ path: '/:path(.*)*', component: { template: '<p />' } }],
+    routes: [
+      { path: '/register', name: 'Register', component: { template: '<p />' } },
+      { path: '/:path(.*)*', component: { template: '<p />' } },
+    ],
   })
   await router.push('/profile')
   const wrapper = mount(ProfileView, { global: { plugins: [router] } })
@@ -59,6 +62,23 @@ describe('ProfileView', () => {
     expect(patch).toHaveBeenCalledWith('/auth/me', { nickname: 'Alex' }, expect.anything())
     expect(wrapper.get('h1').text()).toBe('Alex')
     expect(useAuthStore().displayName).toBe('Alex')
+  })
+
+  it('only offers to invite people to the administrator, with a link to copy', async () => {
+    const post = vi.spyOn(api, 'post').mockResolvedValue({ data: { invitation: 'abc' } })
+    const writeText = vi.fn().mockResolvedValue(undefined)
+    vi.stubGlobal('navigator', { clipboard: { writeText } })
+    const guest = await mountView()
+    expect(guest.getButton('Inviter quelqu’un')).toBeUndefined()
+
+    useAuthStore().user = { ...user, isAdmin: true }
+    const { getButton } = await mountView()
+    await getButton('Inviter quelqu’un')!.trigger('click')
+    await flushPromises()
+    expect(post.mock.calls[0]![0]).toBe('/auth/invitations')
+    await getButton('Copier le lien')!.trigger('click')
+    expect(writeText).toHaveBeenCalledWith(`${location.origin}/register?invitation=abc`)
+    vi.unstubAllGlobals()
   })
 
   it('only sends a new password that is valid and confirmed', async () => {

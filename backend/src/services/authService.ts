@@ -7,7 +7,12 @@ import { PublicUser } from '@shared-types/AuthLocals'
 import AppError from '@utils/AppError'
 
 // The only columns that may leave the API
-export const publicUser = { id: users.id, email: users.email, nickname: users.nickname }
+export const publicUser = {
+  id: users.id,
+  email: users.email,
+  nickname: users.nickname,
+  isAdmin: users.isAdmin,
+}
 
 export const BCRYPT_ROUNDS = 10
 // Compared when the email is unknown, so that the answer takes as long as for a wrong password
@@ -17,7 +22,7 @@ export const checkCredentials = async (email: string, password: string): Promise
   const user = db.select().from(users).where(eq(users.email, email)).get()
   const matches = await bcrypt.compare(password, user?.passwordHash ?? UNKNOWN_USER_HASH)
   if (!user || !matches) throw new AppError('Email ou mot de passe incorrect', 401)
-  return { id: user.id, email: user.email, nickname: user.nickname }
+  return { id: user.id, email: user.email, nickname: user.nickname, isAdmin: user.isAdmin }
 }
 
 export const createUser = async (
@@ -30,9 +35,10 @@ export const createUser = async (
   return db.transaction(() => {
     if (!isRegistrationOpen() && !(invitation && useInvitation(invitation)))
       throw new AppError('Invitation invalide, expirée ou déjà utilisée', 400)
+    const isAdmin = !db.select({ id: users.id }).from(users).get()
     const user = db
       .insert(users)
-      .values({ email, passwordHash, createdAt: new Date() })
+      .values({ email, passwordHash, isAdmin, createdAt: new Date() })
       .onConflictDoNothing()
       .returning(publicUser)
       .get()
