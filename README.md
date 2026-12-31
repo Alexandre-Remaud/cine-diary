@@ -96,11 +96,25 @@ This opens on http://localhost:5001 with an empty database, erased when it stops
 
 The server that runs it, its backups and its updates are described in [server/README.md](server/README.md).
 
+## Checks
+
+Each pull request runs the linters, the unit tests of `backend/` and `frontend/`, then the browser tests. The version is published only if they all pass.
+
+The browser tests follow a user on the production image, behind Caddy as on the server, with an empty database and a fake TMDB. They need Docker:
+
+```sh
+docker build -t cinediary .
+cd frontend
+pnpm test:e2e        # add `open` to watch them
+```
+
 ## Database
 
 The database is a single file, `backend/data/cinediary.db` unless `DATABASE_FILE` says otherwise. It is created, and brought up to date, when the API starts.
 
 After a change in `src/db/schema.ts`, run `pnpm db:generate` in `backend/` and commit the migration it writes in `drizzle/`. The API tests run on an in-memory database built from these migrations, so a missing one makes them fail.
+
+One of these tests goes through every migration with a row in each table, and fails if anything is lost. A migration that removes data on purpose has to be excused in `src/db/migrate.test.ts`.
 
 ### Backups
 
