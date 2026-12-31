@@ -123,6 +123,10 @@ Do not copy the database file by hand while the API is running, as the last chan
 
 Anyone can create an account in development. In production, registration is closed unless `REGISTRATION=open`: an account then takes the link of an invitation, valid once and for 7 days. `pnpm invite` in `backend/` prints one, for the address in `APP_URL`.
 
+## Forgotten password
+
+The app sends no email. `pnpm reset-password <email>` in `backend/` prints a link to choose a new password, valid once and for 24 hours, to hand over to the owner of the account. A new link replaces the previous one, and using it closes every open session.
+
 ## Sessions
 
 Logging in sets a cookie that scripts can't read. The database only keeps a hash of it, so a leaked copy opens no session. A session ends on logout, or after 30 days without a visit. Changing the password also ends the ones of the other devices.
@@ -138,6 +142,7 @@ Logging in sets a cookie that scripts can't read. The database only keeps a hash
 | Format | `pnpm format` | `pnpm format` |
 | New migration | `pnpm db:generate` | |
 | Invite someone | `pnpm invite` | |
+| Reset a password | `pnpm reset-password <email>` | |
 | Restore a backup | `pnpm db:restore` | |
 | Unit tests | `pnpm test` | `pnpm test:unit` |
 | E2E tests | | `pnpm build && pnpm test:e2e` |

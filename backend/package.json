@@ -12,6 +12,7 @@
     "db:generate": "drizzle-kit generate",
     "db:restore": "ts-node-dev --quiet --transpile-only src/db/restore.ts",
     "invite": "ts-node-dev --quiet --transpile-only --require tsconfig-paths/register src/invite.ts",
+    "reset-password": "ts-node-dev --quiet --transpile-only --require tsconfig-paths/register src/resetPassword.ts",
     "test": "vitest run",
     "test:watch": "vitest"
   },

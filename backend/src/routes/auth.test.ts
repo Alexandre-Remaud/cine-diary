@@ -7,6 +7,7 @@ import { db } from '@db/client'
 import { diaryEntries, sessions, showProgress, users, watchlistEntries } from '@db/schema'
 import errorHandler from '@middlewares/errorHandler'
 import { createInvitation } from '@services/invitationService'
+import { createPasswordReset } from '@services/passwordResetService'
 import auth from './auth'
 
 // The limiters count the calls of the whole file, and have their own tests
@@ -173,6 +174,51 @@ describe('auth routes', () => {
     expect((await change('wrong', 'another-password-2')).status).toBe(400)
     expect((await change(credentials.password, 'no-digit-here')).status).toBe(400)
     expect((await request(app).post('/auth/login').send(credentials)).status).toBe(200)
+  })
+
+  describe('with a link to reset the password', () => {
+    const reset = (token: string, password = 'another-password-2') =>
+      request(app).post('/auth/reset-password').send({ token, password })
+    const login = (password: string) =>
+      request(app)
+        .post('/auth/login')
+        .send({ ...credentials, password })
+
+    it('changes it once, logs in, and closes the sessions opened before', async () => {
+      const { client, res } = await register()
+      const token = createPasswordReset(' Test@Example.com ')!
+
+      const done = await reset(token)
+      expect(done.body).toEqual(res.body)
+      expect(done.headers['set-cookie']).toHaveLength(1)
+      expect(await getUser(client)).toBeNull()
+      expect((await login(credentials.password)).status).toBe(401)
+      expect((await login('another-password-2')).status).toBe(200)
+      expect((await reset(token, 'yet-another-3')).status).toBe(400)
+    })
+
+    it('refuses a made up, replaced or old link', async () => {
+      await register()
+      expect((await reset('made-up')).status).toBe(400)
+      const replaced = createPasswordReset(credentials.email)!
+      const token = createPasswordReset(credentials.email)!
+      expect((await reset(replaced)).status).toBe(400)
+
+      vi.useFakeTimers({ now: Date.now() + DAY + 1000, toFake: ['Date'] })
+      expect((await reset(token)).status).toBe(400)
+      expect((await login(credentials.password)).status).toBe(200)
+    })
+
+    it('keeps the link after a password that is too weak', async () => {
+      await register()
+      const token = createPasswordReset(credentials.email)!
+      expect((await reset(token, 'weak')).status).toBe(400)
+      expect((await reset(token)).status).toBe(200)
+    })
+
+    it('makes no link for an unknown email', () => {
+      expect(createPasswordReset('nobody@example.com')).toBeNull()
+    })
   })
 
   it('deletes the account and all its data, only with the password', async () => {

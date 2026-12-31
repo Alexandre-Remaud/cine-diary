@@ -60,6 +60,15 @@ export const useAuthStore = defineStore('auth', {
       this.user = res.data.user
     },
 
+    async resetPassword(token: string, password: string) {
+      const res = await api.post<{ user: User }>(
+        '/auth/reset-password',
+        { token, password },
+        inForm,
+      )
+      this.user = res.data.user
+    },
+
     async logout() {
       await api.post('/auth/logout')
       this.clearSession()

@@ -32,6 +32,16 @@ export const invitations = sqliteTable('invitations', {
   expiresAt: integer('expires_at', { mode: 'timestamp_ms' }).notNull(),
 })
 
+// At most one per user, who can choose a new password with it
+export const passwordResets = sqliteTable('password_resets', {
+  userId: integer('user_id')
+    .primaryKey()
+    .references(() => users.id, { onDelete: 'cascade' }),
+  // The token itself is only in the link
+  tokenHash: text('token_hash').notNull().unique(),
+  expiresAt: integer('expires_at', { mode: 'timestamp_ms' }).notNull(),
+})
+
 export const diaryEntries = sqliteTable(
   'diary_entries',
   {

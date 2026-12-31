@@ -35,10 +35,13 @@ export const profileSchema = z.object({
 
 export const changePasswordSchema = z.object({ currentPassword, newPassword })
 
+export const resetPasswordSchema = z.object({ token: z.string().min(1), password: newPassword })
+
 export const deleteAccountSchema = z.object({ password: currentPassword })
 
 export type RegisterInput = z.infer<typeof registerSchema>
 export type LoginInput = z.infer<typeof loginSchema>
 export type ProfileInput = z.infer<typeof profileSchema>
 export type ChangePasswordInput = z.infer<typeof changePasswordSchema>
+export type ResetPasswordInput = z.infer<typeof resetPasswordSchema>
 export type DeleteAccountInput = z.infer<typeof deleteAccountSchema>

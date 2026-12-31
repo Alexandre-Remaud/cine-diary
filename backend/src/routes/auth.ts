@@ -14,6 +14,7 @@ import {
   logoutAll,
   updateMe,
   updatePassword,
+  resetForgottenPassword,
   deleteMe,
 } from '@controllers/authController'
 import {
@@ -22,6 +23,7 @@ import {
   loginSchema,
   profileSchema,
   registerSchema,
+  resetPasswordSchema,
 } from '@shared-types/AuthSchemas'
 
 const router = express.Router()
@@ -29,6 +31,13 @@ const router = express.Router()
 router.post('/register', registerRateLimiter, validate(registerSchema), register)
 
 router.post('/login', loginRateLimiter, validate(loginSchema), login)
+
+router.post(
+  '/reset-password',
+  passwordRateLimiter,
+  validate(resetPasswordSchema),
+  resetForgottenPassword,
+)
 
 router.post('/logout', logout)
 
