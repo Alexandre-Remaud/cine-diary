@@ -1,0 +1,21 @@
+# The only container reachable from outside: it gets the HTTPS certificates by itself, and forwards
+# each subdomain to its site
+name: caddy
+services:
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    ports: ['80:80', '443:443', '443:443/udp']
+    volumes:
+      - ./etc:/etc/caddy
+      - data:/data
+      - config:/config
+    networks: [web]
+
+volumes:
+  data:
+  config:
+
+networks:
+  web:
+    external: true

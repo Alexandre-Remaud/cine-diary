@@ -11,7 +11,7 @@ const REQUIRED_CHECKS = ['backend', 'frontend']
 const SENSITIVE_PATHS = [
   [/^\.github\//, 'CI or merge rules'],
   [/(^|\/)\.env/, 'environment file'],
-  [/^(Dockerfile|\.dockerignore)$/, 'production image'],
+  [/^(Dockerfile$|\.dockerignore$|server\/)/, 'production image or server'],
   [/(^|\/)(\.npmrc|\.pnpmfile\.\w+|pnpm-workspace\.yaml)$/, 'package manager settings'],
   [/(^|\/)(eslint|vitest|vite|cypress)\.config\.\w+$/, 'configuration of the checks'],
   [/auth|login|register|password|token|jwt|secret|cookie|session|role|user/i, 'authentication'],
