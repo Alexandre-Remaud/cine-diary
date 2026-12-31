@@ -13,7 +13,12 @@ import auth from './auth'
 // The limiters count the calls of the whole file, and have their own tests
 vi.mock('@middlewares/rateLimiters', () => {
   const pass = (req: unknown, res: unknown, next: () => void) => next()
-  return { loginRateLimiter: pass, registerRateLimiter: pass, passwordRateLimiter: pass }
+  return {
+    loginRateLimiter: pass,
+    registerRateLimiter: pass,
+    mailRateLimiter: pass,
+    passwordRateLimiter: pass,
+  }
 })
 
 const DAY = 24 * 60 * 60 * 1000
@@ -22,7 +27,9 @@ const credentials = { email: 'test@example.com', password: 'correct-password-1' 
 
 const register = async () => {
   const client = request.agent(app)
-  const res = await client.post('/auth/register').send(credentials)
+  const res = await client
+    .post('/auth/register')
+    .send({ ...credentials, invitation: createInvitation() })
   return { client, res, cookie: res.headers['set-cookie'][0] }
 }
 const getUser = async (client: ReturnType<typeof request.agent>) =>
@@ -81,7 +88,7 @@ describe('auth routes', () => {
     await register()
     const res = await request(app)
       .post('/auth/register')
-      .send({ ...credentials, email: ' Test@Example.com ' })
+      .send({ ...credentials, email: ' Test@Example.com ', invitation: createInvitation() })
     expect(res.status).toBe(409)
   })
 
@@ -324,10 +331,14 @@ describe('auth routes', () => {
       expect((await post({ ...credentials, invitation })).status).toBe(400)
     })
 
-    it('can be opened to everyone', async () => {
+    it('can only be opened to everyone when the emails can be checked', async () => {
       vi.stubEnv('REGISTRATION', 'open')
+      expect(await isOpen()).toBe(false)
+      vi.stubEnv('SMTP_HOST', 'smtp.example.com')
+      vi.stubEnv('MAIL_ADDRESS', 'contact@example.com')
+      vi.stubEnv('MAIL_PASSWORD', 'secret')
       expect(await isOpen()).toBe(true)
-      expect((await post(credentials)).status).toBe(200)
+      expect((await post(credentials)).status).toBe(400)
     })
   })
 })

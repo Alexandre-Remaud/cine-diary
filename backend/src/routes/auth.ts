@@ -1,13 +1,17 @@
 import express from 'express'
 import adminMiddleware from '@middlewares/adminMiddleware'
 import authMiddleware from '@middlewares/authMiddleware'
+import { humanMiddleware } from '@middlewares/humanMiddleware'
 import { validate } from '@middlewares/validate'
 import {
   loginRateLimiter,
+  mailRateLimiter,
   passwordRateLimiter,
   registerRateLimiter,
 } from '@middlewares/rateLimiters'
 import {
+  forgotPassword,
+  getChallenge,
   login,
   register,
   getMe,
@@ -17,11 +21,15 @@ import {
   updatePassword,
   resetForgottenPassword,
   invite,
+  signup,
+  signupConfirmation,
   deleteMe,
 } from '@controllers/authController'
 import {
   changePasswordSchema,
+  confirmSignupSchema,
   deleteAccountSchema,
+  emailRequestSchema,
   loginSchema,
   profileSchema,
   registerSchema,
@@ -31,6 +39,25 @@ import {
 const router = express.Router()
 
 router.post('/register', registerRateLimiter, validate(registerSchema), register)
+
+router.get('/challenge', getChallenge)
+
+router.post('/signup', mailRateLimiter, validate(emailRequestSchema), humanMiddleware, signup)
+
+router.post(
+  '/signup/confirm',
+  registerRateLimiter,
+  validate(confirmSignupSchema),
+  signupConfirmation,
+)
+
+router.post(
+  '/forgot-password',
+  mailRateLimiter,
+  validate(emailRequestSchema),
+  humanMiddleware,
+  forgotPassword,
+)
 
 router.post('/login', loginRateLimiter, validate(loginSchema), login)
 

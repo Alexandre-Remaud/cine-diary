@@ -83,7 +83,16 @@ const handleForm = async (event: Event) => {
     </BaseButton>
   </form>
   <p class="text-muted mt-6">
-    Mot de passe oublié&nbsp;? Demandez un lien à la personne qui vous a invité.
+    <RouterLink
+      v-if="authStore.mailAvailable"
+      to="/forgot-password"
+      class="text-ink font-semibold underline underline-offset-4"
+    >
+      Mot de passe oublié&nbsp;?
+    </RouterLink>
+    <template v-else>
+      Mot de passe oublié&nbsp;? Demandez un lien à la personne qui vous a invité.
+    </template>
   </p>
   <p v-if="authStore.registrationOpen" class="text-muted mt-6">
     Pas encore inscrit&nbsp;?

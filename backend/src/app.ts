@@ -47,6 +47,11 @@ export const createApp = (frontendDir?: string): Express => {
     db.get(sql`select 1`)
     res.json({ status: 'ok' })
   })
+  // Who to write to about personal data. Kept out of the code, as it belongs to the deployed site.
+  app.get('/api/legal', (req: Request, res: Response) => {
+    const { SITE_OWNER, MAIL_ADDRESS } = process.env
+    res.json({ owner: SITE_OWNER || null, email: MAIL_ADDRESS || null })
+  })
   app.use('/api', (req, res, next) => next(new AppError('Ressource introuvable', 404)))
   if (frontendDir) serveFrontend(app, frontendDir)
   app.use(errorHandler)

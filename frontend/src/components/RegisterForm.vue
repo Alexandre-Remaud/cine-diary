@@ -15,6 +15,7 @@ import FormError from '@/components/FormError.vue'
 import { formErrorMessage } from '@/plugins/axios'
 import { focusInvalidField } from '@/utils/focusInvalidField'
 import { getRedirect } from '@/utils/loginRedirect'
+import EmailLinkForm from '@/components/EmailLinkForm.vue'
 import NewPasswordInput from '@/components/NewPasswordInput.vue'
 import { Mail, Lock } from '@lucide/vue'
 
@@ -24,6 +25,8 @@ const route = useRoute()
 const router = useRouter()
 const { isLoading } = storeToRefs(uiStore)
 const invitation = computed(() => route.query.invitation?.toString())
+// The link received by email, which already tells the address
+const token = computed(() => route.query.token?.toString())
 const email = ref('')
 const password = ref('')
 const confirmPassword = ref('')
@@ -43,7 +46,7 @@ watch([email, password, confirmPassword], () => (formError.value = null))
 const handleRegister = async (event: Event) => {
   formError.value = null
   errors.value = { email: null, password: null, confirmPassword: null }
-  errors.value.email = validateEmail(email.value)
+  errors.value.email = token.value ? null : validateEmail(email.value)
   errors.value.password = validateNewPassword(password.value)
   errors.value.confirmPassword = validatePasswordConfirmation(password.value, confirmPassword.value)
 
@@ -53,7 +56,8 @@ const handleRegister = async (event: Event) => {
 
   uiStore.startLoading()
   try {
-    await authStore.register(email.value, password.value, invitation.value)
+    if (token.value) await authStore.confirmSignup(token.value, password.value)
+    else await authStore.register(email.value, password.value, invitation.value)
     uiStore.addToast('success', 'Inscription réussie 🎉')
     router.push(getRedirect(route.query) ?? '/')
   } catch (e) {
@@ -65,11 +69,15 @@ const handleRegister = async (event: Event) => {
 </script>
 
 <template>
-  <p v-if="!authStore.registrationOpen && !invitation" class="text-lg">
+  <EmailLinkForm v-if="!token && !invitation && authStore.registrationOpen" path="signup">
+    Recevez un lien pour confirmer votre adresse et créer votre compte.
+  </EmailLinkForm>
+  <p v-else-if="!token && !invitation" class="text-lg">
     Les inscriptions se font sur invitation&nbsp;: il faut ouvrir le lien reçu.
   </p>
   <form v-else class="flex flex-col gap-5" @submit.prevent="handleRegister" novalidate>
     <BaseInput
+      v-if="!token"
       label="Email"
       type="email"
       v-model="email"
@@ -103,6 +111,14 @@ const handleRegister = async (event: Event) => {
       S’inscrire
     </BaseButton>
   </form>
+  <p v-if="token || invitation || authStore.registrationOpen" class="text-muted mt-6">
+    <RouterLink
+      to="/donnees-personnelles"
+      class="text-ink font-semibold underline underline-offset-4"
+    >
+      Ce que deviennent vos données
+    </RouterLink>
+  </p>
   <p class="text-muted mt-6">
     Déjà un compte&nbsp;?
     <RouterLink

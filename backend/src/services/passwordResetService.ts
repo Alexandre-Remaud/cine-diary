@@ -4,6 +4,7 @@ import { eq, lt } from 'drizzle-orm'
 import { db } from '@db/client'
 import { passwordResets, users } from '@db/schema'
 import { BCRYPT_ROUNDS, publicUser } from '@services/authService'
+import { getAppUrl, sendMail } from '@services/mailService'
 import { deleteUserSessions } from '@services/sessionService'
 import { PublicUser } from '@shared-types/AuthLocals'
 import AppError from '@utils/AppError'
@@ -28,6 +29,22 @@ export const createPasswordReset = (email: string): string | null => {
     .onConflictDoUpdate({ target: passwordResets.userId, set: reset })
     .run()
   return token
+}
+
+// Does not wait for the email, as the time taken would tell whether the account exists
+export const requestPasswordReset = (email: string): void => {
+  const token = createPasswordReset(email)
+  if (!token) return
+  sendMail({
+    to: email,
+    subject: 'Nouveau mot de passe CineDiary',
+    text: [
+      'Bonjour,',
+      'Pour choisir un nouveau mot de passe, ouvrez ce lien dans les 24 heures :',
+      getAppUrl('/reset-password', { token }),
+      'Si vous n’avez rien demandé, ignorez cet e-mail : votre mot de passe ne change pas.',
+    ].join('\n\n'),
+  }).catch(() => {})
 }
 
 // Also closes every session, as someone else may know the forgotten password

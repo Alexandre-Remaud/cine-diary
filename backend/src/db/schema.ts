@@ -36,6 +36,14 @@ export const invitations = sqliteTable('invitations', {
   expiresAt: integer('expires_at', { mode: 'timestamp_ms' }).notNull(),
 })
 
+// Someone who asked for an account, which is only created once the link sent to this email is opened
+export const signupRequests = sqliteTable('signup_requests', {
+  email: text().primaryKey(),
+  // The token itself is only in the link
+  tokenHash: text('token_hash').notNull().unique(),
+  expiresAt: integer('expires_at', { mode: 'timestamp_ms' }).notNull(),
+})
+
 // At most one per user, who can choose a new password with it
 export const passwordResets = sqliteTable('password_resets', {
   userId: integer('user_id')

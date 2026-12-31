@@ -131,13 +131,19 @@ The replaced database is kept next to the restored one.
 
 Do not copy the database file by hand while the API is running, as the last changes may still be in the `-wal` file next to it.
 
-## Accounts by invitation
+## Accounts
 
-Anyone can create an account in development. In production, registration is closed unless `REGISTRATION=open`: an account then takes the link of an invitation, valid once and for 7 days. `pnpm invite` in `backend/` prints one, for the address in `APP_URL`. The first account created is the administrator, who can also make these links from the profile page, and see on `/comptes` how many accounts there are and how much each one is used: figures and dates only, never the titles nor the comments.
+An account takes the link sent to its email, valid once and for 24 hours. The password is chosen after that, so nobody can prepare an account with the email of someone else. In development, the emails are written in the console of the API.
+
+In production, registration is closed unless `REGISTRATION=open` and the emails are set up (see `backend/.env.example`). An account then takes the link of an invitation, valid once and for 7 days. `pnpm invite` in `backend/` prints one, for the address in `APP_URL`. The first account created is the administrator, who can also make these links from the profile page, and see on `/comptes` how many accounts there are and how much each one is used: figures and dates only, never the titles nor the comments.
 
 ## Forgotten password
 
-The app sends no email. `pnpm reset-password <email>` in `backend/` prints a link to choose a new password, valid once and for 24 hours, to hand over to the owner of the account. A new link replaces the previous one, and using it closes every open session.
+The login page sends a link to choose a new password, valid once and for 24 hours. When the app cannot send emails, `pnpm reset-password <email>` in `backend/` prints one, to hand over to the owner of the account. A new link replaces the previous one, and using it closes every open session.
+
+## Robots
+
+Before it asks for an email, the browser has to find a number, which takes it about a second (`challengeService.ts`): no third party, no cookie, nothing to do for the visitor. An address gets 3 emails an hour at most, and the app sends 60 in all.
 
 ## Sessions
 

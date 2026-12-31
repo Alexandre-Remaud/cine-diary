@@ -7,10 +7,6 @@ const INVITATION_TTL = 7 * 24 * 60 * 60 * 1000
 
 const hash = (token: string) => createHash('sha256').update(token).digest('hex')
 
-// Closed once deployed, unless REGISTRATION=open. Read at each call, for the tests.
-export const isRegistrationOpen = (): boolean =>
-  process.env.REGISTRATION === 'open' || process.env.NODE_ENV !== 'production'
-
 export const createInvitation = (): string => {
   const token = randomBytes(32).toString('base64url')
   db.insert(invitations)
