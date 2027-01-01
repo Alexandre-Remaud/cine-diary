@@ -155,7 +155,8 @@ describe('signing up by email', () => {
     expect(send).toHaveBeenCalledTimes(60)
     vi.setSystemTime(Date.now() + HOUR)
     expect((await ask('signup', 'new@example.com')).status).toBe(202)
-  })
+    // The 62 requests take about 5 seconds on a busy machine of the CI
+  }, 20_000)
 
   it('says when the email cannot be sent, except for a forgotten password', async () => {
     await ask('signup', 'new@example.com')
