@@ -44,3 +44,10 @@ export const tmdbRateLimiter = createRateLimiter(
   MINUTE_MS,
   'Trop de requêtes, réessayez dans une minute',
 )
+
+// An import is made of many small requests
+export const importRateLimiter = createRateLimiter(
+  200,
+  MINUTE_MS,
+  'Trop de requêtes, réessayez dans une minute',
+)

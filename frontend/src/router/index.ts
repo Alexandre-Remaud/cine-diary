@@ -75,6 +75,12 @@ const routes = [
     meta: { title: 'Bilan', requiresAuth: true },
   },
   {
+    path: '/importer',
+    name: 'Import',
+    component: () => import('@/views/ImportView.vue'),
+    meta: { title: 'Importer', requiresAuth: true },
+  },
+  {
     path: '/a-voir',
     name: 'Watchlist',
     component: () => import('@/views/WatchlistView.vue'),

@@ -41,7 +41,7 @@ const OLDEST_VIEWING = Date.UTC(1900, 0, 1)
 // The clock of the visitor can be slightly ahead
 const CLOCK_SKEW_MS = 5 * 60_000
 
-const viewingDate = z.iso
+export const viewingDate = z.iso
   .datetime('Date invalide')
   .transform((value) => new Date(value))
   .refine((date) => date.getTime() >= OLDEST_VIEWING, 'La date est trop ancienne')

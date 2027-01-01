@@ -34,6 +34,14 @@ A movie, a whole TV show or a single season can be marked as watched from the de
 
 There is one entry per movie, show or season, with the dates of the first and last viewings. Both are the current day at first, and can then be changed or left unknown: titles without any date are at the end of the diary. The rewatch button moves the last one; editing the rating or the comment moves neither. A show and its seasons are rated independently, and individual episodes are not rated.
 
+## Import
+
+The `/importer` page adds the history of Letterboxd or Trakt from the archive that these sites give, or from its files once unpacked. The browser reads it and only sends the titles, so the rest of the export, such as the email, never leaves the device. Nothing is added before the user has seen the figures and agreed.
+
+Trakt gives the TMDB id of each title. Letterboxd does not: its titles are searched in English, and only taken when the title and the year fit, or when nothing else came out that year. The titles that could not be found are listed. What is already in the diary, the watchlist or the shows in progress is left as it was, so the same export can be imported again.
+
+A show whose aired episodes were all watched is added whole. Otherwise, its complete seasons are added, and the show is in progress from the last episode watched, or abandoned after a year without any. The ratings of single episodes, and those of shows or seasons not finished, have no place here and are left out.
+
 ## Shows in progress
 
 The last episode watched of a show is kept, all the previous ones being counted as watched. It is set from the list of episodes, or from the home page with the next episode to watch. Adding a season to the diary moves the show to the end of that season, and marking the whole show as watched ends it. The other way round, the last episode of a season offers to add that season to the diary, or the whole show at its very end. Without any progress, the episodes of a show in the diary count as watched, except the ones out since. An episode ticked by mistake from the home page can be undone from its confirmation, as can a title removed from the watchlist or marked as watched from its poster. A show with nothing left to watch leaves the home page, until TMDB announces a new episode.
