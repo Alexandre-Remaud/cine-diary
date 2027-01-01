@@ -8,7 +8,8 @@ import { reloadOnScriptChange } from './reloadOnScriptChange'
 
 export default defineConfig({
   plugins: [
-    vue(),
+    // The files of public/ keep their address: imported as modules, Vitest refuses them
+    vue({ template: { transformAssetUrls: { includeAbsolute: false } } }),
     tailwindcss(),
     // Its button covers the tabs of the app on small screens: only when asked
     !!process.env.VUE_DEVTOOLS && vueDevTools(),
