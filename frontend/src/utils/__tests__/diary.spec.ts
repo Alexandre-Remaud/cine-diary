@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { DiaryEntry } from '@shared/types/diary.d.ts'
 import { filterEntries, groupEntries, type DiaryFilters } from '../diaryFilters'
-import { countByMonth, countByRating, getSummary, getYears } from '../diaryStats'
+import { countByMonth, countByRating, getRecapYear, getSummary, getYears } from '../diaryStats'
 
 const at = (day: string) => new Date(`${day}T20:00`).toISOString()
 const entry = (title: string, last: string | null, more: Partial<DiaryEntry> = {}): DiaryEntry => ({
@@ -73,6 +73,12 @@ describe('diary stats', () => {
     expect(getYears(entries)).toEqual(
       [...new Set([new Date().getFullYear(), 2026, 2025, 2001])].sort((a, b) => b - a),
     )
+  })
+
+  it('looks back at the previous year in January, if anything was watched', () => {
+    expect(getRecapYear(entries, new Date(2027, 0, 1))).toBe(2026)
+    expect(getRecapYear(entries, new Date(2027, 1, 1))).toBe(2027)
+    expect(getRecapYear([], new Date(2027, 0, 1))).toBe(2027)
   })
 
   it('counts the ratings from 1 to 10', () => {

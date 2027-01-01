@@ -11,6 +11,7 @@ import type {
   TmdbProvider,
   TmdbWatchProviders,
 } from '@shared/types/tmdb.d.ts'
+import type { SeasonLength } from '@shared/types/recap.d.ts'
 import {
   TMDB_MAX_PAGE,
   type DiscoverQuery,
@@ -363,3 +364,49 @@ export const getRecommendations = async ({ type, id }: MediaParams): Promise<Tmd
 
 export const getSeasonDetails = (id: number, seasonNumber: number): Promise<TmdbTvSeason> =>
   fetchTmdb(`/tv/${id}/season/${seasonNumber}`)
+
+// TMDB adds at most this many seasons to the record of a show
+const APPENDED_SEASONS = 20
+
+type RawLengths = TmdbMedia & Record<`season/${number}`, TmdbTvSeason | undefined>
+
+// The genres and the length of a title. Not kept in memory: the caller stores them.
+export const getTitleLengths = async ({ type, id }: MediaParams) => {
+  const seasons = Array.from({ length: APPENDED_SEASONS }, (_, index) => `season/${index + 1}`)
+  const media = await requestTmdb<RawLengths>(
+    `/${type}/${id}`,
+    type === 'tv' ? { append_to_response: seasons.join(',') } : {},
+  )
+  return {
+    runtime: (type === 'movie' && (media as TmdbMovie).runtime) || null,
+    seasons: type === 'tv' ? toSeasonLengths(media as RawLengths & TmdbTvShow) : [],
+    genres: media.genres?.map(({ name }) => name) ?? [],
+  }
+}
+
+function toSeasonLengths(show: RawLengths & TmdbTvShow): SeasonLength[] {
+  const today = dayFromNow(0)
+  const seasons = (show.seasons ?? []).map((season) => ({
+    ...season,
+    // Those already out. Unknown for the specials, and for the seasons TMDB could not add.
+    aired: show[`season/${season.season_number}`]?.episodes?.filter(
+      ({ air_date: date }) => date && date <= today,
+    ),
+  }))
+  const known = seasons.flatMap(({ aired }) => aired?.flatMap(({ runtime }) => runtime || []) ?? [])
+  const average = known.length
+    ? known.reduce((sum, runtime) => sum + runtime, 0) / known.length
+    : show.episode_run_time?.[0] || show.last_episode_to_air?.runtime || null
+
+  return seasons.map(({ season_number: number, air_date: airDate, episode_count, aired }) => {
+    const runtimes = aired?.map(({ runtime }) => runtime || average) ?? [
+      average && episode_count * average,
+    ]
+    const isKnown = runtimes.every((runtime) => runtime !== null)
+    return {
+      number,
+      airDate: airDate || null,
+      minutes: isKnown ? Math.round(runtimes.reduce((sum, runtime) => sum + runtime, 0)) : null,
+    }
+  })
+}

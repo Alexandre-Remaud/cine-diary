@@ -1,5 +1,14 @@
 import { sql } from 'drizzle-orm'
-import { check, index, integer, sqliteTable, text, uniqueIndex } from 'drizzle-orm/sqlite-core'
+import {
+  check,
+  index,
+  integer,
+  primaryKey,
+  sqliteTable,
+  text,
+  uniqueIndex,
+} from 'drizzle-orm/sqlite-core'
+import type { SeasonLength } from '@shared/types/recap.d.ts'
 
 export const users = sqliteTable('users', {
   id: integer().primaryKey(),
@@ -126,4 +135,36 @@ export const showProgress = sqliteTable(
     abandonedAt: integer('abandoned_at', { mode: 'timestamp_ms' }),
   },
   (table) => [uniqueIndex('show_progress_target_idx').on(table.userId, table.tmdbId)],
+)
+
+// What the recap of a year needs to know about a title, copied from TMDB and shared by all users
+export const titleDetails = sqliteTable(
+  'title_details',
+  {
+    mediaType: text('media_type', { enum: ['movie', 'tv'] }).notNull(),
+    tmdbId: integer('tmdb_id').notNull(),
+    // In minutes, only for a movie
+    runtime: integer(),
+    // Only for a show
+    seasons: text({ mode: 'json' }).$type<SeasonLength[]>().notNull(),
+    genres: text({ mode: 'json' }).$type<string[]>().notNull(),
+    detailsAt: integer('details_at', { mode: 'timestamp_ms' }).notNull(),
+  },
+  (table) => [
+    primaryKey({ columns: [table.mediaType, table.tmdbId] }),
+    check('title_details_media_type_check', sql`${table.mediaType} in ('movie', 'tv')`),
+  ],
+)
+
+// The years that a user chose to share. Without a row here, nobody else can see a recap.
+export const recapShares = sqliteTable(
+  'recap_shares',
+  {
+    userId: userId(),
+    year: integer().notNull(),
+    // Kept as is, unlike the other ones: the link is shown again to its author, and only gives
+    // access to what they made public
+    token: text().notNull().unique(),
+  },
+  (table) => [primaryKey({ columns: [table.userId, table.year] })],
 )

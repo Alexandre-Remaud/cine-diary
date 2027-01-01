@@ -4,7 +4,7 @@ A small side project to track movies and tv show I watched
 
 ## Account
 
-Guests only see a welcome page: everything else asks them to log in, then opens the page they wanted. The API refuses them too, so only the users spend calls to TMDB.
+Guests only see a welcome page and the recaps shared with them: everything else asks them to log in, then opens the page they wanted. The API refuses them too. A shared recap may ask TMDB about its titles, a few times a year.
 
 The `/profile` page sums up the diary, and changes the account: a nickname, shown in the menu instead of the email, and the password. Deleting the account asks for the password, and erases everything it holds for good.
 
@@ -33,6 +33,14 @@ The page of a movie or a show lists its main actors, read by the same TMDB reque
 A movie, a whole TV show or a single season can be marked as watched from the detail page. A rating (1 to 10) and a comment can then be added, both optional. The `/journal` page lists everything watched, most recent viewing first. It can be filtered, sorted and shown as a grid of posters, and `/journal/bilan` sums it up by month and by rating.
 
 There is one entry per movie, show or season, with the dates of the first and last viewings. Both are the current day at first, and can then be changed or left unknown: titles without any date are at the end of the diary. The rewatch button moves the last one; editing the rating or the comment moves neither. A show and its seasons are rated independently, and individual episodes are not rated.
+
+## Recap of the year
+
+`/journal/bilan/:year` sums up a year: movies, shows, hours, viewings by month, genres and best rated titles (7 or more). The years follow the French calendar. A viewing counts as the first or the last one of an entry, as everywhere else.
+
+The lengths and genres come from TMDB. They are read once for each title, whoever watched it, and again after a few months or when a show was watched since. A season counts its episodes already out, and a whole show its seasons without an entry of their own, so that none is counted twice. Shows in progress count once their season is in the diary.
+
+A recap is private until its author makes a link, `/bilan/:token`, open to guests and kept out of the search engines. It follows the diary, and shows the nickname but never the email nor the comments. Stopping the sharing ends the link for good.
 
 ## Shows in progress
 
