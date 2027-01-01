@@ -7,8 +7,14 @@ import BaseSelect from '@/components/BaseSelect.vue'
 import DiaryFigures from '@/components/DiaryFigures.vue'
 import LoadState from '@/components/LoadState.vue'
 import { useDiaryStore } from '@/stores/diaryStore'
-import { countByMonth, countByRating, getYears } from '@/utils/diaryStats'
-import { ArrowLeft } from '@lucide/vue'
+import {
+  countByMonth,
+  countByRating,
+  getRecapYear,
+  getYears,
+  toMonthBars,
+} from '@/utils/diaryStats'
+import { ArrowLeft, CalendarDays } from '@lucide/vue'
 
 const diaryStore = useDiaryStore()
 const { entries } = storeToRefs(diaryStore)
@@ -18,12 +24,9 @@ const years = computed(() =>
   getYears(entries.value).map((value) => ({ value, label: String(value) })),
 )
 
-const months = computed(() =>
-  countByMonth(entries.value, year.value).map((value, month) => {
-    const name = new Date(year.value, month).toLocaleDateString('fr-FR', { month: 'long' })
-    return { label: name[0]!.toUpperCase(), name, value }
-  }),
-)
+const recapYear = computed(() => getRecapYear(entries.value))
+
+const months = computed(() => toMonthBars(countByMonth(entries.value, year.value), year.value))
 const viewingCount = computed(() => months.value.reduce((sum, { value }) => sum + value, 0))
 
 const ratings = computed(() =>
@@ -41,15 +44,19 @@ onMounted(() => diaryStore.load())
 <template>
   <div class="gutter flex flex-1 flex-col pt-10 pb-8 md:pt-14">
     <h1 class="title text-7xl md:text-9xl">Bilan</h1>
-    <BaseButton
-      to="/journal"
-      variant="secondary"
-      size="sm"
-      :icon="ArrowLeft"
-      class="mt-6 self-start"
-    >
-      Mon journal
-    </BaseButton>
+    <div class="mt-6 flex flex-wrap gap-3">
+      <BaseButton to="/journal" variant="secondary" size="sm" :icon="ArrowLeft">
+        Mon journal
+      </BaseButton>
+      <BaseButton
+        v-if="entries.length"
+        :to="{ name: 'YearRecap', params: { year: recapYear } }"
+        size="sm"
+        :icon="CalendarDays"
+      >
+        Mon année {{ recapYear }}
+      </BaseButton>
+    </div>
 
     <LoadState :store="diaryStore">
       <template #empty>

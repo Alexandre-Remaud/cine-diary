@@ -44,3 +44,10 @@ export const tmdbRateLimiter = createRateLimiter(
   MINUTE_MS,
   'Trop de requêtes, réessayez dans une minute',
 )
+
+// Open to everyone, and may have to ask TMDB about the titles of the year
+export const sharedRecapRateLimiter = createRateLimiter(
+  30,
+  MINUTE_MS,
+  'Trop de requêtes, réessayez dans une minute',
+)

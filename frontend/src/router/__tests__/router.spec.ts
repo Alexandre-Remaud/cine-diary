@@ -25,13 +25,22 @@ describe('access to the pages', () => {
     expect(currentPath()).toBe('/')
   })
 
-  it.each(['/movies', '/tvshow', '/movie/27205', '/recherche?q=alien&type=tv', '/journal'])(
-    'asks guests to log in: %s',
-    async (path) => {
-      await router.push(path)
-      expect(currentPath()).toBe(loginPath(path))
-    },
-  )
+  it('leaves a shared recap open to guests', async () => {
+    await router.push('/bilan/abc')
+    expect(currentPath()).toBe('/bilan/abc')
+  })
+
+  it.each([
+    '/movies',
+    '/tvshow',
+    '/movie/27205',
+    '/recherche?q=alien&type=tv',
+    '/journal',
+    '/journal/bilan/2026',
+  ])('asks guests to log in: %s', async (path) => {
+    await router.push(path)
+    expect(currentPath()).toBe(loginPath(path))
+  })
 
   it('keeps the accounts for the administrator', async () => {
     useAuthStore().user = user

@@ -75,6 +75,20 @@ const routes = [
     meta: { title: 'Bilan', requiresAuth: true },
   },
   {
+    path: '/journal/bilan/:year(\\d{4})',
+    name: 'YearRecap',
+    component: () => import('@/views/YearRecapView.vue'),
+    meta: { requiresAuth: true },
+    props: (route: RouteLocationNormalized) => ({ year: Number(route.params.year) }),
+  },
+  {
+    // Open to guests: its author gave them the link
+    path: '/bilan/:token',
+    name: 'SharedRecap',
+    component: () => import('@/views/SharedRecapView.vue'),
+    props: true,
+  },
+  {
     path: '/a-voir',
     name: 'Watchlist',
     component: () => import('@/views/WatchlistView.vue'),

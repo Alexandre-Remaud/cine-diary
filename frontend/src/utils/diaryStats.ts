@@ -44,3 +44,19 @@ export const countByRating = (entries: DiaryEntry[]): number[] => {
   for (const { rating } of entries) if (rating !== null) counts[rating - 1]!++
   return counts
 }
+
+export const formatAverage = (rating: number | null): string =>
+  rating?.toLocaleString('fr-FR', { maximumFractionDigits: 1 }) ?? '—'
+
+// The bars of a chart, from January to December
+export const toMonthBars = (counts: number[], year: number) =>
+  counts.map((value, month) => {
+    const name = new Date(year, month).toLocaleDateString('fr-FR', { month: 'long' })
+    return { label: name[0]!.toUpperCase(), name, value }
+  })
+
+// In January, people look back at the year that has just ended
+export const getRecapYear = (entries: DiaryEntry[], today = new Date()): number => {
+  const year = today.getFullYear()
+  return today.getMonth() === 0 && getYears(entries).includes(year - 1) ? year - 1 : year
+}

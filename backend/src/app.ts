@@ -9,6 +9,7 @@ import admin from '@routes/admin'
 import auth from '@routes/auth'
 import diary from '@routes/diary'
 import progress from '@routes/progress'
+import recap from '@routes/recap'
 import tmdb from '@routes/tmdb'
 import watchlist from '@routes/watchlist'
 import AppError from '@utils/AppError'
@@ -22,6 +23,8 @@ const serveFrontend = (app: Express, dir: string) => {
   )
   app.use(express.static(dir, { index: false }))
   app.get('/{*path}', (req, res) => {
+    // A shared recap is for those who were given its link, not for the search engines
+    if (req.path.startsWith('/bilan/')) res.set('X-Robots-Tag', 'noindex')
     // Else a browser could keep the page of an old version, whose files are gone
     res.sendFile('index.html', { root: dir, headers: { 'Cache-Control': 'no-cache' } })
   })
@@ -43,6 +46,7 @@ export const createApp = (frontendDir?: string): Express => {
   app.use('/api/diary', diary)
   app.use('/api/watchlist', watchlist)
   app.use('/api/progress', progress)
+  app.use('/api/recap', recap)
   app.get('/api/health', (req: Request, res: Response) => {
     db.get(sql`select 1`)
     res.json({ status: 'ok', version: process.env.APP_VERSION })
