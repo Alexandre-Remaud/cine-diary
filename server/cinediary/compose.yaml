@@ -40,6 +40,18 @@ services:
     profiles: [tools]
     network_mode: none
     entrypoint: [node, dist/db/restore.js]
+  # What the site holds, compared with a restored copy by `site restore-test`
+  count:
+    <<: *app
+    profiles: [tools]
+    network_mode: none
+    entrypoint:
+      - node
+      - -e
+      - |
+        const db = require('better-sqlite3')('/data/cinediary.db', { fileMustExist: true })
+        for (const table of ['users', 'diary_entries', 'watchlist_entries', 'show_progress'])
+          console.log(table, db.prepare('SELECT count(*) FROM ' + table).pluck().get())
 
 networks:
   web:

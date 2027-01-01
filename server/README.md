@@ -57,12 +57,22 @@ sudo site restore cinediary          # lists the copies on the server
 sudo site restore cinediary <copy>   # puts one back, and keeps the replaced database
 ```
 
+To check that the copies sent out of the server can be read and restored, without touching the site:
+
+```sh
+sudo site restore-test cinediary
+```
+
+It puts the last one in a second site, which has no address and no access to the internet, compares what both hold, then removes it. It takes about a minute, and 1 GB of free memory.
+
 If the server is lost, install a new one, give `site backup-setup` the same storage and password, then:
 
 ```sh
-sudo site recover cinediary          # fetches the copies
+sudo site recover cinediary          # fetches the last copies, and lists the older ones
 sudo site restore cinediary <copy>
 ```
+
+`sudo site recover cinediary <id>` fetches those of another date, up to 12 months back.
 
 ## Alerts
 
@@ -99,4 +109,4 @@ A site is a folder with:
 - `env.example`: the names of its secrets, which may be none
 - `site.caddy`: how Caddy serves it, `HOST` being replaced by the subdomain
 
-Then `sudo site add <name> <host> <folder>`. What it writes in its `backups` folder is sent out of the server too. The site has to renew the date of `backups/.last-success` after each copy: an alert is sent when it gets older than 3 hours. The tag of its database must stay on a version that reads the same data, as it is updated on its own.
+Then `sudo site add <name> <host> <folder>`. What it writes in its `backups` folder is sent out of the server too. The site has to renew the date of `backups/.last-success` after each copy: an alert is sent when it gets older than 3 hours. It must not copy an empty database: on a new server, this would hide the copies of the lost one. Its `restore` service puts a copy back, and its `count` service prints what the site holds, as lines of a name and a number, for `site restore-test`. The tag of its database must stay on a version that reads the same data, as it is updated on its own.
