@@ -1,4 +1,4 @@
-import { mkdtempSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import Database from 'better-sqlite3'
@@ -42,7 +42,7 @@ describe('createBackup', () => {
   it('copies the changes of an open database that are still in its WAL file', () => {
     addUser('a@test.fr')
     expect(createBackup(sqlite, dir)).toBe('cinediary-2026-12-30_11-00-00.db')
-    expect(readdirSync(dir)).toEqual(['cinediary-2026-12-30_11-00-00.db'])
+    expect(listBackups(dir)).toEqual(['cinediary-2026-12-30_11-00-00.db'])
     expect(readUsers(path.join(dir, 'cinediary-2026-12-30_11-00-00.db'))).toEqual(['a@test.fr'])
   })
 
@@ -54,6 +54,17 @@ describe('createBackup', () => {
     other.exec('ROLLBACK')
     other.close()
     expect(readUsers(path.join(dir, name))).toEqual(['a@test.fr'])
+  })
+
+  it('records each success, even without a new copy, but not an empty database', () => {
+    const record = path.join(dir, '.last-success')
+    createBackup(sqlite, dir)
+    expect(existsSync(record)).toBe(false)
+    addUser('a@test.fr')
+    createBackup(sqlite, dir)
+    rmSync(record)
+    expect(createBackup(sqlite, dir)).toBeNull()
+    expect(existsSync(record)).toBe(true)
   })
 
   it('makes a new copy only after a change, even once reopened', () => {

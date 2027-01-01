@@ -58,6 +58,10 @@ const files = gh(
 const { changed_files: changedFiles } = JSON.parse(gh(`repos/${GH_REPO}/pulls/${pull.number}`))
 if (files.length !== changedFiles) reasons.push('the list of changed files is incomplete')
 
+// The lockfile decides which code is installed, whatever package.json says
+if (files.some((file) => /(^|\/)pnpm-lock\.yaml$/.test(file.filename)) && !isFromDependabot())
+  reasons.push('the lockfile was not written by Dependabot')
+
 for (const file of files) {
   for (const path of [file.filename, file.previous_filename].filter(Boolean)) {
     const match = SENSITIVE_PATHS.find(([pattern]) => pattern.test(path))
@@ -67,6 +71,18 @@ for (const file of files) {
     if (file.status === 'modified') reasons.push(...reviewManifest(file.filename))
     else reasons.push(`\`${file.filename}\`: ${file.status}`)
   }
+}
+
+// GitHub signs the commits of Dependabot: nobody else can make one that is verified in its name
+function isFromDependabot() {
+  const commits = JSON.parse(gh(`repos/${GH_REPO}/pulls/${pull.number}/commits?per_page=100`))
+  return (
+    pull.user.login === 'dependabot[bot]' &&
+    commits.every(
+      ({ author, commit }) =>
+        author?.login === 'dependabot[bot]' && commit.verification?.verified,
+    )
+  )
 }
 
 function reviewManifest(path) {

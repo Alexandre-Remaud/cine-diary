@@ -4,3 +4,5 @@ onlyBuiltDependencies:
 # drizzle-kit still brings an old esbuild with a known flaw (GHSA-67mh-4wv8-2f99)
 overrides:
   '@esbuild-kit/core-utils>esbuild': ^0.25.0
+# In minutes: three days for a hijacked release to be found and removed
+minimumReleaseAge: 4320
