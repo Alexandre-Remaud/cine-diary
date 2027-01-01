@@ -51,9 +51,24 @@ it('follows a user from the invitation to the diary', () => {
   cy.contains('button', 'Épisode vu').click()
   cy.contains('Saison 1, épisode 3')
 
-  // What was saved is still there in a new session
+  cy.contains('nav a', 'Journal').click()
+  cy.contains('main a', 'Bilan').click()
+  cy.contains('main a', 'Mon année').click()
+  cy.contains('dl div', 'Heures').should('contain', '2')
+  cy.contains('button', 'Créer un lien').click()
+  cy.contains('main p', '/bilan/')
+    .invoke('text')
+    .then((link) => cy.wrap(link).as('recap'))
+
+  // A guest opens the recap that was shared, without the comment
   cy.contains('button', 'Déconnexion').click()
   cy.contains('nav a', 'Se connecter')
+  cy.get<string>('@recap').then((link) => cy.visit(link))
+  cy.contains('main li', 'Le Film').should('contain', '8 / 10')
+  cy.contains('Très bien').should('not.exist')
+  cy.contains(EMAIL).should('not.exist')
+
+  // What was saved is still there in a new session
   cy.visit('/journal')
   fill('Email', EMAIL)
   fill('Mot de passe', PASSWORD)

@@ -4,7 +4,7 @@ A small side project to track movies and tv show I watched
 
 ## Account
 
-Guests only see a welcome page: everything else asks them to log in, then opens the page they wanted. The API refuses them too, so only the users spend calls to TMDB.
+Guests only see a welcome page and the recaps shared with them: everything else asks them to log in, then opens the page they wanted. The API refuses them too. A shared recap may ask TMDB about its titles, a few times a year.
 
 The `/profile` page sums up the diary, and changes the account: a nickname, shown in the menu instead of the email, and the password. Deleting the account asks for the password, and erases everything it holds for good.
 
@@ -41,6 +41,14 @@ The `/importer` page adds the history of Letterboxd or Trakt from the archive th
 Trakt gives the TMDB id of each title. Letterboxd does not: its titles are searched in English, and only taken when the title and the year fit, or when nothing else came out that year. The titles that could not be found are listed. What is already in the diary, the watchlist or the shows in progress is left as it was, so the same export can be imported again.
 
 A show whose aired episodes were all watched is added whole. Otherwise, its complete seasons are added, and the show is in progress from the last episode watched, or abandoned after a year without any. The ratings of single episodes, and those of shows or seasons not finished, have no place here and are left out.
+
+## Recap of the year
+
+`/journal/bilan/:year` sums up a year: movies, shows, hours, viewings by month, genres and best rated titles (7 or more). The years follow the French calendar. A viewing counts as the first or the last one of an entry, as everywhere else.
+
+The lengths and genres come from TMDB. They are read once for each title, whoever watched it, and again after a few months or when a show was watched since. A season counts its episodes already out, and a whole show its seasons without an entry of their own, so that none is counted twice. Shows in progress count once their season is in the diary.
+
+A recap is private until its author makes a link, `/bilan/:token`, open to guests and kept out of the search engines. It follows the diary, and shows the nickname but never the email nor the comments. Stopping the sharing ends the link for good.
 
 ## Shows in progress
 

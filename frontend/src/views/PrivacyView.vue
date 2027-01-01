@@ -47,6 +47,11 @@ onMounted(async () => {
             Le responsable du site. Sa page de suivi montre votre email, vos dates et des nombres de
             titres, pas vos titres ni vos commentaires.
           </li>
+          <li>
+            Les personnes à qui vous donnez le lien d’un bilan annuel, si vous choisissez de le
+            partager&nbsp;: elles voient ses chiffres, vos titres préférés avec leur note et votre
+            pseudo, jamais votre email ni vos commentaires.
+          </li>
           <li>OVHcloud, qui héberge le site au Royaume-Uni et envoie les e-mails.</li>
           <li>
             Backblaze, qui garde les sauvegardes dans l’Union européenne, chiffrées avant leur

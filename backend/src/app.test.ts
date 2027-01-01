@@ -31,6 +31,11 @@ describe('front-end', () => {
     },
   )
 
+  it('keeps the shared recaps out of the search engines', async () => {
+    expect((await request(app).get('/bilan/abc')).headers['x-robots-tag']).toBe('noindex')
+    expect((await request(app).get('/')).headers).not.toHaveProperty('x-robots-tag')
+  })
+
   it('keeps the built files for good, and does not hide a missing one', async () => {
     const found = await request(app).get('/assets/main-abc.js')
     expect(found.headers['cache-control']).toBe('public, max-age=31536000, immutable')
