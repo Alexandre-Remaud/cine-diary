@@ -31,6 +31,8 @@ After a merge in `main`, the CI builds the image and publishes it on the GitHub 
 
 This starts once the repository variable `PUBLISH_IMAGE` is `true`, and the package made public after its first publication.
 
+The other images of the sites, such as their databases, and Caddy are updated every night at 5:00, within the version given by their tag.
+
 A new version that does not get healthy within 90 seconds is replaced by the previous one. To go back by hand:
 
 ```sh
@@ -69,7 +71,7 @@ An email is sent when something breaks, and another once it works again. It goes
 | Check | Alert |
 | --- | --- |
 | Site en ligne | a site has not answered on its public HTTPS address for 4 minutes, or the server has been silent for 8 |
-| Sauvegarde | nothing has reached the storage for 3 hours |
+| Sauvegarde | nothing has reached the storage for 3 hours, a site has stopped copying its database, or the disk is 80% full |
 | Mise à jour | a new version does not start, at once, or no version could be looked for in 24 hours |
 
 An update or a restart is shorter than that, and sends nothing. The alert of an update ends with the next version that works, or with `site rollback`.
@@ -97,4 +99,4 @@ A site is a folder with:
 - `env.example`: the names of its secrets, which may be none
 - `site.caddy`: how Caddy serves it, `HOST` being replaced by the subdomain
 
-Then `sudo site add <name> <host> <folder>`. What it writes in its `backups` folder is sent out of the server too.
+Then `sudo site add <name> <host> <folder>`. What it writes in its `backups` folder is sent out of the server too. The site has to renew the date of `backups/.last-success` after each copy: an alert is sent when it gets older than 3 hours. The tag of its database must stay on a version that reads the same data, as it is updated on its own.

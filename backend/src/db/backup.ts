@@ -6,6 +6,7 @@ import {
   readFileSync,
   renameSync,
   rmSync,
+  writeFileSync,
 } from 'node:fs'
 import path from 'node:path'
 import Database from 'better-sqlite3'
@@ -30,6 +31,9 @@ const hasAccounts = (sqlite: Database.Database): boolean =>
   sqlite.prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'users'").get() !==
     undefined && sqlite.prepare('SELECT 1 FROM users').get() !== undefined
 
+// `site backup` raises an alert when this file gets old
+const recordSuccess = (dir: string) => writeFileSync(path.join(dir, '.last-success'), '')
+
 // Returns the name of the new copy, or null when there is nothing new to keep
 export const createBackup = (sqlite: Database.Database, dir: string): string | null => {
   // A lost database is created again, empty: it must not push out the copies of the real one
@@ -43,11 +47,13 @@ export const createBackup = (sqlite: Database.Database, dir: string): string | n
   const [latest] = listBackups(dir)
   if (latest && readFileSync(path.join(dir, latest)).equals(readFileSync(draft))) {
     rmSync(draft)
+    recordSuccess(dir)
     return null
   }
   const name = `cinediary-${timestamp()}.db`
   renameSync(draft, path.join(dir, name))
   for (const old of listBackups(dir).slice(MAX_BACKUPS)) rmSync(path.join(dir, old))
+  recordSuccess(dir)
   return name
 }
 

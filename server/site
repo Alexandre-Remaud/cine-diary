@@ -192,9 +192,18 @@ backup_setup() {
   backup
 }
 
-# The app makes the copies itself, as its database cannot be copied while it is used
+# The app makes the copies itself, as its database cannot be copied while it is used. It renews the
+# date of `.last-success` each time, even when there is nothing new to copy.
+late_copies() {
+  local dir
+  for dir in "$SITES"/*/backups; do
+    [ -z "$(find "$dir" -maxdepth 1 -name .last-success -mmin +180)" ] ||
+      basename "$(dirname "$dir")"
+  done
+}
+
 backup() {
-  local dir name sent=
+  local dir name late used sent=
   restic_env
   # Only the locks of commands that were cut short, which would stop the cleaning of old copies
   restic unlock --quiet
@@ -205,9 +214,85 @@ backup() {
     restic backup --quiet --tag "$name" --exclude '*.tmp' "$dir"
     sent=1
   done
+  late=$(late_copies | paste -sd ' ')
+  used=$(df --output=pcent "$SITES" | tr -dc 0-9)
+  if [ -n "$late" ]; then
+    signal backup "Plus de copie de la base depuis 3 heures : $late"
+  elif [ "$used" -ge 80 ]; then
+    signal backup "Le disque du serveur est plein à $used %."
+  elif [ -n "$sent" ]; then
+    signal backup
+  fi
+}
+
+# Once a day: it reads the storage more than a backup does
+clean_backups() {
+  restic_env
+  restic unlock --quiet
   restic forget --quiet --prune --group-by tags \
     --keep-hourly 24 --keep-daily 30 --keep-monthly 12
-  if [ -n "$sent" ]; then signal backup; fi
+}
+
+# The services of a site that run, except its app: name and image, such as the one of its database
+others() { # name
+  local service image
+  while IFS=$'\t' read -r service image; do
+    [[ $image == *@* ]] || [ -z "$(compose "$1" ps -q "$service" </dev/null)" ] ||
+      printf '%s\t%s\n' "$service" "$image"
+  done < <(compose "$1" config --format json |
+    jq -r '.services | to_entries[] | [.key, .value.image] | @tsv')
+}
+
+# Docker forgets an image once its tag moves: this name keeps the one that works
+kept() { echo "site-kept/$1-$2"; }
+keep_others() { # name
+  local service image
+  while IFS=$'\t' read -r service image; do
+    docker tag "$image" "$(kept "$1" "$service")"
+  done < <(others "$1")
+}
+
+# `update` only follows the image of the app. The tag of the others must stay on a version that
+# reads the same data.
+update_others() { # name
+  local name=$1 service image running new=
+  running=$(others "$name")
+  [ -n "$running" ] || return 0
+  while IFS=$'\t' read -r service image; do
+    docker pull -q "$image" >/dev/null || { echo "$name: cannot read $image" >&2; continue; }
+    [ "$(docker image inspect -f '{{.Id}}' "$image")" = \
+      "$(docker image inspect -f '{{.Id}}' "$(kept "$name" "$service")")" ] || new+=" $image"
+  done <<< "$running"
+  [ -n "$new" ] || return 0
+  if start "$name"; then
+    keep_others "$name"
+    echo "$name: new version of$new"
+    return
+  fi
+  while IFS=$'\t' read -r service image; do
+    docker tag "$(kept "$name" "$service")" "$image"
+  done <<< "$running"
+  start "$name" || true
+  signal update "Une mise à jour de $name ne démarre pas :$new. Le serveur a tenté de remettre la précédente."
+  return 1
+}
+
+upkeep() {
+  local dir failed=0
+  docker compose --project-directory "$CADDY" pull -q
+  docker compose --project-directory "$CADDY" up -d
+  # Before any update, as two sites can share an image
+  for dir in "$SITES"/*/; do
+    [ ! -f "$dir/current" ] || keep_others "$(basename "$dir")"
+  done
+  for dir in "$SITES"/*/; do
+    [ -f "$dir/current" ] || continue
+    (update_others "$(basename "$dir")") || failed=1
+  done
+  # The versions to go back to are downloaded again if needed
+  docker image prune -af --filter until=720h
+  [ ! -f "$RESTIC_ENV" ] || clean_backups || failed=1
+  return "$failed"
 }
 
 # Through the public addresses, so with the DNS, the certificate and Caddy
@@ -292,7 +377,7 @@ restore() { # name, copy
 }
 
 status() {
-  local dir name
+  local dir name late
   for dir in "$SITES"/*/; do
     name=$(basename "$dir")
     [ -f "$dir/current" ] || continue
@@ -303,6 +388,8 @@ status() {
     # shellcheck disable=SC2012
     echo "   last copy: $(ls -t "$dir/backups" | head -1)"
   done
+  late=$(late_copies | paste -sd ' ')
+  [ -z "$late" ] || echo "== No copy of the database for 3 hours: $late"
   echo '== Copies out of the server'
   if [ -f "$RESTIC_ENV" ]; then
     restic_env
@@ -318,7 +405,7 @@ shift || true
 
 # Never two changes at once
 case $command in
-  add | update | rollback | restore)
+  add | update | rollback | restore | upkeep)
     exec 9> /run/lock/site
     flock 9
     ;;
@@ -346,11 +433,6 @@ case $command in
   watch) watch ;;
   alerts-setup) alerts_setup ;;
   alerts-test) alerts_test ;;
-  upkeep)
-    docker compose --project-directory "$CADDY" pull -q
-    docker compose --project-directory "$CADDY" up -d
-    # The versions to go back to are downloaded again if needed
-    docker image prune -af --filter until=720h
-    ;;
+  upkeep) upkeep ;;
   *) usage ;;
 esac
