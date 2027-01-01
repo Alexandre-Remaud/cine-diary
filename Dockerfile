@@ -27,6 +27,9 @@ COPY --from=backend /app/backend/dist dist
 COPY --from=backend /app/backend/drizzle drizzle
 COPY --from=frontend /app/frontend/dist ../frontend/dist
 RUN mkdir /data /backups && chown node:node /data /backups
+# Given by /api/health, to know which version is live
+ARG VERSION=dev
+ENV APP_VERSION=$VERSION
 USER node
 EXPOSE 5001
 HEALTHCHECK --interval=30s --timeout=5s --start-period=30s --start-interval=1s \

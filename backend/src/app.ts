@@ -45,7 +45,7 @@ export const createApp = (frontendDir?: string): Express => {
   app.use('/api/progress', progress)
   app.get('/api/health', (req: Request, res: Response) => {
     db.get(sql`select 1`)
-    res.json({ status: 'ok' })
+    res.json({ status: 'ok', version: process.env.APP_VERSION })
   })
   // Who to write to about personal data. Kept out of the code, as it belongs to the deployed site.
   app.get('/api/legal', (req: Request, res: Response) => {

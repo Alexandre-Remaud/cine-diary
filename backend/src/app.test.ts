@@ -53,6 +53,13 @@ describe('API', () => {
     expect(res.headers).not.toHaveProperty('x-powered-by')
   })
 
+  it('says which version runs', async () => {
+    vi.stubEnv('APP_VERSION', 'abc')
+    const res = await request(app).get('/api/health')
+    vi.unstubAllEnvs()
+    expect(res.body).toEqual({ status: 'ok', version: 'abc' })
+  })
+
   it('answers in JSON to an unknown route, not with the page', async () => {
     const res = await request(app).get('/api/nothing')
     expect(res.status).toBe(404)
