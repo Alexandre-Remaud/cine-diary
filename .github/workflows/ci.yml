@@ -75,8 +75,10 @@ jobs:
       IMAGE: cinediary:${{ github.sha }}
     steps:
       - uses: actions/checkout@v7
-      - run: shellcheck server/setup.sh server/site frontend/cypress/run.sh
+      - run: shellcheck server/setup.sh server/site server/test-recovery.sh frontend/cypress/run.sh
       - run: docker build -t "$IMAGE" .
+      - name: Lose a server and restore its backup
+        run: sudo CI=true IMAGE="$IMAGE" server/test-recovery.sh
       - uses: pnpm/action-setup@v6
         with:
           version: 10
