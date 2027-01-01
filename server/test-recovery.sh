@@ -23,6 +23,8 @@ docker network create web >/dev/null
 mkdir -p /srv/sites /srv/caddy/etc/sites
 cp caddy/compose.yaml /srv/caddy/
 cp caddy/etc/Caddyfile /srv/caddy/etc/
+# Nobody visits it, and the machines of the CI already use the port 443
+printf 'services:\n  caddy:\n    ports: !reset []\n' > /srv/caddy/compose.override.yaml
 docker compose --project-directory /srv/caddy up -d --wait
 
 from=$(mktemp -d)
