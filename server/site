@@ -5,6 +5,7 @@ set -euo pipefail
 SITES=/srv/sites
 CADDY=/srv/caddy
 RESTIC_ENV=/etc/restic.env
+RESTIC_CACHE=/var/cache/restic
 ALERTS=/etc/alerts
 HEALTHCHECKS=https://healthchecks.io/api/v3
 
@@ -158,6 +159,9 @@ restic_env() {
   set -a
   # shellcheck source=/dev/null
   . "$RESTIC_ENV"
+  # systemd gives no home folder to keep it in. Without it, every backup reads the whole storage
+  # again, several times, which uses up the free daily requests of Backblaze B2.
+  export RESTIC_CACHE_DIR=$RESTIC_CACHE
   set +a
 }
 

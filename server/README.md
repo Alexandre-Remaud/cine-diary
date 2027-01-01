@@ -46,6 +46,8 @@ Going back does not undo the changes made to the database by the newer version. 
 
 The app copies its database when it starts and every hour, in `/srv/sites/cinediary/backups`. The server then sends the copies every hour to an S3 storage with [restic](https://restic.net), encrypted before they leave: the last 24 hours, 30 days and 12 months are kept.
 
+A cache in `/var/cache/restic` keeps the requests to the storage low: about 15 reads per backup, against several hundred without it. Backblaze B2 may refuse reads, and so backups, until midnight GMT once its daily cap is reached. The cache can be deleted, it is rebuilt by the next backup.
+
 **The encryption password is shown once by `site backup-setup`. Without it, the copies of a lost server cannot be read.**
 
 ```sh
