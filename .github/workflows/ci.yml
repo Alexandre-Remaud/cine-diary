@@ -14,7 +14,8 @@ permissions:
 
 concurrency:
   group: ci-${{ github.ref }}
-  cancel-in-progress: true
+  # On main a run publishes the site: the next one waits for it
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 # The job names are the checks required by the ruleset of main and by auto-merge.yml.
 jobs:
@@ -112,7 +113,7 @@ jobs:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
-      - run: docker build -t "$IMAGE:main" -t "$IMAGE:$GITHUB_SHA" --label "org.opencontainers.image.source=$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" .
+      - run: docker build --build-arg "VERSION=$GITHUB_SHA" -t "$IMAGE:main" -t "$IMAGE:$GITHUB_SHA" --label "org.opencontainers.image.source=$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" .
       - name: Push
         env:
           TOKEN: ${{ github.token }}
@@ -120,3 +121,20 @@ jobs:
           echo "$TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
           docker push "$IMAGE:$GITHUB_SHA"
           docker push "$IMAGE:main"
+
+  # The server looks for a new image every two minutes, and goes back to the previous one if it does
+  # not start: without this job, a version that never went live would still look fine here.
+  live:
+    needs: publish
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions: {}
+    steps:
+      - run: |
+          for _ in $(seq 32); do
+            version=$(curl -fsS --max-time 10 https://dejavu.alexandreremaud.fr/api/health | jq -r .version) || version=unreachable
+            [ "$version" != "$GITHUB_SHA" ] || { echo "$GITHUB_SHA is live"; exit 0; }
+            sleep 15
+          done
+          echo "::error::The site still runs $version"
+          exit 1

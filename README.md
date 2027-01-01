@@ -167,7 +167,7 @@ Logging in sets a cookie that scripts can't read. The database only keeps a hash
 
 ## CI and automatic merge
 
-Every pull request runs formatting, lint, tests and build on `backend/` and `frontend/`, then the browser tests on the production image. After a merge, by hand or not, `main` goes through the same checks before its image is published.
+Every pull request runs formatting, lint, tests and build on `backend/` and `frontend/`, then the browser tests on the production image. After a merge, by hand or not, `main` goes through the same checks before its image is published, then it waits until the site answers with the new version, and fails otherwise.
 
 A pull request to `main` is squash-merged on its own once these checks pass, unless it:
 
