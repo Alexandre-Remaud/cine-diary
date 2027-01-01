@@ -38,7 +38,7 @@
     "@vue/eslint-config-typescript": "^14.9.0",
     "@vue/test-utils": "^2.6.0",
     "@vue/tsconfig": "^0.7.0",
-    "cypress": "^14.5.4",
+    "cypress": "^16.7.0",
     "eslint": "^9.39.5",
     "eslint-plugin-cypress": "^5.3.0",
     "eslint-plugin-vue": "~10.3.0",
@@ -50,7 +50,7 @@
     "typescript": "~5.8.3",
     "vite": "^7.3.8",
     "vite-plugin-vue-devtools": "^8.2.1",
-    "vitest": "^3.2.7",
+    "vitest": "^4.1.12",
     "vue-tsc": "^3.4.5"
   }
 }

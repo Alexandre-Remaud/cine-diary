@@ -1,2 +1,6 @@
 onlyBuiltDependencies:
   - better-sqlite3
+
+# drizzle-kit still brings an old esbuild with a known flaw (GHSA-67mh-4wv8-2f99)
+overrides:
+  '@esbuild-kit/core-utils>esbuild': ^0.25.0

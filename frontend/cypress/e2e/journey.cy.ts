@@ -21,7 +21,7 @@ it('sends a guest to the login page', () => {
 })
 
 it('follows a user from the invitation to the diary', () => {
-  cy.visit(Cypress.env('INVITATION'))
+  cy.env(['INVITATION']).then(({ INVITATION }) => cy.visit(INVITATION))
   fill('Email', EMAIL)
   fill(/^\s*Mot de passe/, PASSWORD)
   fill('Confirmer le mot de passe', PASSWORD)
