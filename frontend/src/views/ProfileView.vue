@@ -11,7 +11,7 @@ import PasswordForm from '@/components/PasswordForm.vue'
 import { useLogout } from '@/composables/useLogout'
 import { useAuthStore } from '@/stores/authStore'
 import { useDiaryStore } from '@/stores/diaryStore'
-import { ChartColumn, LogOut, Users } from '@lucide/vue'
+import { ChartColumn, FileUp, LogOut, Users } from '@lucide/vue'
 
 const authStore = useAuthStore()
 const diaryStore = useDiaryStore()
@@ -72,6 +72,13 @@ onMounted(() => diaryStore.load())
       <section v-if="authStore.user?.isAdmin" class="bg-surface rounded-xl p-5 md:p-7">
         <h3 class="title mb-3 text-3xl">Inviter quelqu’un</h3>
         <InviteForm />
+      </section>
+      <section class="bg-surface flex flex-col items-start rounded-xl p-5 md:p-7">
+        <h3 class="title mb-3 text-3xl">Importer</h3>
+        <p class="text-muted mb-5">Ce que vous avez déjà noté sur Letterboxd ou Trakt.</p>
+        <BaseButton to="/importer" variant="secondary" :icon="FileUp">
+          Importer mon historique
+        </BaseButton>
       </section>
       <section class="bg-surface rounded-xl p-5 md:p-7">
         <h3 class="title mb-3 text-3xl">Supprimer le compte</h3>

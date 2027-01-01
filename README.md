@@ -34,6 +34,14 @@ A movie, a whole TV show or a single season can be marked as watched from the de
 
 There is one entry per movie, show or season, with the dates of the first and last viewings. Both are the current day at first, and can then be changed or left unknown: titles without any date are at the end of the diary. The rewatch button moves the last one; editing the rating or the comment moves neither. A show and its seasons are rated independently, and individual episodes are not rated.
 
+## Import
+
+The `/importer` page adds the history of Letterboxd or Trakt from the archive that these sites give, or from its files once unpacked. The browser reads it and only sends the titles, so the rest of the export, such as the email, never leaves the device. Nothing is added before the user has seen the figures and agreed.
+
+Trakt gives the TMDB id of each title. Letterboxd does not: its titles are searched in English, and only taken when the title and the year fit, or when nothing else came out that year. The titles that could not be found are listed. What is already in the diary, the watchlist or the shows in progress is left as it was, so the same export can be imported again.
+
+A show whose aired episodes were all watched is added whole. Otherwise, its complete seasons are added, and the show is in progress from the last episode watched, or abandoned after a year without any. The ratings of single episodes, and those of shows or seasons not finished, have no place here and are left out.
+
 ## Recap of the year
 
 `/journal/bilan/:year` sums up a year: movies, shows, hours, viewings by month, genres and best rated titles (7 or more). The years follow the French calendar. A viewing counts as the first or the last one of an entry, as everywhere else.

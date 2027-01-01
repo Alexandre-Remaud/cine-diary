@@ -22,7 +22,7 @@ import {
   TYPES,
 } from '@/utils/diaryFilters'
 import { getEntryKind, getStopLabel } from '@/utils/media'
-import { ChartColumn, LayoutGrid, List, Search, Star } from '@lucide/vue'
+import { ChartColumn, FileUp, LayoutGrid, List, Search, Star } from '@lucide/vue'
 
 const VIEW_KEY = 'diary-view'
 
@@ -92,9 +92,12 @@ onMounted(() => diaryStore.load())
         <p class="text-muted mt-8 max-w-prose text-lg">
           Rien pour l’instant. Ouvrez la fiche d’un film ou d’une série et marquez-le comme vu.
         </p>
-        <BaseButton to="/recherche" :icon="Search" class="mt-6 self-start">
-          Chercher un titre
-        </BaseButton>
+        <div class="mt-6 flex flex-wrap gap-3">
+          <BaseButton to="/recherche" :icon="Search">Chercher un titre</BaseButton>
+          <BaseButton to="/importer" variant="secondary" :icon="FileUp">
+            Importer de Letterboxd ou Trakt
+          </BaseButton>
+        </div>
       </template>
 
       <form role="search" class="mt-8 flex flex-wrap gap-2" @submit.prevent>

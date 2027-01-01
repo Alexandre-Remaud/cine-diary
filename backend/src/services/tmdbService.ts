@@ -304,6 +304,25 @@ export const searchMedia = async ({ query, type, page }: SearchQuery): Promise<T
   return { results, page: data.page, totalPages: Math.min(data.total_pages, TMDB_MAX_PAGE) }
 }
 
+// For the imports, which would push everything else out of the cache: nothing of them is kept there.
+// In English, as the exports are.
+export const findByTitle = async (
+  type: MediaParams['type'],
+  title: string,
+  year: number | null,
+): Promise<TmdbMedia[]> => {
+  const yearParam = type === 'movie' ? 'year' : 'first_air_date_year'
+  const { results } = await requestTmdb<TmdbPage<TmdbMedia>>(`/search/${type}`, {
+    query: title,
+    language: 'en-US',
+    ...(year && { [yearParam]: year }),
+  })
+  return results
+}
+
+export const getRecord = ({ type, id }: MediaParams): Promise<TmdbMedia> =>
+  requestTmdb(`/${type}/${id}`, {})
+
 export const discoverMedia = async (query: DiscoverQuery): Promise<TmdbSearchPage> => {
   const { type, genre, sort, origin, page } = query
   const keyword = type === 'tv' ? TV_KEYWORD_GENRES[genre] : undefined

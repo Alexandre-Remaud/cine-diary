@@ -8,6 +8,7 @@ import { securityHeaders } from '@middlewares/securityHeaders'
 import admin from '@routes/admin'
 import auth from '@routes/auth'
 import diary from '@routes/diary'
+import importRoutes from '@routes/import'
 import progress from '@routes/progress'
 import recap from '@routes/recap'
 import tmdb from '@routes/tmdb'
@@ -38,8 +39,10 @@ export const createApp = (frontendDir?: string): Express => {
   app.disable('x-powered-by')
 
   app.use(securityHeaders)
-  app.use(express.json())
   app.use(cookieParser())
+  // Before the limit of the other routes on the size of a request, as it has its own
+  app.use('/api/import', importRoutes)
+  app.use(express.json())
   app.use('/api/auth', auth)
   app.use('/api/admin', admin)
   app.use('/api/tmdb', tmdb)

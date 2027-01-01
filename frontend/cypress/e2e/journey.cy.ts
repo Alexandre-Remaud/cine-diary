@@ -75,4 +75,24 @@ it('follows a user from the invitation to the diary', () => {
   cy.contains('button', 'Se connecter').click()
   cy.contains('h1', 'Mon journal')
   cy.contains('main a', 'Le Film').should('contain', '8 / 10').and('contain', 'Très bien')
+
+  // An export of Letterboxd, with a movie already in the diary and a new one
+  cy.visit('/profile')
+  cy.contains('a', 'Importer mon historique').click()
+  cy.get('input[type=file]').selectFile(
+    {
+      contents: Cypress.Buffer.from(
+        'Date,Name,Year,Letterboxd URI,Rating\n' +
+          '2024-01-01,Le Film,2020,https://boxd.it/a,2\n' +
+          '2024-01-01,Another Movie,2020,https://boxd.it/b,4.5\n',
+      ),
+      fileName: 'ratings.csv',
+    },
+    { force: true },
+  )
+  cy.contains('button', 'Tout ajouter').click()
+  cy.contains('1 titre dans votre journal')
+  cy.contains('a', 'Voir mon journal').click()
+  cy.contains('main a', 'Un Autre Film').should('contain', '9 / 10')
+  cy.contains('main a', 'Le Film').should('contain', '8 / 10')
 })

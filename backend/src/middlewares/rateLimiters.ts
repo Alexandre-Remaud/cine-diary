@@ -45,6 +45,13 @@ export const tmdbRateLimiter = createRateLimiter(
   'Trop de requêtes, réessayez dans une minute',
 )
 
+// An import is made of many small requests
+export const importRateLimiter = createRateLimiter(
+  200,
+  MINUTE_MS,
+  'Trop de requêtes, réessayez dans une minute',
+)
+
 // Open to everyone, and may have to ask TMDB about the titles of the year
 export const sharedRecapRateLimiter = createRateLimiter(
   30,

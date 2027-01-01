@@ -18,6 +18,8 @@ const movie = {
   release_date: '2020-01-01',
   adult: false,
 }
+// Only found by an import
+const importedMovie = { ...movie, id: 3, title: 'Un Autre Film', original_title: 'Another Movie' }
 const show = {
   ...common,
   id: 2,
@@ -49,6 +51,8 @@ const getAnswer = (path) => {
   if (path === '/search/multi')
     return page({ ...movie, media_type: 'movie' }, { ...show, media_type: 'tv' })
   if (path === '/movie/1') return { ...movie, runtime: 120, genres: [{ id: 18, name: 'Drame' }] }
+  if (path === '/search/movie') return page(movie, importedMovie)
+  if (path === '/movie/3') return importedMovie
   if (path === '/tv/2')
     return { ...show, number_of_seasons: 1, number_of_episodes: 3, seasons: [season] }
   if (path === '/tv/2/season/1') return { ...season, episodes }
