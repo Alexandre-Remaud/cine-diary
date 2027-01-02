@@ -40,7 +40,7 @@ sudo site rollback cinediary            # to the previous version
 sudo site rollback cinediary <commit>   # to a given one, by its full id
 ```
 
-The version left is not installed again, but the next merge is.
+The version left is not installed again, but the next merge is. The server removes the unused versions after 3 days, and downloads them again when asked to go back to one.
 
 Going back does not undo the changes made to the database by the newer version. If the old one cannot read it, restore the copy made just before the update.
 
