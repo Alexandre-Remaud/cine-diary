@@ -290,8 +290,8 @@ upkeep() {
     [ -f "$dir/current" ] || continue
     (update_others "$(basename "$dir")") || failed=1
   done
-  # The versions to go back to are downloaded again if needed
-  docker image prune -af --filter until=720h
+  # Each merge adds about 200 MB. The versions to go back to are downloaded again if needed.
+  docker image prune -af --filter until=72h
   [ ! -f "$RESTIC_ENV" ] || clean_backups || failed=1
   return "$failed"
 }
