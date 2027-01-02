@@ -280,8 +280,9 @@ update_others() { # name
 
 upkeep() {
   local dir failed=0
-  docker compose --project-directory "$CADDY" pull -q
-  docker compose --project-directory "$CADDY" up -d
+  # A registry that does not answer must not stop the cleaning below
+  docker compose --project-directory "$CADDY" pull -q || failed=1
+  docker compose --project-directory "$CADDY" up -d || failed=1
   # Before any update, as two sites can share an image
   for dir in "$SITES"/*/; do
     [ ! -f "$dir/current" ] || keep_others "$(basename "$dir")"
@@ -291,7 +292,7 @@ upkeep() {
     (update_others "$(basename "$dir")") || failed=1
   done
   # Each merge adds about 200 MB. The versions to go back to are downloaded again if needed.
-  docker image prune -af --filter until=72h
+  docker image prune -af --filter until=72h || failed=1
   [ ! -f "$RESTIC_ENV" ] || clean_backups || failed=1
   return "$failed"
 }
